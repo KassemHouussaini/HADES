@@ -434,6 +434,13 @@ Written per MJ on `heat_prod` (removed kg / MJ of hydrochar heat), so the burden
 **To state if not corrected.** The credit for displaced heat is overestimated where old ecoinvent datasets (coal, HFO) emit above current limits; this favours the pathway producing more hydrochar.
 **Code.** `notebooks/main_sweep.ipynb` SWEEP_NAME = "main_v3"; stale comment on flue gas treatment burdens in `hydrochar_enduse.py` corrected. No model change.
 
+### F24. Hydrochar boiler limit values checked against the directive text (2026-11-28)
+**Check.** Directive (EU) 2015/2193, Annex II Part 2 Table 1 (new plants other than engines and gas turbines), text supplied by the user: solid biomass SO2 200 / NOx 300 (fn 23) / dust 20 (fn 25); other solid fuels SO2 400 / NOx 300 (fn 23) / dust 20 (fn 25); fn 23: NOx 500 for plants of 1 to 5 MW; fn 25: dust 50 for plants of 1 to 5 MW (30 for > 5 to 20 MW). Reference O2 6 % for solid fuels, 3 % for liquid and gaseous fuels (Annex II introduction).
+**Result.** The values in the code (NOx 500, SO2 400, dust 50 mg/Nm3 at 6 % O2) are the "other solid fuels" column at 1 to 5 MW: consistent, no model change, main_v3 unaffected. Column choice now supported by Art. 3(18): "biomass" covers vegetable matter and listed vegetable and wood wastes, not sewage sludge, manure or mixed food waste.
+**Assumption to state.** Hydrochar has end-of-waste status. If it stayed a waste, its combustion would be waste (co-)incineration under Directive 2010/75/EU Chapter IV, excluded from the MCPD (Art. 2(3)(a)), with stricter limits; not modelled.
+**Rows for the displaced heat correction (F23).** Coal and coke: other solid fuels (400 / 500 / 50 at 1 to 5 MW). HFO: liquid fuels other than gas oil (350 / 300 / 50 at 1 to 5 MW, fn 26), O2 3 %. Light fuel oil: gas oil (NOx 200). Natural gas: NOx 100. Propane: gaseous fuels other than natural gas (SO2 35, NOx 200). Wood chips: solid biomass (SO2 200 not applicable to exclusively woody biomass, fn 19; NOx 500 and dust 50 at 1 to 5 MW).
+**Code.** Comment in `hydrochar_enduse.py` (ELV block) cites the footnotes, Art. 3(18) and the end-of-waste assumption. No value changed.
+
 ---
 
 ## E. Open items

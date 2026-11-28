@@ -243,11 +243,19 @@ S_TO_SO2_CENTRAL = 0.925
 # ELVs: Directive (EU) 2015/2193 (Medium Combustion Plant Directive), Annex II,
 # Part 2, Table 1, new plants of 1 to 5 MW (the scale of the ecoinvent
 # template), dry gas at 6 % O2, 273.15 K, 101.3 kPa:
-#   NOx   500 mg/Nm3
-#   SO2   400 mg/Nm3 ("other solid fuels"; 200 for solid biomass. Hydrochar
-#         from mixed wastes is not clearly "solid biomass" under Art. 3, so the
-#         higher limit is used)
-#   dust   50 mg/Nm3
+#   NOx   500 mg/Nm3 (300 in the table, footnote 23: 500 for plants of 1 to 5 MW)
+#   SO2   400 mg/Nm3 ("other solid fuels"; 200 for solid biomass)
+#   dust   50 mg/Nm3 (20 in the table, footnote 25: 50 for plants of 1 to 5 MW)
+# Column "other solid fuels": the directive's definition of biomass (Art. 3(18))
+# covers vegetable matter and listed vegetable/wood wastes only, not sewage
+# sludge, manure or mixed food waste, so their hydrochar is not "solid biomass".
+# NOx and dust are the same in both solid columns; only SO2 differs.
+# Reference O2 6 % for solid fuels (Annex II, introduction). Text checked
+# against the directive, decision log F24.
+# Assumption to state: the hydrochar has end-of-waste status and is burned as a
+# fuel. If it stayed a waste, its combustion would fall under Directive
+# 2010/75/EU Chapter IV (waste (co-)incineration, Art. 2(3)(a) of 2015/2193
+# excludes it from the MCPD), with stricter limits.
 # Dust before the cap is the coal furnace PM scaled by the ash ratio
 # Ash_char / Ash_coal; the PM size split of the coal template is kept.
 # The removed SO2 and NOx are linked to ecoinvent flue gas treatment (F21,
