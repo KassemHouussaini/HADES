@@ -441,6 +441,10 @@ Written per MJ on `heat_prod` (removed kg / MJ of hydrochar heat), so the burden
 **Rows for the displaced heat correction (F23).** Coal and coke: other solid fuels (400 / 500 / 50 at 1 to 5 MW). HFO: liquid fuels other than gas oil (350 / 300 / 50 at 1 to 5 MW, fn 26), O2 3 %. Light fuel oil: gas oil (NOx 200). Natural gas: NOx 100. Propane: gaseous fuels other than natural gas (SO2 35, NOx 200). Wood chips: solid biomass (SO2 200 not applicable to exclusively woody biomass, fn 19; NOx 500 and dust 50 at 1 to 5 MW).
 **Code.** Comment in `hydrochar_enduse.py` (ELV block) cites the footnotes, Art. 3(18) and the end-of-waste assumption. No value changed.
 
+### F25. main_v3 pilot run with a stale kernel: discarded (2026-11-28)
+**What happened.** The first main_v3 pilot was built in a Jupyter kernel that still held the code from before the pull (Pathway A HRT 30 d, NOx conversion range 0.01–0.25), while the parallel workers loaded the new code from disk; every evaluation failed on the new NOx range check (e.g. nox_conv = 0.07 > 0.06). The unit scores and design.json of that attempt also came from the old code.
+**Action.** Delete `results/sweeps/main_v3`, restart the kernel, rerun from step 1. Notebook: step 2 reloads `sweep_engine` and prints the HRT levels and the NOx and SO2 ranges to check against F20 and F22; step 6 stops with a clear message when no evaluation succeeded (it crashed on the missing `missing_keys` column). No model change.
+
 ---
 
 ## E. Open items
