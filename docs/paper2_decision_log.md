@@ -443,7 +443,7 @@ Written per MJ on `heat_prod` (removed kg / MJ of hydrochar heat), so the burden
 
 ### F25. main_v3 pilot run with a stale kernel: discarded (2026-11-28)
 **What happened.** The first main_v3 pilot was built in a Jupyter kernel that still held the code from before the pull (Pathway A HRT 30 d, NOx conversion range 0.01–0.25), while the parallel workers loaded the new code from disk; every evaluation failed on the new NOx range check (e.g. nox_conv = 0.07 > 0.06). The unit scores and design.json of that attempt also came from the old code.
-**Action.** Delete `results/sweeps/main_v3`, restart the kernel, rerun from step 1. Notebook: step 2 reloads `sweep_engine` and prints the HRT levels and the NOx and SO2 ranges to check against F20 and F22; step 6 stops with a clear message when no evaluation succeeded (it crashed on the missing `missing_keys` column). No model change.
+**Action.** Delete `results/sweeps/main_v3`, restart the kernel, rerun from step 1. Notebook: step 2 drops every HADES module already imported in the kernel (a reload of `sweep_engine` alone was not enough: `system_builder` and `p1_hydrochar_enduse` stayed cached, second failure on `S_TO_SO2_RANGE`) and prints the HRT levels and the NOx and SO2 ranges to check against F20 and F22; step 6 stops with a clear message when no evaluation succeeded (it crashed on the missing `missing_keys` column). No model change.
 
 ---
 
