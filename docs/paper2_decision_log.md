@@ -428,6 +428,12 @@ Written per MJ on `heat_prod` (removed kg / MJ of hydrochar heat), so the burden
 **N2O: already included, value to revisit.** The boiler copies the coal furnace N2O factor (1.25 × 10⁻⁶ kg/MJ, about 1–2 ppm), independent of hydrochar N. Houshfar 2012 (Fig. 12) report N2O up to 20 ppm for high-N blends; at about 20 ppm the hydrochar of one tonne of feed would emit about 4 kg CO2-eq, the size of the A–B gaps. Needs a source for a hydrochar-N dependent value before changing; not changed.
 **Code.** `hydrochar_enduse.NOX_CONV_RANGE = (0.01, 0.06)`, `NOX_CONV_CENTRAL = 0.035`, `S_TO_SO2_RANGE = (0.85, 1.0)`, `S_TO_SO2_CENTRAL = 0.925`; `compute_enduse_quantities(..., s_to_so2=)`; `SystemContext.nox_conv = 0.035`, `s_to_so2 = 0.925`; `s_to_so2` added to the sampled factors (16 in the main sweep). Paper 1 (`main`) unchanged. 145 tests pass.
 
+### F23. Main sweep main_v3: displaced heat left as in ecoinvent, correction after the run (2026-11-28)
+**Decision (user).** main_v3 runs with the hydrochar boiler capped at the limit values and treated (F19, F21, F22); the displaced industrial heat mix (coal furnace, HFO and the other mix datasets) keeps its ecoinvent emissions, uncapped and untreated.
+**Why it can be corrected without a rerun.** The displaced mix enters each result only through the category "Credit: industrial heat mix" (`lca_contributions.category`: exchanges of `qc_industrial_heat_mix` only), equal to MJ_hydrochar (stored per row) × the score of 1 MJ of the province's mix. Planned correction: for each mix dataset, limit per MJ of heat = ELV × F_d × 20.9/(20.9 − O2_ref) / η (F_d: US EPA 40 CFR 60 App. A Method 19 Table 19-2; ELV and O2_ref: Directive (EU) 2015/2193 Annex II for that fuel; η: dataset documentation); excess SO2/NOx/dust read from the dataset in Brightway, removed and linked to the same treatment datasets as F21; corrected mix score replaces the credit column. Not yet coded; ELV values per fuel to confirm from the directive text.
+**To state if not corrected.** The credit for displaced heat is overestimated where old ecoinvent datasets (coal, HFO) emit above current limits; this favours the pathway producing more hydrochar.
+**Code.** `notebooks/main_sweep.ipynb` SWEEP_NAME = "main_v3"; stale comment on flue gas treatment burdens in `hydrochar_enduse.py` corrected. No model change.
+
 ---
 
 ## E. Open items

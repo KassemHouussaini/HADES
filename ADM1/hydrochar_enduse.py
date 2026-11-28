@@ -250,8 +250,9 @@ S_TO_SO2_CENTRAL = 0.925
 #   dust   50 mg/Nm3
 # Dust before the cap is the coal furnace PM scaled by the ash ratio
 # Ash_char / Ash_coal; the PM size split of the coal template is kept.
-# The burdens of flue gas treatment (reagents, filter electricity) and sulfur
-# retention in the ash are not included.
+# The removed SO2 and NOx are linked to ecoinvent flue gas treatment (F21,
+# below); dust removal has no treatment dataset. Sulfur retained in the ash is
+# covered by S_TO_SO2_RANGE (F22).
 # ELV_CAP_ENABLED = False gives uncapped emissions.
 ELV_CAP_ENABLED = True
 
