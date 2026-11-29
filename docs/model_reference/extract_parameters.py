@@ -40,7 +40,7 @@ FILES = [
     "ADM1/ADM1.py", "ADM1/system_builder.py", "ADM1/heat_integration.py",
     "ADM1/hydrochar_enduse.py", "ADM1/ad_characterization.py", "ADM1/lca_contexts.py",
     "ADM1/feedstock_sampler.py", "ADM1/sweep_engine.py", "ADM1/lca_contributions.py",
-    "ADM1/displaced_heat_correction.py", "ADM1/driver_analysis.py",
+    "ADM1/displaced_heat_correction.py", "ADM1/driver_analysis.py", "ADM1/decision_figure.py",
     "ML training scripts and models/htc_surrogate.py",
 ]
 
