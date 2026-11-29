@@ -445,6 +445,12 @@ Written per MJ on `heat_prod` (removed kg / MJ of hydrochar heat), so the burden
 **What happened.** The first main_v3 pilot was built in a Jupyter kernel that still held the code from before the pull (Pathway A HRT 30 d, NOx conversion range 0.01–0.25), while the parallel workers loaded the new code from disk; every evaluation failed on the new NOx range check (e.g. nox_conv = 0.07 > 0.06). The unit scores and design.json of that attempt also came from the old code.
 **Action.** Delete `results/sweeps/main_v3`, restart the kernel, rerun from step 1. Notebook: step 2 drops every HADES module already imported in the kernel (a reload of `sweep_engine` alone was not enough: `system_builder` and `p1_hydrochar_enduse` stayed cached, second failure on `S_TO_SO2_RANGE`) and prints the HRT levels and the NOx and SO2 ranges to check against F20 and F22; step 6 stops with a clear message when no evaluation succeeded (it crashed on the missing `missing_keys` column). No model change.
 
+### F26. Pathway A HRT back to 30 d: CSTR washout at 15 d (2026-11-29)
+**Finding.** main_v3 pilot with A at 15 d: share of A points with pH < 6.5 dairy manure 25 %, sewage sludge 33 %, food waste 42 %, OFMSW 67 %; main_v2 pilot (A at 30 d, same chemistry): 0 % for all four. Headless runs at central compositions (A, OFMSW 220 °C 60 min): HRT 15 / 18 / 20 / 22 / 25 / 30 d gives pH 6.08 / 7.21 / 7.32 / 7.39 / 7.43 / 7.45 and CH4 3.7 / 8.0 / 9.2 / 9.9 / 10.6 / 11.0 kg; food waste 240 °C 240 min: 15 / 20 / 30 d gives pH 5.92 / 7.39 / 7.44, CH4 4.1 / 14.0 / 15.5 kg. TAN unchanged (about 0.5 to 0.9 g N/L), organic loading only about 1.7 kg COD/m3/d at 15 d.
+**Cause.** Methanogen washout, not overloading or ammonia: HADES's digester is a CSTR (solids retention time = HRT) and the process-water inhibitor pools slow methanogen growth, so 15 d is below the retention they need. The 15 d of F20 presumes a high-rate digester with biomass retention (UASB, anaerobic filter, membrane), which PW-ADM1 does not represent.
+**Decision (user).** Main sweep A at 30 d (as main_v2 and Paper 1, middle of the B grid). 15 d with a separate solids retention time is a later model extension. To tell the supervisor.
+**Code.** `sweep_engine.MAIN_SWEEP_HRT_LEVELS = {"A": [30], "B": [20, 30, 40]}`. main_v3 (15 d) pilot discarded. Design 9,600 points unchanged in size.
+
 ---
 
 ## E. Open items

@@ -765,10 +765,15 @@ FEED_MOISTURE_FACTOR = dict(name="feed_WC", kind="feedwc", range=(0.0, 1.0))
 MAIN_SWEEP_FIXED_DESIGN = dict(target_moisture_HTC=0.85,   # HTC slurry moisture
                                COD_target=25.0,           # kg COD/m3, Pathway A digester feed
                                TS_target=0.10)            # Pathway B digester feed TS
-# Pathway A digests HTC process water, already dissolved: hydrolysis does not
-# limit it and a high-rate digester runs at a shorter HRT; 15 d (supervisor
-# meeting 2026-11-27, decision log F20). Pathway B digests solid waste: 20/30/40 d.
-MAIN_SWEEP_HRT_LEVELS = {"A": [15], "B": [20, 30, 40]}   # d (F13, F20)
+# Pathway A: 30 d (decision log F26). 15 d was proposed (supervisor meeting
+# 2026-11-27, F20: process water is dissolved, a high-rate digester runs at a
+# shorter HRT), but HADES models a CSTR, where solids and liquid retention times
+# are equal: at 15 d the methanogens, slowed by the process-water inhibitors,
+# wash out (main_v3 pilot: 25-67 % of A points below pH 6.5; OFMSW central
+# point pH 6.08 and 3.7 kg CH4 at 15 d against 7.45 and 11.0 kg at 30 d).
+# A 15 d digester needs biomass retention (UASB, filter, membrane), not modelled.
+# Pathway B digests solid waste: 20/30/40 d.
+MAIN_SWEEP_HRT_LEVELS = {"A": [30], "B": [20, 30, 40]}   # d (F13, F26)
 
 # design variables screened with Morris (plant designer's choices; the main
 # sweep puts the ones that matter on a grid). kind "point": sets the point key.
