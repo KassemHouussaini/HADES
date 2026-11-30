@@ -477,6 +477,11 @@ Written per MJ on `heat_prod` (removed kg / MJ of hydrochar heat), so the burden
 **Analyses** (notebook step 12). (A) Recommendations: share of A wins per T × RT × B HRT for every feedstock, heat supply and province, averaged over the uncertainties; design most favourable to A per cell; classification trees (depth 3, leaves ≥ 5 %) on design and known conditions only, in contested cells. Verdict per leaf: robust A (≥ 80 % A wins), robust B (≤ 20 %), otherwise uncertain. (B) Research priorities: Spearman of the uncertain factors only. Paper structure proposed: (A) as the main result, (B) as the uncertainty section. Outputs `design_share_A_wins_*.csv`, `rules_design_known.csv`.
 **Code.** Notebook step 12 (self-contained cell, uses driver_analysis.factor_table and the step 10 results). No model change.
 
+### F31. Fair decision map: each pathway at its own best design (2026-11-30)
+**Why.** The step 8 to 12 comparisons pair A and B on the same HTC temperature and time and pool every B HRT; the "design most favourable to A" of F30 even picks B at 20 d, B's worst choice. A plant chooses its own design: A runs HTC on raw feed, B on digestate, so each can choose its own HTC conditions, and B chooses its HRT.
+**Method** (notebook step 13, displaced heat at the limits). Per feedstock × province × heat supply × indicator: A's design = (T, RT) with the lowest mean impact over the uncertainty samples; B's design = (T, RT, HRT) likewise (the designer chooses before the uncertainties are known). Share of samples where A at its design beats B at its design, same sample (common random numbers); verdict robust A (≥ 80 %), robust B (≤ 20 %), otherwise uncertain. Outputs `fair_best_vs_best_*.csv`, chosen designs per cell, and the change against the pooled share. Proposed as the main decision map of the paper.
+**Code.** Notebook step 13 (self-contained). No model change.
+
 ---
 
 ## E. Open items
