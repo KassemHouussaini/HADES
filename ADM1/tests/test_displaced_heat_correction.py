@@ -93,3 +93,11 @@ def test_check_credit():
     df.loc[0, "GWP | " + dhc.CREDIT_CAT] = -60.0
     with pytest.raises(ValueError):
         dhc.check_credit(df, tables, {"GWP": ("m",)})
+
+
+def test_apply_variant_scales_credit():
+    variants = pd.DataFrame([dict(context="ON", method="GWP", ecoinvent=0.08, at_limits=0.08, marginal_ng=0.07, no_coke=0.06)])
+    df = pd.DataFrame(dict(context=["ON"], GWP=[-40.0], **{"GWP | " + dhc.CREDIT_CAT: [-80.0]}))
+    out = dhc.apply_variant(df, variants, {"GWP": ("m",)}, "no_coke")
+    assert out["GWP | " + dhc.CREDIT_CAT].iloc[0] == pytest.approx(-60.0)
+    assert out["GWP"].iloc[0] == pytest.approx(-20.0)

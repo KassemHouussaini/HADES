@@ -232,6 +232,10 @@ with st.sidebar:
     st.header("1. Process configuration")
     PATHWAY = st.radio("Pathway", ["A", "B"],
                        captions=["HTC, then AD of the process water", "AD, then HTC of the digestate"])
+    # functional unit basis (decision log F32): wet = per tonne as received (Paper 1), dry = per tonne of dry matter
+    fu_basis = st.radio("Results per tonne of", ["wet", "dry"], horizontal=True,
+                        format_func=lambda b: "waste as received" if b == "wet" else "dry matter",
+                        help="Same plant either way; dry-basis results are wet-basis results / (1 - moisture).")
 
     st.header("2. Feedstock properties")
     st.selectbox("Load feedstock", list(FEED_PRESETS) + ["Custom"], key="preset", on_change=apply_preset)
@@ -388,7 +392,7 @@ if run_button:
         FG, fg = foreground(bd, PATHWAY)
         ctx = sb.SystemContext(
             ei=ei, bios=bios, FOREGROUND_DB=FG, **bg, co2_air=co2_air, co_air=co_air, **fg,
-            PATHWAY=PATHWAY, m_feedstock=1000.0, default_params=feed,
+            PATHWAY=PATHWAY, m_feedstock=1000.0, default_params=feed, fu_basis=fu_basis,
             ml_params={**feed, "T": T_HTC, "RT": RT_HTC},
             T_HTC=T_HTC, RT_HTC=RT_HTC, target_moisture_HTC=moist_pct / 100.0,
             MC_char=MC_char, target_MC_char_dry=target_MC_char_dry,
@@ -407,7 +411,9 @@ if run_button:
             ctx, ml_module=ML_MODULE_PATH, adm1_mode=adm1_mode, adm1_HRT_days=adm1_HRT_days,
             adm1_t_sim_days=batch_days, adm1_ss_state=ss, ISR_batch=ISR_batch, TS_target=TS_pct / 100.0)
         progress.progress(80, text="Life cycle impact assessment…")
-        MJ_hc = float(wt.get("MJ_hydrochar") or 0.0)
+        # stored quantities are per t as received; fu_factor converts to the chosen basis (F32)
+        fu_f = float(wt.get("fu_factor", 1.0) or 1.0)
+        MJ_hc = float(wt.get("MJ_hydrochar") or 0.0) * fu_f
         scores, contrib = {}, {}
         for m in METHODS:
             lca = LCA({wt: 1}, m); lca.lci(); lca.lcia()
@@ -448,7 +454,8 @@ if "res" in st.session_state:
 
     cols = st.columns(len(R["scores"]))
     for col, (m, s) in zip(cols, R["scores"].items()):
-        col.metric(f"{m[-1]} ({R['units'].get(m) or 'unit n/a'} per t)", f"{s:.4g}", help=method_label(m))
+        _per = "per t dry matter" if wt.get("fu_basis") == "dry" else "per t as received"
+        col.metric(f"{m[-1]} ({R['units'].get(m) or 'unit n/a'} {_per})", f"{s:.4g}", help=method_label(m))
 
     tab_lca, tab_proc, tab_bg = st.tabs(["Impacts by contribution", "Process outputs", "Background datasets"])
     with tab_lca:
@@ -469,7 +476,9 @@ if "res" in st.session_state:
                 ("Digester heat, natural gas (MJ)", "Q_AD_util_MJ"), ("Tap water added before HTC (kg)", "added_water_HTC"),
                 ("Dilution water before AD, Pathway A (m³)", "dilution_water_PW_m3"),
                 ("Dilution water before AD, Pathway B (kg)", "dilution_water_AD_kg")]
-        st.dataframe(pd.DataFrame([{"Output (per t wet feed)": l, "Value": round(float(wt[k]), 3)}
+        _f = float(wt.get("fu_factor", 1.0) or 1.0)
+        _per = "per t dry matter" if wt.get("fu_basis") == "dry" else "per t wet feed"
+        st.dataframe(pd.DataFrame([{f"Output ({_per})": l, "Value": round(float(wt[k]) * _f, 3)}
                                    for l, k in rows if wt.get(k) is not None]),
                      use_container_width=True, hide_index=True)
     with tab_bg:

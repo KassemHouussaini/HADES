@@ -205,6 +205,15 @@ class SystemContext:
     target_MC_char_dry: float
     COD_conc_target: float = 10.0
     ISR_batch: float = 2.0
+    # Functional unit basis (decision log F32). "wet": per 1 t of waste as
+    # received (Paper 1). "dry": per 1 t of dry matter. The plant is always
+    # simulated for 1 t as received; on a dry basis the whole inventory of the
+    # waste treatment activity is then multiplied by 1 / (1 - moisture), so dry
+    # results = wet results / (1 - WC) exactly and the winner between pathways
+    # cannot change. Scaling the simulated feed mass instead is not exact:
+    # ADM1 gives about 1 % less methane per tonne in a 5 times larger digester
+    # (fixed gas outflow constant, F32).
+    fu_basis: str = "wet"
 
     # optional metadata (Streamlit export)
     location_country: str = ""
@@ -368,6 +377,8 @@ def check_inputs(ctx, adm1_mode="batch", adm1_HRT_days=None, TS_target=0.08):
                          f"[0, MC_char = {mc_cake})")
     if not float(ctx.m_feedstock) > 0:
         raise ValueError(f"[check_inputs] m_feedstock = {ctx.m_feedstock} kg must be > 0")
+    if getattr(ctx, "fu_basis", "wet") not in ("wet", "dry"):
+        raise ValueError(f"[check_inputs] fu_basis = {ctx.fu_basis!r}: use 'wet' or 'dry' (F32)")
     if not float(ctx.COD_conc_target) > 0:
         raise ValueError(f"[check_inputs] COD_conc_target = {ctx.COD_conc_target} must be > 0")
     if adm1_mode == "continuous" and not (adm1_HRT_days is not None and float(adm1_HRT_days) > 0):
@@ -1446,6 +1457,14 @@ def _build_system(ctx: SystemContext,
     _adm1_core.reset_caps()      # caps that bind in this run (caps_active, qa_flags)
     PATHWAY = ctx.PATHWAY
     m_feedstock = ctx.m_feedstock
+    # Functional unit (F32): the plant is simulated for 1000 kg as received;
+    # on a dry basis everything is rescaled at the end by _fu_factor.
+    _WC_gate = float(ctx.default_params["WC"]) / 100.0
+    _fu_basis = getattr(ctx, "fu_basis", "wet")
+    m_fu_wet = 1000.0 if _fu_basis == "wet" else 1000.0 / (1.0 - _WC_gate)
+    _fu_factor = m_fu_wet / 1000.0
+    print(f"[functional unit] basis = {_fu_basis}: {m_fu_wet:.1f} kg as received "
+          f"= {m_fu_wet * (1.0 - _WC_gate):.1f} kg dry matter (moisture {_WC_gate * 100:.1f} %)")
     default_params = ctx.default_params
     T_HTC = ctx.T_HTC
     RT_HTC = ctx.RT_HTC
@@ -1784,7 +1803,7 @@ def _build_system(ctx: SystemContext,
     # PATHWAY A: normalization to 1 t of feedstock
     # =========================================================
     if PATHWAY == "A":
-        _scale_A = 1000.0 / m_feedstock
+        _scale_A = 1000.0 / m_feedstock      # simulated per 1000 kg as received (F32: dry rescaled at the end)
 
         m_feedstock_effective = m_feedstock_effective * _scale_A
         added_water = added_water * _scale_A
@@ -1801,7 +1820,7 @@ def _build_system(ctx: SystemContext,
         HC_dry_mass = HC_dry_mass * _scale_A
         q_enduse = hce.compute_enduse_quantities(inv, HC_dry_mass, nox_conv=ctx.nox_conv, s_to_so2=ctx.s_to_so2)
 
-        print(f"[per-tonne scaling A] scale={_scale_A:.5f}  FU=1 tonne wet feed")
+        print(f"[per-tonne scaling A] scale={_scale_A:.5f}  simulated per 1000 kg as received")
         print(f"[per-tonne scaling A] PW_yield={PW_yield:.3f} kg/t  "
               f"HC_wet={HC_wet_yield:.3f} kg/t  Q_heat={Q_heat_kWh:.3f} kWh/t")
 
@@ -2124,6 +2143,12 @@ def _build_system(ctx: SystemContext,
     waste_treatment["MJ_hydrochar"] = MJ_hydrochar
     waste_treatment["m_feedstock"] = m_feedstock_input if PATHWAY == "B" else m_feedstock
     waste_treatment["m_feedstock_effective"] = float(m_feedstock_effective)
+    # functional unit (F32): basis and the wet and dry mass it stands for
+    waste_treatment["fu_basis"] = _fu_basis
+    waste_treatment["m_wet_per_FU"] = float(m_fu_wet)
+    waste_treatment["m_dry_per_FU"] = float(m_fu_wet * (1.0 - _WC_gate))
+    # factor applied to the inventory and to the per-FU quantities (1 on a wet basis)
+    waste_treatment["fu_factor"] = float(_fu_factor)
     waste_treatment["HC_wet_yield"] = float(HC_wet_yield)
     waste_treatment["HC_dry_yield"] = float(HC_dry_yield)
     waste_treatment["MC_char"] = float(MC_char)
@@ -2215,6 +2240,19 @@ def _build_system(ctx: SystemContext,
         m_ref=1000.0, energy_residual=waste_treatment.get("energy_closure_residual_MJ"))
         + [f"cap: {c}" for c in format_caps(_caps).split("; ") if c])
     print(f"[QA] flags: {waste_treatment['qa_flags'] or 'none'}")
+
+    # Dry basis (F32): every exchange of the waste treatment activity (all
+    # inputs, credits and direct emissions of the plant) is multiplied by
+    # _fu_factor = 1 / (1 - moisture). The LCA is linear, so the impacts per FU
+    # scale exactly. The per-FU quantities stored on the activity (CH4_mass_AD,
+    # MJ_hydrochar, ...) stay per 1000 kg as received; scale them with fu_factor
+    # (sweep_engine.result_row does).
+    if _fu_factor != 1.0:
+        for _e in waste_treatment.exchanges():
+            if _e["type"] != "production":
+                _e["amount"] = _e["amount"] * _fu_factor
+                _e.save()
+        print(f"[functional unit] inventory multiplied by {_fu_factor:.4f} (1 t dry matter)")
 
     waste_treatment.save()
 

@@ -161,3 +161,21 @@ def test_make_points_hrt_grid_pathway_b_only():
     assert sorted(p["HRT"] for p in pts if p["pathway"] == "B" and p["sample_id"] == 0) == [20, 30, 40]
     assert all(p["HRT"] == 30 for p in pts if p["pathway"] == "A")
     assert len({p["point_id"] for p in pts}) == len(pts)
+
+
+def test_make_points_water_level_grid_main_v4(se):
+    # main_v4 (F32): HTC water level gridded for both pathways, B HRT 30/40/50 d;
+    # the level overrides any target_moisture_HTC passed in `extra`
+    from types import SimpleNamespace
+    feeds = {"fw": dict(feedstock_type="food_waste", feed={"WC": 80.0})}
+    pts = se.make_points(np.zeros((2, 0)), feeds, se.MAIN_V4_T_LEVELS, se.MAIN_V4_RT_LEVELS, ["A", "B"], [],
+                         SimpleNamespace(PATHWAY_B_FEED_PARAMS={}), "t",
+                         extra={**se.MAIN_V4_FIXED_DESIGN, "target_moisture_HTC": 0.85},
+                         HRT_levels=se.MAIN_V4_HRT_LEVELS, W_levels=se.MAIN_V4_W_LEVELS)
+    per_sample = 3 * 2 * 3 * (1 + 3)                 # T x RT x W x (A + 3 B HRT)
+    assert len(pts) == 2 * per_sample
+    assert {p["target_moisture_HTC"] for p in pts} == {0.80, 0.85, 0.90}
+    assert {p["HRT"] for p in pts if p["pathway"] == "B"} == {30.0, 40.0, 50.0}
+    assert all(p["fu_basis"] == "dry" and p["COD_target"] == 25.0 for p in pts)
+    assert len({p["point_id"] for p in pts}) == len(pts)
+    assert any(p["point_id"].endswith("_A_W80_HRT30") for p in pts)

@@ -240,3 +240,74 @@ def correct(df, tables, methods):
         out[col] = new
     out["displaced_heat_corrected"] = True
     return out
+
+
+# -----------------------------------------------------------------------------
+# Robustness variants of the displaced heat (decision log F32, F33)
+# -----------------------------------------------------------------------------
+# All variants use the dataset scores held to the emission limits (above).
+#   at_limits     the provincial NRCan mix (= corrected_mix_scores)
+#   marginal_ng   hydrochar displaces natural gas heat everywhere: the four
+#                 industrial boiler and furnace datasets of
+#                 hydrochar_enduse.NG_INDUSTRIAL_HEAT with their weights (a
+#                 marginal-supplier reading of Guillaume's comment, meeting of
+#                 2026-11-30; natural gas as the marginal industrial fuel in
+#                 Canada is an assumption to source)
+#   no_coke       the provincial mix without "coke and coke oven gas": in Ontario
+#                 it is mostly blast-furnace coke, a reductant that a hydrochar
+#                 boiler does not replace; the other fuels keep their PJ weights
+# Each variant is applied like the correction: the stored credit (ecoinvent mix)
+# is multiplied by variant score / ecoinvent mix score.
+COKE_DATASET = "heat production, at coal coke industrial furnace 1-10MW"
+
+
+def mix_variants(contexts, methods, project, ei_name):
+    """DataFrame (context, method, ecoinvent, at_limits, marginal_ng, no_coke):
+    score of 1 MJ of displaced heat under each variant."""
+    import pandas as pd
+    import bw2data as bd
+    import lca_contexts as lcx
+    import lca_contributions as lcc
+    import sweep_engine as se
+    sb = se._load("system_builder", "system_builder.py")
+    bwl, hce = sb.bwl, sb.hce
+    bd.projects.set_current(project)
+    ei = bd.Database(ei_name)
+    sox = bwl.find_exact(ei, hce.FLUE_GAS_SOX_DATASET[0], hce.FLUE_GAS_SOX_DATASET[2], product=hce.FLUE_GAS_SOX_DATASET[1])
+    nox = bwl.find_exact(ei, hce.FLUE_GAS_NOX_DATASET[0], hce.FLUE_GAS_NOX_DATASET[2], product=hce.FLUE_GAS_NOX_DATASET[1])
+    done, rows = {}, []
+
+    def scores(act):
+        if act.key not in done:
+            done[act.key] = dataset_correction(act, sox, nox, methods, lcc.unit_score, lcc.cf_of)
+        return done[act.key]
+
+    for c in contexts:
+        p = lcx.get_preset(c)
+        prio = p["location_priority"]
+        entries = [e for grp in lcx.heat_mix_datasets(p).values() for e in grp]          # (name, product, PJ)
+        acts = [(bwl.find_exact(ei, n, prio, product=prod), float(w), n) for n, prod, w in entries]
+        ng = [(bwl.find_exact(ei, n, prio, product=prod), float(w)) for n, prod, w in hce.NG_INDUSTRIAL_HEAT]
+        for lab in methods:
+            tot = sum(w for _, w, _ in acts)
+            eco = sum(w * scores(a)[f"{lab} | ecoinvent"] for a, w, _ in acts) / tot
+            lim = sum(w * scores(a)[f"{lab} | corrected"] for a, w, _ in acts) / tot
+            keep = [(a, w) for a, w, n in acts if n != COKE_DATASET]
+            noc = sum(w * scores(a)[f"{lab} | corrected"] for a, w in keep) / sum(w for _, w in keep)
+            mng = sum(w * scores(a)[f"{lab} | corrected"] for a, w in ng) / sum(w for _, w in ng)
+            rows.append(dict(context=c, method=lab, ecoinvent=eco, at_limits=lim, marginal_ng=mng, no_coke=noc))
+    return pd.DataFrame(rows)
+
+
+def apply_variant(df, variants, methods, variant):
+    """Copy of the sweep rows with the displaced-heat credit of `variant`."""
+    out = df.copy()
+    v = variants.set_index(["context", "method"])
+    for lab in methods:
+        col = f"{lab} | {CREDIT_CAT}"
+        r = (v[variant] / v["ecoinvent"]).xs(lab, level="method").reindex(out["context"]).to_numpy()
+        new = out[col].to_numpy() * r
+        out[lab] = out[lab] + (new - out[col].to_numpy())
+        out[col] = new
+    out["displaced_heat_variant"] = variant
+    return out

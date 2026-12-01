@@ -267,6 +267,7 @@ def make_context(sb, ei, bios, rc, point, heat_config, fg):
         PATHWAY=point["pathway"], m_feedstock=1000.0, default_params=feed,
         ml_params={**feed, "T": point["T"], "RT": point["RT"]},
         T_HTC=point["T"], RT_HTC=point["RT"], target_moisture_HTC=point.get("target_moisture_HTC", 0.85),
+        fu_basis=point.get("fu_basis", "wet"),                     # F32
         MC_char=prm.get("MC_char", point.get("MC_char", 0.35)),
         target_MC_char_dry=point.get("target_MC_char_dry", 0.10),
         COD_conc_target=point.get("COD_target", 10.0), ISR_batch=point.get("ISR_batch", 2.0),
@@ -384,20 +385,36 @@ META_KEYS = ["CH4_mass_AD", "biomethane_m3", "MJ_hydrochar", "HC_dry_yield", "PW
              # hydrochar boiler: emitted and removed (uncontrolled minus emitted) per FU, kg (F19)
              "HC_dry_mass_kg", "enduse_V_fluegas_Nm3",
              "enduse_SO2_comb_kg", "enduse_NOx_comb_kg", "enduse_PM_comb_kg",
-             "enduse_SO2_removed_kg", "enduse_NOx_removed_kg", "enduse_PM_removed_kg"]
+             "enduse_SO2_removed_kg", "enduse_NOx_removed_kg", "enduse_PM_removed_kg",
+             # functional unit (F32)
+             "fu_basis", "m_wet_per_FU", "m_dry_per_FU", "fu_factor"]
+# META_KEYS that are amounts per FU (scaled by fu_factor on a dry basis, F32);
+# the others are intensive (shares, concentrations, pH, flags) or already per FU
+FU_ADDITIVE = {"CH4_mass_AD", "biomethane_m3", "MJ_hydrochar", "HC_dry_yield", "PW_yield",
+               "E_HTC_elec_kWh", "E_dryer_heat_kWh", "Q_heat_AD_MJ", "CH4_own_use_MJ",
+               "heat_demand_htc_MJ", "heat_demand_dryer_MJ", "heat_demand_ad_MJ",
+               "heat_shortfall_htc_MJ", "heat_shortfall_dryer_MJ", "heat_shortfall_ad_MJ",
+               "HC_dry_mass_kg", "enduse_V_fluegas_Nm3", "enduse_SO2_comb_kg", "enduse_NOx_comb_kg",
+               "enduse_PM_comb_kg", "enduse_SO2_removed_kg", "enduse_NOx_removed_kg", "enduse_PM_removed_kg"}
 
 
 def result_row(point, context, heat_config, wt, inv, imp, missing, method_labels):
     row = dict(point_id=point["point_id"], pathway=point["pathway"], context=context,
                heat_config=heat_config, feedstock=point.get("feedstock_label", point["feedstock_type"]),
                feedstock_type=point["feedstock_type"], T=point["T"], RT=point["RT"],
-               HRT=point.get("HRT", 30), sample_id=point.get("sample_id"))
+               HRT=point.get("HRT", 30), sample_id=point.get("sample_id"),
+               W=point.get("target_moisture_HTC"))       # HTC water level, design lever (F32)
     for k, v in point.get("x", {}).items():
         row[f"x_{k}"] = v
+    # quantities per FU stored on the activity are per 1000 kg as received;
+    # on a dry basis they are multiplied by fu_factor like the inventory (F32)
+    f = float(wt.get("fu_factor", 1.0) or 1.0)
     for k in META_KEYS:
-        row[k] = wt.get(k)
+        v = wt.get(k)
+        row[k] = v * f if (k in FU_ADDITIVE and isinstance(v, (int, float))) else v
     row["Y_char"] = inv.get("Y_char (%)")
     row["HHV_char"] = inv.get("HHV_char (MJ/kg)")
+    row["C_char"] = inv.get("C_char (%)")                 # for the carbon recovery indicator (F32)
     for k in ("in_training_range", "domain_violations", "ad_knn_distance", "in_domain_knn"):
         row[k] = inv.get(k)
     row["missing_keys"] = ";".join(sorted(missing))
@@ -662,7 +679,7 @@ def validate_point(point, context, heat_config, methods_by_label, project, ei_na
 # DESIGNS
 # =============================================================================
 def make_points(samples, feeds, T_levels, RT_levels, pathways, space, adm1_core, prefix, extra=None,
-                HRT_levels=None):
+                HRT_levels=None, W_levels=None):
     """Points for every unit sample x feedstock x T x RT x pathway (x HRT);
     both pathways share each sample (paired comparison). feeds: {label: dict(
     feedstock_type=..., feed={WC, C_feed, ...}, compositions=None)};
@@ -670,7 +687,10 @@ def make_points(samples, feeds, T_levels, RT_levels, pathways, space, adm1_core,
     (feedstock_sampler.sample) that replace the composition of `feed`. HRT_levels: None (HRT from
     the sample or the default 30 d) or {pathway: [d, ...]}, e.g.
     {"A": [30], "B": [20, 30, 40]}: Pathway A digests soluble process water,
-    so HRT is gridded for B only (F13)."""
+    so HRT is gridded for B only (F13). W_levels: None (HTC water level from
+    `extra`, e.g. MAIN_SWEEP_FIXED_DESIGN) or a list of levels (fraction of
+    water in the HTC slurry), gridded for both pathways (F32); a waste wetter
+    than the level runs at its own moisture (no pressing)."""
     pts = []
     for sid, u in enumerate(samples):
         for fl, f in feeds.items():
@@ -693,11 +713,17 @@ def make_points(samples, feeds, T_levels, RT_levels, pathways, space, adm1_core,
                 for RT in RT_levels:
                     for P in pathways:
                         hrts = [None] if HRT_levels is None else list(HRT_levels[P])
-                        for H in hrts:
+                        wls = [None] if W_levels is None else list(W_levels)
+                        for W in wls:
+                          for H in hrts:
                             if H is not None and "HRT" in design:
                                 raise ValueError("HRT is both sampled and gridded")
+                            if W is not None and "target_moisture_HTC" in design:
+                                raise ValueError("HTC water level is both sampled and gridded")
                             hd = {} if H is None else {"HRT": float(H)}
-                            tag = "" if H is None else f"_HRT{H:g}"
+                            if W is not None:
+                                hd["target_moisture_HTC"] = float(W)
+                            tag = ("" if W is None else f"_W{round(100 * W):d}") + ("" if H is None else f"_HRT{H:g}")
                             pts.append(dict(point_id=f"{prefix}{sid:05d}_{fl}_T{T}_RT{RT}_{P}{tag}",
                                             sample_id=sid, pathway=P, feed=feed,
                                             feedstock_type=f["feedstock_type"], feedstock_label=fl,
@@ -774,6 +800,24 @@ MAIN_SWEEP_FIXED_DESIGN = dict(target_moisture_HTC=0.85,   # HTC slurry moisture
 # A 15 d digester needs biomass retention (UASB, filter, membrane), not modelled.
 # Pathway B digests solid waste: 20/30/40 d.
 MAIN_SWEEP_HRT_LEVELS = {"A": [30], "B": [20, 30, 40]}   # d (F13, F26)
+
+# Main sweep main_v4 (decision log F32): design levers on a grid, each pathway
+# then keeps its own best design (F31). Changes from main_v3:
+#   HTC temperature 180/200/220 C (240 C was never the best design; the optimum
+#     sat at 180 C, the bottom of the grid, so 200 C is added between);
+#   HTC water level 80/85/90 % as a design lever (was fixed at 85 %); a waste
+#     wetter than the level runs at its own moisture, it is never pressed or
+#     dried before HTC (no unit process for it; HTC is meant for wet waste);
+#   Pathway B HRT 30/40/50 d (20 d was never best; the optimum sat at 40 d,
+#     the top of the grid).
+# Results per tonne of dry matter (fu_basis "dry", F32).
+MAIN_V4_T_LEVELS = [180, 200, 220]                       # C
+MAIN_V4_RT_LEVELS = [60, 240]                            # min
+MAIN_V4_W_LEVELS = [0.80, 0.85, 0.90]                    # water fraction of the HTC slurry
+MAIN_V4_HRT_LEVELS = {"A": [30], "B": [30, 40, 50]}      # d
+MAIN_V4_FIXED_DESIGN = dict(COD_target=25.0,             # kg COD/m3, Pathway A digester feed (F13)
+                            TS_target=0.10,              # Pathway B digester feed TS (F13)
+                            fu_basis="dry")              # functional unit: 1 t dry matter (F32)
 
 # design variables screened with Morris (plant designer's choices; the main
 # sweep puts the ones that matter on a grid). kind "point": sets the point key.
