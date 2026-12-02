@@ -139,9 +139,13 @@ def plot(pts, by_class, path):
     fig.savefig(path + ".pdf", bbox_inches="tight", facecolor="white")
 
 
-def main():
+def main(data=None, out=None):
+    """data: path of the HTC dataset (default: the surrogate's training file);
+    out: output folder (default: parity/)."""
+    global OUT
+    OUT = out or OUT
     os.makedirs(OUT, exist_ok=True)
-    df = pd.read_excel(os.path.join(HERE, "HTC_dataset_paper.xlsx"), "data")
+    df = pd.read_excel(data or os.path.join(HERE, "HTC_dataset_paper.xlsx"), "data")
     df = df[pd.to_numeric(df[TARGET], errors="coerce").notna()].reset_index(drop=True)
     p_rand, p_grp = oof(df)
     pts = pd.DataFrame(dict(Ref=df["Ref"].astype(str), biomass=df["biomass"].astype(str).str.strip().str.lower(),
@@ -179,4 +183,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # optional: python yield_parity.py <dataset.xlsx> <output folder>
+    import sys
+    main(*(sys.argv[1:3]))
