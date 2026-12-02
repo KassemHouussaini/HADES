@@ -7,8 +7,9 @@ example studies that define or measure the yield differently)?
 
 Method
 - Model: the tuned XGBoost of the HADES surrogate for "Bio_char(%)"
-  (htc_xgb_best_params.json), same 10 features, same data (938 rows,
-  122 studies).
+  (htc_xgb_best_params.json), same 10 features, same data as the surrogate,
+  used as is (938 rows, 866 with a measured yield, 122 studies; the F14
+  composition cleaning applies to the feedstock sampler only, decision log F33).
 - Out-of-fold predictions with (a) random 5-fold CV (shuffle, seed 11, as in
   the tuning) and (b) GroupKFold(5) on "Ref" (no study in both training and
   test fold; as in applicability_domain.py, Roberts et al. 2017, Ecography
