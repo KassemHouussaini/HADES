@@ -813,7 +813,11 @@ MAIN_SWEEP_HRT_LEVELS = {"A": [30], "B": [20, 30, 40]}   # d (F13, F26)
 # Results per tonne of dry matter (fu_basis "dry", F32).
 MAIN_V4_T_LEVELS = [180, 200, 220]                       # C
 MAIN_V4_RT_LEVELS = [60, 240]                            # min
-MAIN_V4_W_LEVELS = [0.80, 0.85, 0.90]                    # water fraction of the HTC slurry
+# HTC water level: fixed at 85 % in main_v4 (user decision 2026-12-02, F32
+# amendment); 80 / 90 % are tested afterwards in the design sensitivity run,
+# with the process-water dilution (COD) and the B digester solids (TS).
+MAIN_V4_W_LEVELS = [0.85]                                # water fraction of the HTC slurry
+DESIGN_SENSITIVITY_W_LEVELS = [0.80, 0.85, 0.90]         # sensitivity run, around the optima
 MAIN_V4_HRT_LEVELS = {"A": [30], "B": [30, 40, 50]}      # d
 MAIN_V4_FIXED_DESIGN = dict(COD_target=25.0,             # kg COD/m3, Pathway A digester feed (F13)
                             TS_target=0.10,              # Pathway B digester feed TS (F13)
