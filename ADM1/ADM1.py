@@ -988,7 +988,19 @@ def translate_pw_to_adm1(C_pw, H_pw, O_pw, N_pw, S_pw,
     # initial inorganic carbon (kmol C/m3), bounded to 0.08-0.20
     S_IC = float(np.clip(COD_conc * 0.8 / 61.0, 0.08, 0.20))
 
-    fractions = derive_adm1_fractions(C_pw, H_pw, O_pw, N_pw, S_pw,
+    # Nitrogen counted once (Paper 1 revision R3 = Paper 2 decision log C3a).
+    # The share f_IN of the process-water N already present as ammonium enters
+    # ADM1 as S_IN above; only the remaining organic N may form protein. Before
+    # this fix derive_adm1_fractions received all of N_pw, so the protein share
+    # ((N/m_org)/0.16) was overstated by 1/(1 - f_IN) = 1.4 to 2.9 (f_IN 0.30
+    # to 0.65, compute_S_IN) and the ammonium N was released a second time when
+    # that protein was digested. The ammonium actually placed in S_IN (after its
+    # 0.13 kmol/m3 bound) is subtracted, so that
+    #     N in S_IN + N used for protein = N_pw          (kg)
+    # m_org and the total COD keep all N (the elemental composition is unchanged).
+    N_NH4_pw = S_IN * V_feed_diluted * MW_N          # kmol/m3 x m3 x kg/kmol = kg N
+    N_org_pw = max(0.0, N_pw - N_NH4_pw)
+    fractions = derive_adm1_fractions(C_pw, H_pw, O_pw, N_org_pw, S_pw,
                                        substrate_type="htc_pw", T_HTC=T_HTC)
     _print_fractions(fractions, "htc_pw", C_pw, H_pw, O_pw, N_pw, S_pw)
 

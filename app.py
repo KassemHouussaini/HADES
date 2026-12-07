@@ -166,9 +166,17 @@ def resolve_background(ei, prio):
     bg["ad_elec"] = bg["drying_heat"] = bg["elec"]        # AD and dryer run on grid electricity
     heat_mix = bwl.resolve_heat_mix(ei, hce.HEAT_MIX_DATASETS, hce.QC_HEAT_MIX.keys(), prio)
     try:
-        ash = bwl.find_exact(ei, "market for wood ash mixture, pure", prio)
+        ash = bwl.find_exact(ei, hce.ASH_DISPOSAL_DATASET[0], prio)   # boiler ash (revision R2)
     except LookupError:
         ash = None
+    # flue gas treatment of the hydrochar boiler (Paper 1 revision R1): SO2 and NOx
+    # removed to meet the emission limits; missing dataset -> no treatment burden
+    for key, (name, product, p) in (("flue_gas_sox", hce.FLUE_GAS_SOX_DATASET),
+                                    ("flue_gas_nox", hce.FLUE_GAS_NOX_DATASET)):
+        try:
+            bg[key] = bwl.find_exact(ei, name, p, product=product)
+        except LookupError:
+            bg[key] = None
     return bg, heat_mix, ash
 
 
@@ -309,7 +317,10 @@ with st.sidebar:
                                   float(hi.MC_CHAR_CENTRAL), step=0.01)
         target_MC_char_dry = st.number_input("Hydrochar moisture after drying (kg/kg)", 0.0, 0.30, 0.10, step=0.01)
         eps_HR = st.number_input("HTC feed preheat effectiveness", 0.0, 0.9, float(hi.EPS_HR_CENTRAL), step=0.05)
-        nox_conv = st.number_input("Fuel N converted to NOx in the boiler", 0.01, 0.25, float(hce.NOX_CONV_CENTRAL), step=0.01)
+        nox_conv = st.number_input("Fuel N converted to NOx in the boiler", *map(float, hce.NOX_CONV_RANGE),
+                                   float(hce.NOX_CONV_CENTRAL), step=0.005)
+        s_to_so2 = st.number_input("Hydrochar S emitted as SO2 in the boiler", *map(float, hce.S_TO_SO2_RANGE),
+                                   float(hce.S_TO_SO2_CENTRAL), step=0.025)
         t_spinup = st.number_input("AD spin-up duration (d)", 100, 1000, 400, step=50)
 
     run_button = st.button("▶ Run", type="primary", use_container_width=True)
@@ -354,7 +365,7 @@ if run_button:
         bg, heat_mix, ash = resolve_background(ei, loc_prio)
         log = pd.DataFrame([{"Role": k, "Dataset": a["name"], "Location": a.get("location", "?"),
                              "Exact": "yes" if a.get("location") == loc_code else "fallback"}
-                            for k, a in bg.items() if k not in ("ad_elec", "drying_heat")])
+                            for k, a in bg.items() if a is not None and k not in ("ad_elec", "drying_heat")])
         co2_air = bwl.get_flow("Carbon dioxide, non-fossil", ("air",), bwl.CORE_FLOW_LOCATIONS)
         co_air = bwl.get_flow("Carbon monoxide, non-fossil", ("air",), bwl.CORE_FLOW_LOCATIONS)
         FG, fg = foreground(bd, PATHWAY)
@@ -365,7 +376,7 @@ if run_button:
             T_HTC=T_HTC, RT_HTC=RT_HTC, target_moisture_HTC=moist_pct / 100.0,
             MC_char=MC_char, target_MC_char_dry=target_MC_char_dry,
             COD_conc_target=COD_conc_target, ISR_batch=ISR_batch,
-            feedstock_name=DIGESTATE_TYPES[dig_type], eps_HR=eps_HR, nox_conv=nox_conv,
+            feedstock_name=DIGESTATE_TYPES[dig_type], eps_HR=eps_HR, nox_conv=nox_conv, s_to_so2=s_to_so2,
             heat_mix_components_qc=heat_mix, ash_disposal=ash,
             location_country=sel_country, location_province=sel_province, location_code=loc_code,
             location_priority=loc_prio)

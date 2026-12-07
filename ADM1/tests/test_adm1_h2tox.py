@@ -44,3 +44,21 @@ def test_inhibition_raises_dissolved_h2(adm1, monkeypatch):
     b = adm1._dae_solve(dict(sv), c)
     # H2 uptake (R12) inhibited -> higher S_h2 at the quasi-steady state
     assert a["S_h2"] > b["S_h2"] > 0
+
+
+def test_process_water_nitrogen_counted_once(adm1):
+    """R3 (= Paper 2 C3a): the ammonium placed in S_IN is not used again for the
+    protein share; protein comes from N_pw minus that ammonium."""
+    kw = dict(C_pw=20.0, H_pw=3.0, O_pw=15.0, N_pw=3.0, S_pw=0.2, PW_yield_L=800.0,
+              mode="continuous", HRT_days=15, T_HTC=220.0, RT_HTC=60.0, COD_conc_target=25.0)
+    d = adm1.translate_pw_to_adm1(**kw)
+    N_nh4 = d["S_IN"] * d["_V_feed_m3"] * adm1.MW_N
+    assert 0.0 < N_nh4 < 3.0
+    expected = adm1.derive_adm1_fractions(20.0, 3.0, 15.0, 3.0 - N_nh4, 0.2,
+                                          substrate_type="htc_pw", T_HTC=220.0)
+    for k in ("S_aa", "X_pr", "S_su", "X_ch", "S_fa", "X_li"):
+        if k in expected:
+            assert d["_fractions"][k] == pytest.approx(expected[k], rel=1e-12), k
+    old = adm1.derive_adm1_fractions(20.0, 3.0, 15.0, 3.0, 0.2, substrate_type="htc_pw", T_HTC=220.0)
+    pr = lambda f: f.get("X_pr", 0.0) + f.get("S_aa", 0.0)
+    assert pr(d["_fractions"]) < pr(old)          # the old double count gave more protein

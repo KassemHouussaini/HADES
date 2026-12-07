@@ -48,7 +48,7 @@ def category(parent_code, exc):
         return CATS[6]
     if parent_code == "heat_naturalgas":
         return CATS[7]
-    if parent_code == "heat_prod_hydrochar" or "wood ash" in name:
+    if parent_code == "heat_prod_hydrochar" or "bottom ash" in name:   # boiler ash disposal (revision R2)
         return CATS[4]
     if t == "biosphere":
         return CATS[3]

@@ -11,8 +11,11 @@ ADM1_DIR = os.path.dirname(HERE)
 SCRIPT = os.path.join(HERE, "dryrun_mock_bw.py")
 
 FROZEN = {
-    "A": {"MJ_hydrochar": 1365.1333882001034, "CH4_mass_AD": 5.197704050762951,
-          "CO2_mass_AD": 9.60387207573531, "PW_yield": 832.9079321289062,
+    # A: process-water N counted once (Paper 1 revision R3 = Paper 2 C3a): CH4 +0.34 %,
+    # biogas CO2 +13.5 % (less ammonium, less CO2 held as bicarbonate); submitted
+    # values: CH4 5.197704050762951, CO2 9.60387207573531
+    "A": {"MJ_hydrochar": 1365.1333882001034, "CH4_mass_AD": 5.215455352565214,
+          "CO2_mass_AD": 10.896106048819622, "PW_yield": 832.9079321289062,
           "HC_dry_yield": 116.95093790690107, "Q_heat_AD_MJ": 68.50894596491034},
     "B": {"MJ_hydrochar": 483.3086313949063, "CH4_mass_AD": 28.089161013219076,
           "CO2_mass_AD": 60.039970230900344, "PW_yield": 283.66817730534603,
@@ -47,7 +50,7 @@ def test_batch_mode_blank_corrected_per_fu(pathway, tmp_path):
     meta = json.load(open(out))["meta"]
     assert meta["adm1_mode"] == "batch"
     if pathway == "A":
-        assert meta["CH4_mass_AD"] == pytest.approx(4.6918, rel=1e-3)
+        assert meta["CH4_mass_AD"] == pytest.approx(4.6474, rel=1e-3)   # 4.6918 before R3
         assert meta["CH4_mass_AD"] < FROZEN["A"]["CH4_mass_AD"]    # 30-d BMP below continuous at 30 d HRT
         cod_fed = meta.get("pw_COD_fed_kg")
         if cod_fed:

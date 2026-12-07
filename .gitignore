@@ -9,6 +9,7 @@ GITHUB_BASE_COMMIT.txt
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+.virtual_documents/
 .pytest_cache/
 
 # Environments and OS files
@@ -17,3 +18,8 @@ venv/
 .env
 .DS_Store
 Thumbs.db
+
+# Working notes and superseded results (kept locally, not part of the release)
+docs/
+results/submitted/
+transcripts/

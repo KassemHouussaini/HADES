@@ -217,10 +217,17 @@ class SystemContext:
     # digestate characterization, heat integration and hydrochar end use
     feedstock_name: str = "food_waste"   # ad_characterization key (Pathway B digestate)
     eps_HR: Optional[float] = None       # HTC feed preheat effectiveness (None -> hi.EPS_HR_CENTRAL)
-    nox_conv: float = 0.10               # fuel N -> NOx, hydrochar boiler (hce.NOX_CONV_CENTRAL)
+    nox_conv: float = 0.035              # fuel N -> NOx, hydrochar boiler (hce.NOX_CONV_CENTRAL, revision R1)
+    s_to_so2: float = 0.925              # hydrochar S -> SO2 (hce.S_TO_SO2_CENTRAL, revision R1)
     qc_heat_mix: Any = None              # foreground activity: Quebec industrial combustion heat mix
     heat_mix_components_qc: Any = None   # bwl.resolve_heat_mix(ei, hce.HEAT_MIX_DATASETS, ...)
     ash_disposal: Any = None             # ash treatment of the boiler ash (None -> omitted, printed)
+    # flue gas treatment of the hydrochar boiler (revision R1, hce.FLUE_GAS_*_DATASET):
+    # ecoinvent "SOx retained, in hard coal flue gas desulfurisation" and "NOx
+    # retained, by selective catalytic reduction" activities (kg retained).
+    # None: no treatment burden (submitted Paper 1 behaviour), a warning is printed.
+    flue_gas_sox: Any = None
+    flue_gas_nox: Any = None
 
 
 def get_or_create(db, code, name, unit, location="CA-QC", type_="process"):
@@ -773,6 +780,35 @@ def build_hydrochar_enduse_exchanges(ctx, q, bios):
         ctx.heat_prod, ctx.coal_heat, bios, q["SO2_per_MJ"], q["NOx_per_MJ"],
         q["CO2_bio_per_MJ"], q["Ash_char_pct"], locations=CORE_FLOW_LOCATIONS,
         pm_scale=q.get("PM_scale"))
+    written = add_flue_gas_treatment(ctx.heat_prod, q, ctx.flue_gas_sox, ctx.flue_gas_nox)
+    for key, act in (("SO2_removed_kg", ctx.flue_gas_sox), ("NOx_removed_kg", ctx.flue_gas_nox)):
+        if act is None and float(q.get(key, 0.0)) > 0:
+            print(f"⚠️  [END USE] {q[key]:.3f} kg/FU {key.split('_')[0]} removed to meet the limits, "
+                  f"but no flue gas treatment activity is configured: no treatment burden")
+
+
+def add_flue_gas_treatment(heat_prod, q, sox_act, nox_act):
+    """
+    Flue gas treatment of the hydrochar boiler (Paper 1 revision R1, same as
+    Paper 2 decision log F21). q comes from hce.compute_enduse_quantities (kg
+    per FU). heat_prod is 1 MJ of hydrochar heat, so the SO2 and NOx removed to
+    meet the emission limits are written per MJ:
+        amount = removed_kg / MJ_hydrochar        [kg retained per MJ]
+    as technosphere inputs from the ecoinvent "SOx retained" / "NOx retained"
+    activities (reference unit: kg retained). A None activity adds nothing.
+    Returns {key: kg per MJ written}.
+    """
+    out = {}
+    MJ = float(q.get("MJ_hydrochar") or 0.0)
+    if MJ <= 0:
+        return out
+    for act, key in ((sox_act, "SO2_removed_kg"), (nox_act, "NOx_removed_kg")):
+        removed = float(q.get(key, 0.0))
+        if act is not None and removed > 0:
+            heat_prod.new_exchange(input=act, amount=removed / MJ,
+                                   type="technosphere", unit="kilogram").save()
+            out[key] = removed / MJ
+    return out
 
 # Centrifuge N split. Molar mass of N taken as 14.0 kg/kmol, consistent with
 # ad_characterization._S_IN_equiv_kmol_m3.
@@ -1345,7 +1381,7 @@ def build_system(ctx: SystemContext,
     # Heat delivered = dry char mass x HHV_char / HHV_coal / 0.04325 kg coal
     # per MJ (hydrochar_enduse). HHV_char is a dry-basis value, so it applies
     # to the bone-dry char mass.
-    q_enduse = hce.compute_enduse_quantities(inv, HC_dry_mass, nox_conv=ctx.nox_conv)
+    q_enduse = hce.compute_enduse_quantities(inv, HC_dry_mass, nox_conv=ctx.nox_conv, s_to_so2=ctx.s_to_so2)
     HHV_coal = hce.HHV_COAL_MJ_PER_KG
     coal_needed_1MJ = hce.COAL_KG_PER_MJ
     SubstitutionFactor_HC_COAL = q_enduse["SubstitutionFactor_HC_COAL"]
@@ -1379,7 +1415,7 @@ def build_system(ctx: SystemContext,
         MJ_hydrochar = MJ_hydrochar * _scale_A
         dryer_fan_kWh = dryer_fan_kWh * _scale_A
         HC_dry_mass = HC_dry_mass * _scale_A
-        q_enduse = hce.compute_enduse_quantities(inv, HC_dry_mass, nox_conv=ctx.nox_conv)
+        q_enduse = hce.compute_enduse_quantities(inv, HC_dry_mass, nox_conv=ctx.nox_conv, s_to_so2=ctx.s_to_so2)
 
         print(f"[per-tonne scaling A] scale={_scale_A:.5f}  FU=1 tonne wet feed")
         print(f"[per-tonne scaling A] PW_yield={PW_yield:.3f} kg/t  "
@@ -1703,7 +1739,8 @@ def build_system(ctx: SystemContext,
     waste_treatment["C_recovery_raw"] = inv.get("C_recovery_raw")
     for _k in ("NOx_comb_kg", "SO2_comb_kg", "PM_comb_kg", "NOx_capped", "SO2_capped",
                "PM_capped", "NOx_uncapped_mgNm3", "SO2_uncapped_mgNm3", "PM_uncapped_mgNm3",
-               "V_fluegas_Nm3", "ash_kg", "CO2_bio_kg"):
+               "V_fluegas_Nm3", "ash_kg", "CO2_bio_kg",
+               "NOx_removed_kg", "SO2_removed_kg", "PM_removed_kg", "nox_conv", "s_to_so2"):
         _v = q_enduse[_k]
         waste_treatment[f"enduse_{_k}"] = bool(_v) if isinstance(_v, (bool, np.bool_)) else float(_v)
     waste_treatment["pw_clamped_elements"] = _pw_clamped if PATHWAY == "A" else ""
