@@ -12,11 +12,12 @@ different things:
                     N2O, CO, CH4; system_builder.build_hydrochar_combustion_exchanges)
   flue gas treatment ecoinvent "SOx retained" / "NOx retained" bought for the
                     SO2 and NOx removed to meet the limits (F21; add_flue_gas_treatment)
-  ash disposal      "market for wood ash mixture, pure" (sweep_engine.resolve_context),
-                    which ends in ecoinvent landfill datasets whose long-term
-                    emissions (heavy-metal leaching beyond 100 years) are
-                    characterized by the long-term toxicity categories of
-                    IMPACT World+ (Bulle et al. 2019, Int J LCA 24:1653)
+  ash disposal      hydrochar_enduse.ASH_DISPOSAL_DATASET (sweep_engine.resolve_context):
+                    "market for bottom ash, MSWI, biowaste" since F36; up to
+                    main_v4 "market for wood ash mixture, pure", whose EQ score
+                    came 99.5 % from its landfarming share (Al and Fe to
+                    agricultural soil, long-term ecotoxicity of IMPACT World+,
+                    Bulle et al. 2019, Int J LCA 24:1653; Paper 1 revision R2)
 This module rebuilds a few representative points in memory (no sweep rerun),
 splits that group into the three parts, and scores every damage subcategory
 of IMPACT World+ (e.g. "Freshwater ecotoxicity, long term" vs "short term"),
@@ -39,7 +40,7 @@ ASH, STACK, FGT = "Ash disposal", "Hydrochar boiler stack emissions", "Flue gas 
 def fine_category(lcc):
     """category(parent_code, exc) of lca_contributions with CATS[4] split in three."""
     def category(parent_code, exc):
-        if "wood ash" in exc.input["name"].lower():
+        if lcc.is_ash_disposal(exc.input["name"]):   # bottom ash (F36) or wood ash (main_v4)
             return ASH
         if parent_code == "heat_prod_hydrochar":
             return STACK if exc["type"] == "biosphere" else FGT

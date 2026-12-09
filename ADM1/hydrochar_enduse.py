@@ -307,6 +307,32 @@ FLUE_GAS_NOX_DATASET = ("market for NOx retained, by selective catalytic reducti
                         "NOx retained, by selective catalytic reduction", ["GLO", "RoW"])
 
 
+# =============================================================================
+# BOILER ASH DISPOSAL (decision log F36 = Paper 1 revision R2, main 118f94a)
+# =============================================================================
+# The boiler ash (ash_kg = dry hydrochar x Ash_char, compute_enduse_quantities)
+# is sent to ecoinvent "market for bottom ash, MSWI, biowaste" (GLO): bottom
+# ash of municipal incineration of biowaste, landfilled in a slag compartment.
+# ecoinvent has no dataset for the ash of food waste, OFMSW, sewage sludge,
+# dairy manure or their digestates; biowaste bottom ash is the closest waste
+# whose ash ecoinvent models. Pathway B's char ash comes from the same feed
+# (digestion concentrates the ash, it adds no elements). Landfill is the
+# default fate of an ash of unknown composition in Quebec: land application
+# as a fertilizing residual requires a characterized ash.
+# Replaces "market for wood ash mixture, pure" (RoW), used up to main_v4. Its
+# EQ score, 18.8 PDF.m2.yr/kg (IMPACT World+ 2.2.1), came 99.5 % from its
+# landfarming share: wood-ash Al and Fe emitted to agricultural soil and
+# scored as long-term ecotoxicity (Paper 1 revision analysis, R2). Biowaste
+# bottom ash: 0.087 PDF.m2.yr/kg, about 200 times less per kg.
+# Limitations to state: hydrochar ash differs from incinerator bottom ash
+# (HTC moves alkali and soluble salts to the process water; Smith, Singh and
+# Ross 2016, Fuel 169:135); HADES predicts no metals, so the ash burden scales
+# with ash mass only, whatever the feedstock.
+# (activity name, location priority); the location priority is the
+# dataset's own, not the province, since only GLO exists in ecoinvent 3.12.
+ASH_DISPOSAL_DATASET = ("market for bottom ash, MSWI, biowaste", ["GLO", "RoW"])
+
+
 def dry_flue_gas_Nm3_per_kg(C, H, O, N, S, o2_ref_pct=ELV_REF_O2_PCT):
     """
     Dry flue gas (Nm3 per kg dry fuel) at the reference O2, from the

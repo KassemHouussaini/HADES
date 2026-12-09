@@ -220,9 +220,12 @@ def resolve_context(ei, preset_key, sb, lcx):
     ng = lcx.ng_heat_datasets(p)
     ng_comp = bwl.resolve_heat_mix(ei, {"ng": ng}, ["ng"], LOC)["ng"] if ng else None
     try:
-        ash = bwl.find_exact(ei, "market for wood ash mixture, pure", LOC)
+        # boiler ash disposal: biowaste bottom ash (F36 = Paper 1 revision R2),
+        # was "market for wood ash mixture, pure" up to main_v4
+        ash = bwl.find_exact(ei, *sb.hce.ASH_DISPOSAL_DATASET)
     except LookupError:
         ash = None
+        print(f"  [ash] WARNING: '{sb.hce.ASH_DISPOSAL_DATASET[0]}' not found; boiler ash omitted")
     # flue gas treatment of the hydrochar boiler (F21); absent datasets leave
     # the boiler without a treatment burden and are reported
     hce = sb.hce

@@ -173,7 +173,7 @@ def resolve_background(ei, prio, groups, datasets):
     bg["ad_elec"] = bg["drying_heat"] = bg["elec"]        # AD and dryer run on grid electricity
     heat_mix = bwl.resolve_heat_mix(ei, datasets, groups, prio)
     try:
-        ash = bwl.find_exact(ei, "market for wood ash mixture, pure", prio)
+        ash = bwl.find_exact(ei, *hce.ASH_DISPOSAL_DATASET)   # boiler ash (F36 = Paper 1 revision R2)
     except LookupError:
         ash = None
     return bg, heat_mix, ash

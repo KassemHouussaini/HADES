@@ -28,7 +28,8 @@ def _exc(name, typ):
 
 def test_fine_category_splits_hydrochar_group():
     cat = cb.fine_category(lcc)
-    assert cat("waste_treatment_1kg", _exc("market for wood ash mixture, pure", "technosphere")) == cb.ASH
+    assert cat("waste_treatment_1kg", _exc("market for bottom ash, MSWI, biowaste", "technosphere")) == cb.ASH
+    assert cat("waste_treatment_1kg", _exc("market for wood ash mixture, pure", "technosphere")) == cb.ASH  # main_v4 systems
     assert cat("heat_prod_hydrochar", _exc("Sulfur dioxide", "biosphere")) == cb.STACK
     assert cat("heat_prod_hydrochar", _exc("SOx retained, in hard coal flue gas desulfurisation", "technosphere")) == cb.FGT
     assert cat("qc_industrial_heat_mix", _exc("heat production, natural gas", "technosphere")) == lcc.CATS[6]

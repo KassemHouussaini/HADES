@@ -66,13 +66,26 @@ def cf_of(flow_key, method):
     return _cf[mk].get(flow_key, 0.0)
 
 
+# Boiler ash disposal datasets, matched by name: "bottom ash" is the current
+# one (hydrochar_enduse.ASH_DISPOSAL_DATASET, decision log F36); "wood ash"
+# is kept so that systems built before F36 (main_v4 and earlier) still sort
+# their ash into the same group.
+ASH_DISPOSAL_NAMES = ("bottom ash", "wood ash")
+
+
+def is_ash_disposal(name):
+    """True if an exchange input name is a boiler ash disposal dataset."""
+    name = name.lower()
+    return any(k in name for k in ASH_DISPOSAL_NAMES)
+
+
 def category(parent_code, exc):
     name, t = exc.input["name"].lower(), exc["type"]
     if parent_code == "qc_industrial_heat_mix":
         return CATS[6]
     if parent_code == "heat_naturalgas":
         return CATS[7]
-    if parent_code == "heat_prod_hydrochar" or "wood ash" in name:
+    if parent_code == "heat_prod_hydrochar" or is_ash_disposal(name):
         return CATS[4]
     if t == "biosphere":
         return CATS[3]
