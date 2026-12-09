@@ -9,12 +9,17 @@ and MAIN_V4_W_LEVELS):
     HTC water content           0.85   (both pathways)
     process-water dilution      25 kg COD/m3 (Pathway A digester feed)
     B digester feed solids      0.10   (Pathway B)
+    A digester retention time   30 d   (Pathway A, F26; B chooses 30 / 40 / 50 d)
 Each is varied here one at a time, the others at their main-run value, at
 each waste's optimal design, on the same 100 samples (same point dicts as the
 main run, so every sampled input is identical):
     HTC water      0.80 / 0.90        A and B   (F32 amendment: 80 / 85 / 90 %)
     COD target     15 / 50 kg/m3 and undiluted   A only   (F32: 15 / 25 / 50 and undiluted)
     B solids       0.06 / 0.08 / 0.12  B only   (F32: 6 / 8 / 10 / 12 %)
+    A retention    40 / 50 d           A only   (F37 amendment: B takes 50 d in
+                   almost every cell while A was fixed at 30 d; this tests whether
+                   that asymmetry favours B. 15 d washes A's methanogens out, F26,
+                   so only longer times are tested)
 "Undiluted": translate_pw_to_adm1 dilutes only when the raw process-water COD
 is above COD_conc_target (ADM1.py, dilution block), so a target far above any
 process-water COD (UNDILUTED, kg COD/m3) leaves the process water as produced.
@@ -36,6 +41,7 @@ share of samples where A has the lower impact, as in step 13:
     HTC water w   A at w   vs B at w     (the water rule applies to both plants)
     COD c         A at c   vs B base
     B solids s    A base   vs B at s
+    A retention h A at h   vs B base     (B at its own optimum, mostly 50 d)
 robust A >= 0.8, robust B <= 0.2, otherwise uncertain (step 13).
 """
 import copy
@@ -43,7 +49,8 @@ import copy
 import numpy as np
 import pandas as pd
 
-BASE_LEVELS = {"target_moisture_HTC": 0.85, "COD_target": 25.0, "TS_target": 0.10}   # MAIN_V4 (F13, F32)
+BASE_LEVELS = {"target_moisture_HTC": 0.85, "COD_target": 25.0, "TS_target": 0.10,   # MAIN_V4 (F13, F32)
+               "HRT": 30.0}                     # Pathway A digester, d (F26); only checked for A points
 
 UNDILUTED = 1.0e9   # kg COD/m3: above any process-water COD, so no dilution (module docstring)
 
@@ -52,6 +59,7 @@ LEVERS = [
     ("W", "target_moisture_HTC", [0.80, 0.90], "AB"),
     ("COD", "COD_target", [15.0, 50.0, UNDILUTED], "A"),
     ("TS", "TS_target", [0.06, 0.08, 0.12], "B"),
+    ("HRT_A", "HRT", [40.0, 50.0], "A"),        # F37 amendment
 ]
 
 # per waste: A (T, RT) and B (T, RT, HRT), most frequent main_v5 climate change optimum (docstring)
@@ -71,6 +79,8 @@ def level_label(lever, level):
         return "undiluted"
     if lever in ("W", "TS"):
         return f"{round(100 * level):d}%"
+    if lever == "HRT_A":
+        return f"{level:g} d"
     return f"{level:g}"
 
 
@@ -105,7 +115,8 @@ def make_points(points, design=SENS_DESIGN, levers=LEVERS):
                 q = copy.deepcopy(p)
                 q[key] = float(lv)
                 q["x"] = {**p.get("x", {}), "sens_lever": lever, "sens_level": float(lv)}
-                q["point_id"] = f"{p['point_id']}__{lever}{level_label(lever, lv).replace('%', '')}"
+                tag = level_label(lever, lv).replace("%", "").replace(" ", "")
+                q["point_id"] = f"{p['point_id']}__{lever}{tag}"
                 out.append(q)
     return out
 

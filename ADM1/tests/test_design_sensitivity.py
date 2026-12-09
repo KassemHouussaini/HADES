@@ -26,18 +26,23 @@ def test_make_points_one_lever_at_a_time():
     out = dsn.make_points(pts)
     ids = [p["point_id"] for p in out]
     assert len(ids) == len(set(ids))
-    # A at its design: 2 water + 3 COD levels; B: 2 water + 3 TS levels; non-optimal designs skipped
+    # A at its design: 2 water + 3 COD + 2 HRT levels; B: 2 water + 3 TS levels; non-optimal designs skipped
     fa = [p for p in out if p["feedstock_label"] == "food_waste" and p["pathway"] == "A"]
     fb = [p for p in out if p["feedstock_label"] == "food_waste" and p["pathway"] == "B"]
     ma = [p for p in out if p["feedstock_label"] == "dairy_manure"]
-    assert len(fa) == 5 and len(fb) == 5 and len(ma) == 5
+    assert len(fa) == 7 and len(fb) == 5 and len(ma) == 7
     assert all(p["RT"] == 60 for p in fa) and all(p["HRT"] == 50.0 for p in fb) and all(p["RT"] == 240 for p in ma)
-    for p in out:                                   # exactly one key differs from the main run
-        diff = [k for k, b in dsn.BASE_LEVELS.items() if not np.isclose(p.get(k, b), b)]
-        assert diff == [dict(W="target_moisture_HTC", COD="COD_target", TS="TS_target")[p["x"]["sens_lever"]]]
+    orig = {q["point_id"]: q for q in pts}
+    for p in out:                                   # exactly one key differs from the main-run point
+        o = orig[p["point_id"].split("__")[0]]
+        diff = [k for k in dsn.BASE_LEVELS if not np.isclose(p.get(k), o.get(k))]
+        assert diff == [dict(W="target_moisture_HTC", COD="COD_target", TS="TS_target",
+                             HRT_A="HRT")[p["x"]["sens_lever"]]]
         assert p["params"] == {"pw_ch4_multiplier": 1.1} and p["x"]["comp_C_feed"] == 47.0
     und = [p for p in fa if p["x"]["sens_lever"] == "COD" and p["COD_target"] >= dsn.UNDILUTED]
     assert len(und) == 1 and und[0]["point_id"].endswith("__CODundiluted")
+    h50 = [p for p in fa if p["x"]["sens_lever"] == "HRT_A" and p["HRT"] == 50.0]
+    assert len(h50) == 1 and h50[0]["point_id"].endswith("__HRT_A50d")
     assert pts[0]["COD_target"] == 25.0 and "sens_lever" not in pts[0]["x"]   # originals untouched
 
 
@@ -65,6 +70,7 @@ def test_compare_pairs_variant_with_the_right_base():
     s = dsn.summary(res).set_index(["lever", "level"])
     assert s.loc[("COD", "undiluted"), "verdict_changes"] == 1 and s.loc[("COD", "undiluted"), "to robust B"] == 1
     assert s.loc[("W", "80%"), "verdict_changes"] == 0
+    assert r.loc[("HRT_A", "50 d"), "share_A_wins"] == 1.0          # A at 50 d paired with B base
 
 
 def test_stability_table():
