@@ -542,6 +542,15 @@ Written per MJ on `heat_prod` (removed kg / MJ of hydrochar heat), so the burden
 **Action.** Step 7b, then steps 8 to 15, before sending the human health and ecosystem quality maps and report Sections 5 and 6.
 **Methods text.** "The boiler ash was assigned to the ecoinvent treatment of bottom ash from municipal incineration of biowaste (landfill), the closest ash for which ecoinvent provides a treatment dataset; since HADES does not predict the metal content of the hydrochar, the ash burden scales with the ash mass."
 
+
+### F37. Design sensitivity run around the optimal designs (2026-12-09)
+**Decision.** The three design choices fixed in main_v4/main_v5 (F13, F32 amendment) are varied one at a time, the other two at their main-run value, at each waste's optimal design and on the same 100 samples (the main-run point dicts are copied, so every sampled input is identical): HTC water 0.80 / 0.90 (A and B; main 0.85), process-water COD target 15 / 50 kg/m³ and undiluted (A; main 25), B digester feed solids 0.06 / 0.08 / 0.12 (B; main 0.10). 4 wastes × 100 samples × (5 A + 5 B levels) = 4,000 points, about 2.5 h with 12 workers.
+**Why.** F32 amendment: these levers were screened as influential (F9) but kept off the grid to keep main_v4 at 9,600 runs. With every optimum at or next to 180 °C / 60 min and B at 50 d (F36), one design per waste and pathway covers nearly all cells, so the run is small. One at a time rather than a factorial: each lever acts on one known weak point (wet manure above the 85 % water rule; possible inhibition of A's digester without dilution; 10 % solids above conventional sludge digesters), and less dilution or wetter feed act monotonically on the pathway concerned (F10).
+**Designs.** The most frequent main_v5 climate change optimum per waste over its 33 cells: A 180 °C / 60 min (food waste 32, OFMSW 32, sludge 33 of 33), 180 °C / 240 min for dairy manure (23 of 33); B 180 °C / 60 min / 50 d (32 to 33 of 33). Every cell is compared at these designs, including the few whose own optimum differs, so base and variant share one design. Undiluted: COD target 1e9 kg/m³; `translate_pw_to_adm1` dilutes only above the target, so the process water stays as produced. HTC water 0.80 changes only samples drier than 80 % (no pressing, F32).
+**Comparison.** Per cell and impact, share of samples where A wins (step 13 thresholds): water level w: A at w against B at w; COD c: A at c against B at the main-run design; solids s: A at the main-run design against B at s. Base = main run at the same designs. Both sides use the displaced heat at the emission limits (step 9). Digester state (pH, total and free ammonia) reported per lever level; failed evaluations (e.g. undiluted digester crash) counted, not hidden.
+**Code.** `ADM1/design_sensitivity.py` (`make_points`, `compare`, `summary`, `stability`; tests `tests/test_design_sensitivity.py`); notebook step 16a (run, pilot first) and 16b (tables); output `results/sweeps/<SWEEP_NAME>_sens`.
+**Paper 1.** Unchanged.
+
 ---
 
 ## E. Open items
