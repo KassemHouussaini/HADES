@@ -389,6 +389,10 @@ META_KEYS = ["CH4_mass_AD", "biomethane_m3", "MJ_hydrochar", "HC_dry_yield", "PW
              "HC_dry_mass_kg", "enduse_V_fluegas_Nm3",
              "enduse_SO2_comb_kg", "enduse_NOx_comb_kg", "enduse_PM_comb_kg",
              "enduse_SO2_removed_kg", "enduse_NOx_removed_kg", "enduse_PM_removed_kg",
+             # boiler ash sent to ASH_DISPOSAL_DATASET, kg per FU (F36): stored so that a
+             # later change of the ash dataset can be applied after the run
+             # (ash_kg x unit score difference) instead of a full rerun
+             "enduse_ash_kg",
              # functional unit (F32)
              "fu_basis", "m_wet_per_FU", "m_dry_per_FU", "fu_factor"]
 # META_KEYS that are amounts per FU (scaled by fu_factor on a dry basis, F32);
@@ -398,7 +402,8 @@ FU_ADDITIVE = {"CH4_mass_AD", "biomethane_m3", "MJ_hydrochar", "HC_dry_yield", "
                "heat_demand_htc_MJ", "heat_demand_dryer_MJ", "heat_demand_ad_MJ",
                "heat_shortfall_htc_MJ", "heat_shortfall_dryer_MJ", "heat_shortfall_ad_MJ",
                "HC_dry_mass_kg", "enduse_V_fluegas_Nm3", "enduse_SO2_comb_kg", "enduse_NOx_comb_kg",
-               "enduse_PM_comb_kg", "enduse_SO2_removed_kg", "enduse_NOx_removed_kg", "enduse_PM_removed_kg"}
+               "enduse_PM_comb_kg", "enduse_SO2_removed_kg", "enduse_NOx_removed_kg", "enduse_PM_removed_kg",
+               "enduse_ash_kg"}
 
 
 def result_row(point, context, heat_config, wt, inv, imp, missing, method_labels):
