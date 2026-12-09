@@ -551,6 +551,12 @@ Written per MJ on `heat_prod` (removed kg / MJ of hydrochar heat), so the burden
 **Code.** `ADM1/design_sensitivity.py` (`make_points`, `compare`, `summary`, `stability`; tests `tests/test_design_sensitivity.py`); notebook step 16a (run, pilot first) and 16b (tables); output `results/sweeps/<SWEEP_NAME>_sens`.
 **Paper 1.** Unchanged.
 
+
+### F38. Check: B's digester held at 30 d and 40 d (2026-12-09)
+**Why.** B picks 50 d, the upper grid bound, in almost every cell (F34, F36) because the LCA charges nothing that grows with retention time: the digester loss is a fixed fraction of the inflow heat (`heat_integration.ad_duty`, F_LOSS_AD), with no tank materials, mixing or cost. With first-order hydrolysis in a CSTR (converted fraction k·HRT/(1 + k·HRT), Batstone et al. 2002) methane keeps rising with HRT, so the environmental optimum is unbounded within the model. Real digesters run at 15 to 30 d for cost reasons; the interior optimum belongs to the economic assessment (costs of all units together, later step).
+**Check.** Step 13 repeated with B held at 30 d, then 40 d (best HTC temperature and time kept), A unchanged; verdict changes against step 13 per impact. Any retention-time heat penalty, e.g. wall losses scaled as F_loss(HRT) = F_LOSS_AD × (HRT/30 d)^(2/3) (tank surface ∝ volume^(2/3); F_LOSS_AD = 0.2 is the Metcalf & Eddy U·A·ΔT value at 30 d and 10 t DM/d, `tests/test_heat_integration_wall_loss.py`), leaves B at 30 d unchanged and only worsens 40 and 50 d, so its verdicts lie between step 13 and the 30 d case. If the 30 d case changes few verdicts, the penalty is deferred to the next model round with the costs.
+**Code.** Notebook step 13c (post-processing, uses `fair_map` of step 13); output `hrt_check.csv`.
+
 ---
 
 ## E. Open items
