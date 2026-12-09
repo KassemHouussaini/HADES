@@ -550,6 +550,8 @@ Written per MJ on `heat_prod` (removed kg / MJ of hydrochar heat), so the burden
 **Comparison.** Per cell and impact, share of samples where A wins (step 13 thresholds): water level w: A at w against B at w; COD c: A at c against B at the main-run design; solids s: A at the main-run design against B at s. Base = main run at the same designs. Both sides use the displaced heat at the emission limits (step 9). Digester state (pH, total and free ammonia) reported per lever level; failed evaluations (e.g. undiluted digester crash) counted, not hidden.
 **Code.** `ADM1/design_sensitivity.py` (`make_points`, `compare`, `summary`, `stability`; tests `tests/test_design_sensitivity.py`); notebook step 16a (run, pilot first) and 16b (tables); output `results/sweeps/<SWEEP_NAME>_sens`.
 **Paper 1.** Unchanged.
+**Amendment (2026-12-09): A's retention time as a fourth lever.** B chooses 30 / 40 / 50 d and takes 50 d almost everywhere, while A's process-water digester is fixed at 30 d (F26). If A's methane also rises from 30 to 50 d, part of B's advantage is the asymmetry. A is therefore also run at 40 and 50 d (its optimal HTC design, same samples) and compared with B at its own optimum: 4 × 100 × 2 = 800 more points, 4,800 in total. Expectation, to be checked: a smaller gain than B, since A's feed is mostly dissolved (dissolved fraction 0.75) and its non-digestible fraction does not convert at any retention time; but PW-ADM1's inhibitor pools slow the methanogens (washout at 15 d, F26), so a gain is possible. If A's verdicts move, A's retention time becomes a design choice like B's in the next main run.
+**Pace.** The first 60 points ran at about 5.5 points per minute against 27 for main_v4 (estimate 12 to 15 h, not 2.5 h as first stated); likely the stiff ADM1 solution of the undiluted process water, to confirm with `seconds_point` per lever.
 
 
 ### F38. Check: B's digester held at 30 d and 40 d (2026-12-09)
@@ -562,6 +564,8 @@ Written per MJ on `heat_prod` (removed kg / MJ of hydrochar heat), so the burden
 ---
 
 ## E. Open items
+
+**Next main run (main_v6), changes collected so far (2026-12-09).** (1) Economic assessment: costs of every unit (HTC reactor, filter press, dryer, boiler and flue gas treatment, both digesters, upgrading), so that digester sizing gets its trade-off between methane and tank volume (F38). (2) Digester wall losses that grow with retention time, F_loss(HRT) = F_LOSS_AD × (HRT/30 d)^(2/3) (F38), or the full U·A·ΔT balance (`heat_integration.digester_wall_loss`). (3) A's retention time as a design choice like B's, if the F37 amendment shows that it moves verdicts. (4) Main case without coke in the displaced heat, if the supervisors agree (F34). (5) HTC model error as one yield offset per sample, if the supervisors choose to propagate it. (6) Any fixed value that the design sensitivity (F37) shows to move verdicts.
 
 1. Alberta and Saskatchewan mixes (85 to 88 % natural gas) likely include upstream oil and gas; subtracting NRCan's upstream mining table would fix it, otherwise state as a limitation.
 2. Quebec vs RoW dataset test: Quebec preset run with RoW heat datasets, to size the CA-QC vs RoW artifact on credits.
