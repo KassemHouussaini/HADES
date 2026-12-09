@@ -1,0 +1,133 @@
+feedstock,context,heat_config,share_A_wins,n,median_A_minus_B,verdict,A design,B design
+dairy_manure,AB,all_ng,0.26,100,175.00959587758575,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,AB,own_biogas,0.25,100,180.18175153201798,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,AB,paper1,0.0,100,1058.4957824749383,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,BC,all_ng,0.0,100,508.00281475496536,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,BC,own_biogas,0.0,100,494.09958509141984,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,BC,paper1,0.0,100,358.9588193944111,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,MB,all_ng,0.06,100,340.8426557887507,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,MB,own_biogas,0.08,100,322.52966432956487,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,MB,paper1,0.45,100,38.669662810381396,uncertain,200 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,NB,all_ng,0.0,100,421.2693054504184,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,NB,own_biogas,0.0,100,416.85819670391993,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,NB,paper1,0.0,100,598.0380680911809,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,NL,all_ng,0.0,100,475.25148087179537,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,NL,own_biogas,0.0,99,456.64310608968117,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,NL,paper1,0.15,100,164.8940793124592,robust B,200 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,NS,all_ng,0.06,100,314.26061213964886,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,NS,own_biogas,0.05,100,325.24088354774096,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,NS,paper1,0.0,100,1364.8968941433327,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,ON,all_ng,0.31,100,171.65920048225348,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,ON,own_biogas,0.33,100,155.6373242800389,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,ON,paper1,0.49,100,7.039657782713903,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,PE,all_ng,0.0,100,437.4435701835022,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,PE,own_biogas,0.0,100,430.79743793717785,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,PE,paper1,0.0,100,486.3331638346908,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,QC,all_ng,0.02,100,359.2243946221787,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,QC,own_biogas,0.03,100,350.22769135504655,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,QC,paper1,0.54,100,-22.821261975594098,uncertain,200 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,SK,all_ng,0.35,100,126.57983375144977,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,SK,own_biogas,0.33,100,135.79586264675902,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,SK,paper1,0.0,100,1131.7111281959399,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,YT,all_ng,0.0,100,421.3263289479016,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,YT,own_biogas,0.0,100,401.22881801572987,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+dairy_manure,YT,paper1,0.11,100,204.22128420094884,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,AB,all_ng,0.02,100,453.5152140367411,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,AB,own_biogas,0.02,100,454.5085430473747,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,AB,paper1,0.0,100,1885.3935996364985,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,BC,all_ng,0.0,100,1189.7649487040226,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,BC,own_biogas,0.0,100,1189.2360945470273,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,BC,paper1,0.0,100,922.7276758296621,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,MB,all_ng,0.0,100,700.0689630124313,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,MB,own_biogas,0.0,100,703.5360715415978,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,MB,paper1,0.19,100,235.9778264675815,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,NB,all_ng,0.0,100,1116.3336008257115,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,NB,own_biogas,0.0,100,1115.4230276672417,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,NB,paper1,0.0,100,1397.8585033607142,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,NL,all_ng,0.0,100,1161.151298068922,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,NL,own_biogas,0.0,100,1164.878546588625,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,NL,paper1,0.0,100,674.397026839945,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,NS,all_ng,0.0,100,1034.5754456076431,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,NS,own_biogas,0.0,100,1032.7456316165285,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,NS,paper1,0.0,100,2771.6879389631954,robust B,180 °C / 240 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,ON,all_ng,0.54,100,-17.844629619613443,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,ON,own_biogas,0.54,100,-14.361137389451414,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,ON,paper1,0.85,100,-330.734276139302,robust A,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,PE,all_ng,0.0,100,1132.8805817299003,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,PE,own_biogas,0.0,100,1131.6735380499615,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,PE,paper1,0.0,100,1195.440650180531,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,QC,all_ng,0.0,100,631.259876483808,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,QC,own_biogas,0.0,100,632.6162916329195,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,QC,paper1,0.42,100,46.607562718227655,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,SK,all_ng,0.08,100,384.77294803431414,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,SK,own_biogas,0.07,100,377.05642613684245,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,SK,paper1,0.0,100,1998.4888280100995,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,YT,all_ng,0.0,100,1135.3821214122436,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,YT,own_biogas,0.0,100,1141.0308291833903,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+food_waste,YT,paper1,0.0,100,817.2940731956057,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,AB,all_ng,0.51,100,-5.356769875639657,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,AB,own_biogas,0.51,100,-4.395694183752994,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,AB,paper1,0.0,100,1188.0934261456991,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,BC,all_ng,0.0,100,784.8498296543321,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,BC,own_biogas,0.0,100,781.356032608666,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,BC,paper1,0.01,100,575.4362715009004,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,MB,all_ng,0.13,100,287.0665174730757,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,MB,own_biogas,0.13,100,288.30667290778297,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,MB,paper1,0.65,100,-83.1986390119846,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,NB,all_ng,0.01,100,694.9179206821907,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,NB,own_biogas,0.01,100,689.8382496665866,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,NB,paper1,0.0,100,934.1963619516749,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,NL,all_ng,0.0,100,764.3061570682863,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,NL,own_biogas,0.0,100,753.2619625718404,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,NL,paper1,0.09,100,343.8424134165268,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,NS,all_ng,0.01,100,577.9431272911798,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,NS,own_biogas,0.01,100,578.224845553731,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,NS,paper1,0.0,100,1973.9192181535336,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,ON,all_ng,0.94,100,-419.46319424371245,robust A,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,ON,own_biogas,0.95,100,-421.8615521471661,robust A,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,ON,paper1,0.99,100,-676.4728564830025,robust A,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,PE,all_ng,0.0,100,716.9431769292976,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,PE,own_biogas,0.0,100,710.5697530189266,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,PE,paper1,0.0,100,773.3208033557287,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,QC,all_ng,0.17,100,265.23385643057145,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,QC,own_biogas,0.17,100,261.73012578039925,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,QC,paper1,0.84,100,-206.71143451873763,robust A,200 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,SK,all_ng,0.58,100,-109.48076307118345,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,SK,own_biogas,0.58,100,-105.60139062061285,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,SK,paper1,0.0,100,1253.206730286426,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,YT,all_ng,0.01,100,711.8182388892554,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,YT,own_biogas,0.01,100,707.1387307402774,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+ofmsw,YT,paper1,0.04,100,422.79273312059263,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,AB,all_ng,0.33,100,178.00356175436434,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,AB,own_biogas,0.32,100,183.56577669122373,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,AB,paper1,0.0,100,1076.4436917274602,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,BC,all_ng,0.02,100,596.58904199079,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,BC,own_biogas,0.02,100,587.627505948529,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,BC,paper1,0.03,100,425.6410840352687,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,MB,all_ng,0.1,100,362.1894278671102,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,MB,own_biogas,0.1,100,354.9088455113241,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,MB,paper1,0.45,100,56.43460808580835,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,NB,all_ng,0.02,100,526.6379707134297,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,NB,own_biogas,0.02,100,527.4902526178454,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,NB,paper1,0.01,100,705.2833276434797,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,NL,all_ng,0.02,100,566.8880612938118,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,NL,own_biogas,0.02,100,560.3918945491555,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,NL,paper1,0.14,100,237.6333796691365,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,NS,all_ng,0.04,100,440.36474257179617,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,NS,own_biogas,0.04,100,442.80336281587284,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,NS,paper1,0.0,100,1538.061165292811,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,ON,all_ng,0.46,100,27.845878860227685,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,ON,own_biogas,0.46,100,24.062697732375,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,ON,paper1,0.69,100,-179.24460519749732,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,PE,all_ng,0.02,100,531.0284012932535,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,PE,own_biogas,0.02,100,532.2555158944555,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,PE,paper1,0.02,100,563.2534716571171,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,QC,all_ng,0.09,100,342.83713267782537,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,QC,own_biogas,0.1,100,332.79977910909736,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,QC,paper1,0.57,100,-60.80754553367774,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,SK,all_ng,0.37,100,106.54913734273009,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,SK,own_biogas,0.37,100,116.28897395575427,uncertain,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,SK,paper1,0.0,100,1170.7609056759507,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,YT,all_ng,0.01,100,551.3554455990186,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,YT,own_biogas,0.01,100,547.3289303927527,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d
+sewage_sludge,YT,paper1,0.09,100,316.5869030396817,robust B,180 °C / 60 min / 85 % water,180 °C / 60 min / 85 % water / 50 d

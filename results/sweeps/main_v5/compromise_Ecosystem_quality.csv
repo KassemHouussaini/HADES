@@ -1,0 +1,133 @@
+feedstock,context,heat_config,share_A_wins,verdict,verdict_per_impact_optimum
+dairy_manure,AB,all_ng,0.24,uncertain,uncertain
+dairy_manure,AB,own_biogas,0.23,uncertain,uncertain
+dairy_manure,AB,paper1,0.0,robust B,robust B
+dairy_manure,BC,all_ng,0.0,robust B,robust B
+dairy_manure,BC,own_biogas,0.0,robust B,robust B
+dairy_manure,BC,paper1,0.0,robust B,robust B
+dairy_manure,MB,all_ng,0.06,robust B,robust B
+dairy_manure,MB,own_biogas,0.08,robust B,robust B
+dairy_manure,MB,paper1,0.37,uncertain,uncertain
+dairy_manure,NB,all_ng,0.0,robust B,robust B
+dairy_manure,NB,own_biogas,0.0,robust B,robust B
+dairy_manure,NB,paper1,0.0,robust B,robust B
+dairy_manure,NL,all_ng,0.0,robust B,robust B
+dairy_manure,NL,own_biogas,0.0,robust B,robust B
+dairy_manure,NL,paper1,0.13,robust B,robust B
+dairy_manure,NS,all_ng,0.06,robust B,robust B
+dairy_manure,NS,own_biogas,0.05,robust B,robust B
+dairy_manure,NS,paper1,0.0,robust B,robust B
+dairy_manure,ON,all_ng,0.31,uncertain,uncertain
+dairy_manure,ON,own_biogas,0.33,uncertain,uncertain
+dairy_manure,ON,paper1,0.49,uncertain,uncertain
+dairy_manure,PE,all_ng,0.0,robust B,robust B
+dairy_manure,PE,own_biogas,0.0,robust B,robust B
+dairy_manure,PE,paper1,0.0,robust B,robust B
+dairy_manure,QC,all_ng,0.02,robust B,robust B
+dairy_manure,QC,own_biogas,0.03,robust B,robust B
+dairy_manure,QC,paper1,0.54,uncertain,uncertain
+dairy_manure,SK,all_ng,0.35,uncertain,uncertain
+dairy_manure,SK,own_biogas,0.33,uncertain,uncertain
+dairy_manure,SK,paper1,0.0,robust B,robust B
+dairy_manure,YT,all_ng,0.0,robust B,robust B
+dairy_manure,YT,own_biogas,0.0,robust B,robust B
+dairy_manure,YT,paper1,0.11,robust B,robust B
+food_waste,AB,all_ng,0.02,robust B,robust B
+food_waste,AB,own_biogas,0.02,robust B,robust B
+food_waste,AB,paper1,0.0,robust B,robust B
+food_waste,BC,all_ng,0.0,robust B,robust B
+food_waste,BC,own_biogas,0.0,robust B,robust B
+food_waste,BC,paper1,0.0,robust B,robust B
+food_waste,MB,all_ng,0.0,robust B,robust B
+food_waste,MB,own_biogas,0.0,robust B,robust B
+food_waste,MB,paper1,0.19,robust B,robust B
+food_waste,NB,all_ng,0.0,robust B,robust B
+food_waste,NB,own_biogas,0.0,robust B,robust B
+food_waste,NB,paper1,0.0,robust B,robust B
+food_waste,NL,all_ng,0.0,robust B,robust B
+food_waste,NL,own_biogas,0.0,robust B,robust B
+food_waste,NL,paper1,0.0,robust B,robust B
+food_waste,NS,all_ng,0.0,robust B,robust B
+food_waste,NS,own_biogas,0.0,robust B,robust B
+food_waste,NS,paper1,0.0,robust B,robust B
+food_waste,ON,all_ng,0.54,uncertain,uncertain
+food_waste,ON,own_biogas,0.54,uncertain,uncertain
+food_waste,ON,paper1,0.85,robust A,robust A
+food_waste,PE,all_ng,0.0,robust B,robust B
+food_waste,PE,own_biogas,0.0,robust B,robust B
+food_waste,PE,paper1,0.0,robust B,robust B
+food_waste,QC,all_ng,0.0,robust B,robust B
+food_waste,QC,own_biogas,0.0,robust B,robust B
+food_waste,QC,paper1,0.42,uncertain,uncertain
+food_waste,SK,all_ng,0.08,robust B,robust B
+food_waste,SK,own_biogas,0.07,robust B,robust B
+food_waste,SK,paper1,0.0,robust B,robust B
+food_waste,YT,all_ng,0.0,robust B,robust B
+food_waste,YT,own_biogas,0.0,robust B,robust B
+food_waste,YT,paper1,0.0,robust B,robust B
+ofmsw,AB,all_ng,0.51,uncertain,uncertain
+ofmsw,AB,own_biogas,0.51,uncertain,uncertain
+ofmsw,AB,paper1,0.0,robust B,robust B
+ofmsw,BC,all_ng,0.0,robust B,robust B
+ofmsw,BC,own_biogas,0.0,robust B,robust B
+ofmsw,BC,paper1,0.01,robust B,robust B
+ofmsw,MB,all_ng,0.13,robust B,robust B
+ofmsw,MB,own_biogas,0.13,robust B,robust B
+ofmsw,MB,paper1,0.65,uncertain,uncertain
+ofmsw,NB,all_ng,0.01,robust B,robust B
+ofmsw,NB,own_biogas,0.01,robust B,robust B
+ofmsw,NB,paper1,0.0,robust B,robust B
+ofmsw,NL,all_ng,0.0,robust B,robust B
+ofmsw,NL,own_biogas,0.0,robust B,robust B
+ofmsw,NL,paper1,0.09,robust B,robust B
+ofmsw,NS,all_ng,0.01,robust B,robust B
+ofmsw,NS,own_biogas,0.01,robust B,robust B
+ofmsw,NS,paper1,0.0,robust B,robust B
+ofmsw,ON,all_ng,0.94,robust A,robust A
+ofmsw,ON,own_biogas,0.95,robust A,robust A
+ofmsw,ON,paper1,0.99,robust A,robust A
+ofmsw,PE,all_ng,0.0,robust B,robust B
+ofmsw,PE,own_biogas,0.0,robust B,robust B
+ofmsw,PE,paper1,0.0,robust B,robust B
+ofmsw,QC,all_ng,0.17,robust B,robust B
+ofmsw,QC,own_biogas,0.17,robust B,robust B
+ofmsw,QC,paper1,0.85,robust A,robust A
+ofmsw,SK,all_ng,0.58,uncertain,uncertain
+ofmsw,SK,own_biogas,0.58,uncertain,uncertain
+ofmsw,SK,paper1,0.0,robust B,robust B
+ofmsw,YT,all_ng,0.01,robust B,robust B
+ofmsw,YT,own_biogas,0.01,robust B,robust B
+ofmsw,YT,paper1,0.04,robust B,robust B
+sewage_sludge,AB,all_ng,0.33,uncertain,uncertain
+sewage_sludge,AB,own_biogas,0.32,uncertain,uncertain
+sewage_sludge,AB,paper1,0.0,robust B,robust B
+sewage_sludge,BC,all_ng,0.02,robust B,robust B
+sewage_sludge,BC,own_biogas,0.02,robust B,robust B
+sewage_sludge,BC,paper1,0.03,robust B,robust B
+sewage_sludge,MB,all_ng,0.1,robust B,robust B
+sewage_sludge,MB,own_biogas,0.1,robust B,robust B
+sewage_sludge,MB,paper1,0.45,uncertain,uncertain
+sewage_sludge,NB,all_ng,0.02,robust B,robust B
+sewage_sludge,NB,own_biogas,0.02,robust B,robust B
+sewage_sludge,NB,paper1,0.01,robust B,robust B
+sewage_sludge,NL,all_ng,0.02,robust B,robust B
+sewage_sludge,NL,own_biogas,0.02,robust B,robust B
+sewage_sludge,NL,paper1,0.14,robust B,robust B
+sewage_sludge,NS,all_ng,0.04,robust B,robust B
+sewage_sludge,NS,own_biogas,0.04,robust B,robust B
+sewage_sludge,NS,paper1,0.0,robust B,robust B
+sewage_sludge,ON,all_ng,0.46,uncertain,uncertain
+sewage_sludge,ON,own_biogas,0.46,uncertain,uncertain
+sewage_sludge,ON,paper1,0.69,uncertain,uncertain
+sewage_sludge,PE,all_ng,0.02,robust B,robust B
+sewage_sludge,PE,own_biogas,0.02,robust B,robust B
+sewage_sludge,PE,paper1,0.02,robust B,robust B
+sewage_sludge,QC,all_ng,0.09,robust B,robust B
+sewage_sludge,QC,own_biogas,0.1,robust B,robust B
+sewage_sludge,QC,paper1,0.57,uncertain,uncertain
+sewage_sludge,SK,all_ng,0.37,uncertain,uncertain
+sewage_sludge,SK,own_biogas,0.37,uncertain,uncertain
+sewage_sludge,SK,paper1,0.0,robust B,robust B
+sewage_sludge,YT,all_ng,0.01,robust B,robust B
+sewage_sludge,YT,own_biogas,0.01,robust B,robust B
+sewage_sludge,YT,paper1,0.09,robust B,robust B
