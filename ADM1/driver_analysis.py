@@ -201,17 +201,27 @@ def guide_rules(d, factors, min_leaf=GUIDE_MIN_LEAF, max_depth=GUIDE_MAX_DEPTH, 
               if k >= 2 else float("nan"))
     tr, names, leaf, out = clf.tree_, [LABELS.get(c, c) for c in f], clf.apply(X), []
 
-    def walk(node, conds):
+    def text(bounds):
+        # one condition per factor: two splits on the same factor become a range
+        parts = []
+        for nm, (lo, hi) in bounds.items():
+            if lo is not None and hi is not None: parts.append(f"{lo:.3g} < {nm} <= {hi:.3g}")
+            elif hi is not None: parts.append(f"{nm} <= {hi:.3g}")
+            else: parts.append(f"{nm} > {lo:.3g}")
+        return " and ".join(parts) or "all"
+
+    def walk(node, bounds):
         if tr.children_left[node] == -1:
             m = leaf == node
             s = float(y[m].mean())
-            out.append(dict(rule=" and ".join(conds) or "all", n=int(m.sum()), share_A_wins=s, verdict=_robust(s)))
+            out.append(dict(rule=text(bounds), n=int(m.sum()), share_A_wins=s, verdict=_robust(s)))
             return
-        nm, th = names[tr.feature[node]], tr.threshold[node]
-        walk(tr.children_left[node], conds + [f"{nm} <= {th:.3g}"])
-        walk(tr.children_right[node], conds + [f"{nm} > {th:.3g}"])
+        nm, th = names[tr.feature[node]], float(tr.threshold[node])
+        lo, hi = bounds.get(nm, (None, None))
+        walk(tr.children_left[node], {**bounds, nm: (lo, th if hi is None else min(hi, th))})
+        walk(tr.children_right[node], {**bounds, nm: (th if lo is None else max(lo, th), hi)})
 
-    walk(0, [])
+    walk(0, {})
     used = sorted({names[i] for i in tr.feature if i >= 0})
     summary = dict(factors_used="; ".join(used), train_acc=acc, cv_acc=cv_acc,
                    reliable=bool(np.isfinite(cv_acc) and cv_acc >= min_cv_acc and len(used) > 0))

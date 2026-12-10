@@ -61,3 +61,15 @@ def test_guide_rules_min_leaf_and_mechanistic_split():
     d["A_better"] = rng.uniform(size=n) < 0.5                # noise: no reliable rule
     _, s2 = da.guide_rules(d, da.GUIDE_ROUTINE)
     assert not s2["reliable"]
+
+
+def test_guide_rules_merge_same_factor():
+    import numpy as np
+    import pandas as pd
+    import driver_analysis as da
+    rng = np.random.default_rng(1)
+    n = 100
+    d = pd.DataFrame({"x_feed_WC": rng.uniform(70, 90, n), "x_comp_Ash_feed": rng.uniform(5, 25, n)})
+    d["A_better"] = (d["x_feed_WC"] > 75) & (d["x_feed_WC"] < 82)
+    rules, _ = da.guide_rules(d, da.GUIDE_ROUTINE)
+    assert all(r.count("feed moisture") <= 1 for r in rules["rule"])
