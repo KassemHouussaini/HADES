@@ -585,6 +585,13 @@ Written per MJ on `heat_prod` (removed kg / MJ of hydrochar heat), so the burden
 **Repository.** `docs/literature/` added to `.gitignore` (the literature is read from the user's Zotero library, never committed).
 **Code.** `ADM1/system_builder.py`, `ADM1/sweep_engine.py`, `ADM1/tests/test_sweep_engine.py`, `ADM1/tests/test_fu_basis.py`, `ADM1/tests/fu_mock_run.py` (option `HADES_FU_QUICK=1`: one wet build per pathway). Paper 1 unchanged.
 
+
+### F40. Decision guide rules, cleaned (2026-12-10)
+**Why.** The step 14 trees (depth 3, leaves of 5 % = 5 samples, every composition element) gave 124 rules with leaves of 5 to 10 samples and splits without a mechanism (e.g. feed S for manure): the elements are sampled with their correlations (F16), so a free tree picks whichever correlated element separates the training samples, and the training accuracy it reported is optimistic.
+**Decision.** `driver_analysis.guide_rules`, notebook step 14d, post-processing of step 13 (`fair_pairs`), so it runs on main_v5 now. Inputs restricted to what a user can measure and what acts on A against B through a known mechanism, in two tiers: routine (feed moisture, ash, C, N) and with BMP tests (+ B degradability fD from a feed BMP, + the process-water CH4 multiplier of A from a BMP on HTC process water, the first driver, F28). Leaves of at least 20 samples (assumption: at 20 samples the 95 % binomial interval of a share near 0.5 is about ±0.22), depth ≤ 2, class-balanced; accuracy cross-validated (stratified 5-fold, balanced accuracy); a cell gets a rule only if it reaches 0.70 (assumption), otherwise the guide reports what to measure. All three impacts; uncertain cells only (A wins in 20 to 80 %).
+**Status.** Provisional: the uncertain cells depend on the coke decision and on B's digester solids (F37), so the final rules come after the next main run.
+**Code.** `ADM1/driver_analysis.py` (GUIDE_ROUTINE, GUIDE_BMP, guide_rules; test in `tests/test_driver_analysis.py`); outputs `guide_rules.csv`, `guide_rules_summary.csv`.
+
 ---
 
 ## E. Open items

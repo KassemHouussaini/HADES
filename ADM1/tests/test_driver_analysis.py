@@ -42,3 +42,22 @@ def test_rules_split_on_driver():
     assert 0.1 < share < 0.9 and acc > 0.85
     assert rules["rule"].str.contains("fD|HTC temperature").all()
     assert rules["share_A_wins"].max() > 0.9 and rules["share_A_wins"].min() < 0.1
+
+
+def test_guide_rules_min_leaf_and_mechanistic_split():
+    import numpy as np
+    import pandas as pd
+    import driver_analysis as da
+    rng = np.random.default_rng(0)
+    n = 100
+    d = pd.DataFrame({"x_feed_WC": rng.uniform(70, 90, n), "x_comp_Ash_feed": rng.uniform(5, 25, n),
+                      "x_comp_C_feed": rng.uniform(40, 50, n), "x_comp_N_feed": rng.uniform(2, 4, n),
+                      "x_comp_S_feed": rng.uniform(0.1, 0.6, n)})
+    d["A_better"] = d["x_feed_WC"] < 80                      # A wins on drier feed (mechanism: HTC heats the water)
+    rules, s = da.guide_rules(d, da.GUIDE_ROUTINE)
+    assert rules["n"].min() >= da.GUIDE_MIN_LEAF
+    assert "feed moisture" in s["factors_used"] and "feed S" not in s["factors_used"]
+    assert s["cv_acc"] > 0.9 and s["reliable"]
+    d["A_better"] = rng.uniform(size=n) < 0.5                # noise: no reliable rule
+    _, s2 = da.guide_rules(d, da.GUIDE_ROUTINE)
+    assert not s2["reliable"]

@@ -145,3 +145,74 @@ def contested_rules(df, pairs, lo=0.10, hi=0.90, **kw):
         if lo <= s <= hi:
             out[key] = (s,) + decision_rules(d, **kw)
     return out
+
+
+# =============================================================================
+# DECISION GUIDE RULES (decision log F40)
+# =============================================================================
+# The step 14 trees (decision_rules, min leaf 5 % = 5 samples, depth 3, every
+# composition element) gave leaves of 5 to 10 samples and splits without a
+# mechanism (e.g. feed S for manure): the elements are sampled with their
+# correlations (feedstock_sampler, F16), so a tree free to pick any of them
+# picks whichever correlated element happens to separate the training samples.
+# For the guide the inputs are restricted to what a user can measure and what
+# acts on A against B through a known mechanism, in two tiers:
+#   ROUTINE  feed moisture (HTC heats the water, F34), ash (hydrochar heating
+#            value), C (energy in both fuels), N (ammonia in both digesters)
+#   BMP      + B degradability fD (a feed BMP test) and the process-water CH4
+#            multiplier of A (a BMP test on HTC process water), the first
+#            driver of A - B (F28)
+# Leaves need at least MIN_LEAF samples (20 of 100; assumption: at 20 samples
+# the 95 % binomial interval of a share near 0.5 is about +-0.22, i.e. already
+# as wide as the step from the uncertain band to a robust verdict, and fewer
+# samples only widen it); depth <= 2 (at most 4 leaves of >= 20).
+# Accuracy is cross-validated (stratified k-fold, balanced accuracy), not the
+# training accuracy of decision_rules; a rule set is reported as reliable only
+# if it reaches MIN_CV_ACC (0.70, assumption).
+GUIDE_ROUTINE = ["x_feed_WC", "x_comp_Ash_feed", "x_comp_C_feed", "x_comp_N_feed"]
+GUIDE_BMP = GUIDE_ROUTINE + ["x_fD", "x_pw_ch4_multiplier"]
+GUIDE_MIN_LEAF = 20
+GUIDE_MAX_DEPTH = 2
+GUIDE_MIN_CV_ACC = 0.70
+
+
+def _robust(s):
+    return "robust A" if s >= 0.8 else ("robust B" if s <= 0.2 else "uncertain")
+
+
+def guide_rules(d, factors, min_leaf=GUIDE_MIN_LEAF, max_depth=GUIDE_MAX_DEPTH, cv=5,
+                min_cv_acc=GUIDE_MIN_CV_ACC, seed=0):
+    """Rules for one cell (rows = samples, column A_better). Returns (rules
+    DataFrame with rule, n, share_A_wins, verdict; summary dict with the
+    factors used, training and cross-validated balanced accuracy, reliable)."""
+    from sklearn.tree import DecisionTreeClassifier
+    from sklearn.metrics import balanced_accuracy_score
+    from sklearn.model_selection import StratifiedKFold, cross_val_score
+    f = [c for c in factors if c in d and d[c].nunique() > 1]
+    d = d.dropna(subset=f)
+    X, y = d[f].to_numpy(float), d["A_better"].to_numpy(bool)
+    mk = lambda: DecisionTreeClassifier(max_depth=max_depth, min_samples_leaf=int(min_leaf),
+                                        class_weight="balanced", random_state=seed)
+    clf = mk().fit(X, y)
+    acc = float(balanced_accuracy_score(y, clf.predict(X)))
+    k = min(cv, int(y.sum()), int((~y).sum()))           # folds need both classes
+    cv_acc = (float(cross_val_score(mk(), X, y, scoring="balanced_accuracy",
+                                    cv=StratifiedKFold(k, shuffle=True, random_state=seed)).mean())
+              if k >= 2 else float("nan"))
+    tr, names, leaf, out = clf.tree_, [LABELS.get(c, c) for c in f], clf.apply(X), []
+
+    def walk(node, conds):
+        if tr.children_left[node] == -1:
+            m = leaf == node
+            s = float(y[m].mean())
+            out.append(dict(rule=" and ".join(conds) or "all", n=int(m.sum()), share_A_wins=s, verdict=_robust(s)))
+            return
+        nm, th = names[tr.feature[node]], tr.threshold[node]
+        walk(tr.children_left[node], conds + [f"{nm} <= {th:.3g}"])
+        walk(tr.children_right[node], conds + [f"{nm} > {th:.3g}"])
+
+    walk(0, [])
+    used = sorted({names[i] for i in tr.feature if i >= 0})
+    summary = dict(factors_used="; ".join(used), train_acc=acc, cv_acc=cv_acc,
+                   reliable=bool(np.isfinite(cv_acc) and cv_acc >= min_cv_acc and len(used) > 0))
+    return pd.DataFrame(out).sort_values("share_A_wins", ascending=False), summary
