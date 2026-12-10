@@ -1,6 +1,6 @@
 # Techno-economic layer, Phase 2: design note
 
-Status: draft for review (2026-12-10). Companion files: `docs/tea_cost_data.csv` (cost lines, ids T001...), `docs/tea_phase1.md` (sources, sizing inventory, capacity scenarios). Log: F45.
+Status: reviewed 2026-12-10; all Section 11 items accepted by Kassem (F46). Companion files: `docs/tea_cost_data.csv` (cost lines, ids T001...), `docs/tea_phase1.md` (sources, sizing inventory, capacity scenarios). Log: F45.
 
 Scope: what `ADM1/techno_economics.py` will compute, with every equation, its source and its units. The module is post-processing only: it reads sweep rows and returns cost per functional unit (FU = 1 t dry matter). It does not change ADM1, the balances or the LCA.
 

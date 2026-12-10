@@ -627,6 +627,10 @@ Written per MJ on `heat_prod` (removed kg / MJ of hydrochar heat), so the burden
 **Natural gas.** Statistics Canada's distribution survey guide (5215_D1_V8, Section K) collects no dollar value for gas bought directly from suppliers, so Table 25-10-0059-01 dollars / GJ is not a price. Utility schedules for 1,000,000 m3/yr (arithmetic from the quoted rates): Ontario, Enbridge Rate 6, October 2025 (OEB EB-2025-0244): delivery 51,778 + customer 990 + load balancing 18,530 = 71,298 CAD (1.82 CAD/GJ at 39.08 MJ/m3); + transportation 52,492 + commodity 123,004 = 246,794 CAD (6.32 CAD/GJ), 5.75 with Rider C (-2.2248 c/m3), 6.56 with the Dawn charge. Quebec, Energir D1, 1 October 2025: distribution 132,594 + transport 23,110 + load balancing 16,400 to 62,900 CAD = 4.54 to 5.77 CAD/GJ (37.89 MJ/m3); + supply 16.785 c/m3 = 8.97 to 10.20 CAD/GJ; + cap-and-trade 8.587 c/m3 = 11.24 to 12.47. Proposed: price gas from utility schedules per province (Phase 3).
 **Code.** `docs/tea_design_note.md` (new), `docs/tea_phase1.md`. No code change.
 
+### F46. Techno-economic layer: design note decisions accepted (2026-12-10)
+**Decision.** Kassem accepted the 14 items of `docs/tea_design_note.md`, Section 11: reactor L = 2 D, one vessel unless out of range; heads not costed; U = 800 W/m2/K (range 300 to 1,500); belt dryer below one module by Williams 0.6; upgrading from the Barbera PSA point with 0.6 as ISBL; dewatering centrifuge capital left out until a source is found; 3 shift positions for A and B, direct overhead 50 %; plant overhead 65 % included; taxes and insurance 1.5 % ISBL; working capital left out; cost parameters sampled in a second Latin hypercube paired with the 100 sample ids; step 13b regret range-normalised for all four objectives (option a), reported next to the three-impact result; natural gas from utility rate schedules; targeted run B at 15 (if ADM1 is stable), 20, 25, 30, 40 d and RT 60, 120, 240 min at 180 °C.
+**Code.** None yet (Phase 3).
+
 ---
 
 ## E. Open items
