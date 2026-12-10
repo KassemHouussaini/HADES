@@ -1,13 +1,13 @@
 # Techno-economic layer, Phase 1: cost data, sizing inputs, plant capacity
 
-Status: reviewed 2026-12-10 (decisions in Section 0). Companion files: `docs/tea_cost_data.csv` (115 rows, built by `docs/make_tea_csv.py`; columns: unit, item, parameter, value, unit of measure, cost form and coefficients, size parameter and range, exponent, year, cost index, currency, range, source, location in source, status, notes). Status `library` = read from a PDF in the Zotero "TEA" collection; `official` = official public page (government, regulator, utility, central bank) read on 2026-12-10, use authorised by Kassem the same day; `pending` = found on the web, not used until you add or confirm it; `assumption` = needs your decision.
+Status: reviewed 2026-12-10 (decisions in Section 0). Companion files: `docs/tea_cost_data.csv` (116 rows, built by `docs/make_tea_csv.py`; columns: unit, item, parameter, value, unit of measure, cost form and coefficients, size parameter and range, exponent, year, cost index, currency, range, source, location in source, status, notes). Status `library` = read from a PDF in the Zotero "TEA" collection; `official` = official public page (government, regulator, utility, central bank) read on 2026-12-10, use authorised by Kassem the same day; `pending` = found on the web, not used until you add or confirm it; `assumption` = needs your decision.
 
 Decisions already taken (log F40): gate fees left out of A against B; costs in 2025 CAD; biomethane at a renewable natural gas offtake price.
 
 ## 0. Decisions of 2026-12-10 (log F41)
 
 - HTC reactor: costed as a 304 stainless vertical pressure vessel by shell mass (Towler and Sinnott 2008, Table 6.6, materials factor 1.3, Table 6.5), volume from flow x residence time / fill, wall thickness from the design pressure. Temperature and residence time both act on cost.
-- Digester: no published cost curve of the digester tank against volume was found (search 2026-12-10; what exists is whole-plant cost against throughput, Section 5). Medina-Martos vendor point (2,446.7 m3, 241,283 EUR 2019) scaled on volume with 0.6, range 0.5 to 0.85. The 0.6 is also the wet-AD whole-plant exponent of Smith et al. 2021 (citing Sanscartier et al. 2012) and of the NREL waste-to-energy costing; Komilis and Liogkas 2014 fitted 0.72 on five Greek MSW plants. Read on 2026-12-10 (log F42): Tsilemou and Panagiotakopoulos 2006 fitted 0.6 on 16 European AD facilities (whole plant against throughput, 2,500 to 100,000 t/yr, EUR 2003: y = 35,000 x^0.6), which supports the choice.
+- Digester: no published cost curve of the digester tank against volume was found (search 2026-12-10; what exists is whole-plant cost against throughput, Section 5). Medina-Martos vendor point (2,446.7 m3, 241,283 EUR 2019) scaled on volume with 0.6, range 0.5 to 0.85. The 0.6 is also the wet-AD whole-plant exponent of Smith et al. 2021 (citing Sanscartier et al. 2012) and of the NREL waste-to-energy costing; Komilis and Liogkas 2014 fitted 0.72 on five Greek MSW plants. Read on 2026-12-10 (log F42): Tsilemou and Panagiotakopoulos 2006 fitted 0.6 on 16 European AD facilities (whole plant against throughput, 2,500 to 100,000 t/yr, EUR 2003: y = 35,000 x^0.6), which supports the choice. Sanscartier et al. 2012 SI (eq. SI-9) give the Canadian curve C = 706,000 x V^0.6 (CAD 2009, V = slurry at 10 % TS in m3/d, 12,500 to 200,000 t/yr, with pretreatment and CHP): a cross-check computable from the stored HADES feed volume.
 - Central values: maintenance 5 % of fixed capital per year, discount rate 7 %, lifetime 25 years; source ranges (3 to 8 %, 5 to 10 %, 20 to 30 years) kept for sensitivity.
 - Assumptions 2, 4, 5, 6, 7 of Section 6 accepted as proposed.
 - Public official pages may be fetched and used (status `official`), with page, table and date of reading.
@@ -23,7 +23,7 @@ Values added under that rule:
 
 The RNG value is a regulatory cap, the most a BC utility may pay, so it is an upper bound on the offtake price; the low end is still open.
 
-Natural gas (F43): industrial price by province from Statistics Canada Table 25-10-0059-01 (download by Kassem), August to December 2025: AB 1.58, NB 2.61, NS 3.14, BC 3.30, QC 4.28, MB 4.38, SK 4.42, ON 6.47 CAD/GJ; none for NL, PE, YT (no gas network). The industrial values are low against the commercial ones (e.g. NS 3.14 against 17.01), which suggests they leave out gas bought from marketers; to check before use. the CEPCI 2024 and 2025 values are behind the Chemical Engineering paywall. Proposed (F42): 2023 annual average 797.9 (free Chemical Engineering article) x 1.016 = 810.7, an upper bound since 2024 was below 2023.
+Natural gas (F43, F44): industrial price by province from Statistics Canada Table 25-10-0059-01 (download by Kassem), January to December 2025: AB 1.63, NB 2.52, NS 3.09, BC 3.21, QC 4.23, SK 4.25, MB 4.42, ON 6.08 CAD/GJ; none for NL, PE, YT (no gas network). The industrial values are low against the commercial ones (e.g. NS 3.09 against 16.76), which suggests they leave out gas bought from marketers; to check against utility large-volume tariffs before use. the CEPCI 2024 and 2025 values are behind the Chemical Engineering paywall. Proposed (F42): 2023 annual average 797.9 (free Chemical Engineering article) x 1.016 = 810.7, an upper bound since 2024 was below 2023.
 
 Turton 5th edition (2018, added 2026-12-10) confirms the misprint of the 3rd edition: reactor (jacketed agitated) K2 = 0.5320 and leaf filter K2 = 0.6235, both the printed 3rd-edition value + 1; vessel coefficients unchanged.
 
@@ -85,10 +85,9 @@ Note: `heat_integration.PLANT_CAPACITY_T_DM_PER_DAY = 10` stays a check value be
 | Needed for | Source | Where |
 |---|---|---|
 | CEPCI 2024 or 2025 annual average | Chemical Engineering magazine (2025 = 2024 + 1.6 %; values behind the subscriber archive); 810.7 used meanwhile | chemengonline.com; Polytechnique library |
-| Natural gas, January to July 2025 | Statistics Canada Table 25-10-0059-01: the second download covers August to December 2025 only (prices in the table from those 5 months); also check whether industrial distribution values include the gas commodity | statcan.gc.ca |
+| Natural gas, check of the industrial values | large-volume rate schedules of the gas utilities (Enbridge, Energir, FortisBC, ATCO, SaskEnergy, Manitoba Hydro, Liberty, Eastward), to see whether Table 25-10-0059-01 industrial dollars include the commodity | utility and regulator sites (official) |
 | RNG offtake price, low end | Energir RNG rate case, Regie de l'energie R-4008-2017 (a 2019 filing assumed 15 CAD/GJ); the BC cap (36.34 CAD/GJ) is in the table as the high end | Regie docket |
 | Flue gas treatment capital and operating cost | US EPA Air Pollution Control Cost Manual, 7th ed.: SCR (2019), SNCR, Wet and Dry Scrubbers for Acid Gas Control (2021) | epa.gov, cost reports and guidance |
-| Sanscartier et al. 2012 Supporting Information | AD capital cost curve (the 0.6 cited by Smith et al. 2021) | ACS, es2016268 SI |
 | Canadian water, sewer, landfill fees (wages now from Job Bank) | municipal rate schedules; Job Bank | to search |
 | Original costs behind Medina-Martos | Akbari et al. 2019 (HTC reactor), Suwelack et al. 2016 (filter press), Erlach 2014 (dryer) | to add to Zotero if we use those lines |
 

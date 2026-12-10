@@ -614,6 +614,12 @@ Written per MJ on `heat_prod` (removed kg / MJ of hydrochar heat), so the burden
 **CEPCI.** Two claims checked and rejected: "780 for 2025" is a fixed assumption in a NYSERDA solicitation, not the index; "September 2025 final 818.1" appears on no free Chemical Engineering page (that month was computed with missing BLS data). The free monthly pages give only changes: January 2025 0.5 % below January 2024, March 2025 1.1 % below March 2024, June 2025 1.4 % above June 2024. The F42 proposal (797.9 x 1.016 = 810.7) stands.
 **Code.** `docs/make_tea_csv.py`, `docs/tea_cost_data.csv` (115 rows), `docs/tea_phase1.md`.
 
+### F44. Techno-economic layer: CEPCI 2025 accepted, full-year gas prices, Ontario AD cost curve (2026-12-10)
+**CEPCI.** Kassem accepted 810.7 for 2025 (F42: 797.9 x 1.016, slight upper bound).
+**Natural gas.** Statistics Canada Table 25-10-0059-01 again, now January to December 2025 (download by Kassem). Industrial deliveries by distribution systems, dollars / GJ over the year: AB 1.63, NB 2.52, NS 3.09, BC 3.21, QC 4.23, SK 4.25, MB 4.42, ON 6.08, Canada 5.28 CAD/GJ; range = monthly minimum and maximum (SK 1.00 to 11.16). The F43 caveat holds (commercial NS 16.76, BC 9.73, QC 10.92): to check against the utilities' large-volume tariffs before these values price the hydrochar heat credit.
+**Ontario AD cost curve.** Sanscartier et al. 2012 SI, eq. SI-9 (p. SI-20): C = 706,000 x V^0.6, CAD 2009, V = degradable waste slurry at 10 % TS in m3/d, 12,500 to 200,000 t/yr, whole facility with pretreatment, CHP and grid connection, land separate (eq. SI-10). The AD part comes from Ghafoori and Flynn 2007 and Hjort-Gregersen; the 0.6 for pretreatment is assumed by the authors. Check: 25,000 t/yr = 320 m3/d gives 22.5 M CAD, the "approximately 22 M" of the main text. Kept as a Canadian cross-check of the digester line (F41), not as the main correlation: it is a whole plant against throughput and includes units HADES does not have (CHP) or only for two wastes (pretreatment).
+**Code.** `docs/make_tea_csv.py`, `docs/tea_cost_data.csv` (116 rows), `docs/tea_phase1.md`.
+
 ---
 
 ## E. Open items
