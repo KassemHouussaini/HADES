@@ -1,0 +1,325 @@
+"""Builds docs/tea_cost_data.csv (Phase 1 of the techno-economic layer).
+Every row was read from the source named in `source` / `location`; status:
+  library    = read from a PDF in the user's Zotero "TEA" collection
+  official   = official public page (government, regulator, utility, central bank) read on 2026-12-10;
+               use authorised by the user on 2026-12-10 ("fetch and use public official pages")
+  pending    = found on the web, not yet in the library: do not use until the user confirms
+  assumption = no source; listed for the user's decision
+usage: python make_tea_csv.py <out.csv>
+"""
+import csv, sys
+
+COLS = ["id", "unit", "item", "parameter", "value", "uom", "cost_form", "coefficients",
+        "size_parameter", "size_unit", "ref_size", "size_min", "size_max", "exponent",
+        "year", "cost_index", "currency", "range_low", "range_high",
+        "source", "location", "status", "notes"]
+
+T08 = "Towler G., Sinnott R. (2008) Chemical Engineering Design, 1st ed., Butterworth-Heinemann"
+TUR = "Turton R. et al. (2009) Analysis, Synthesis and Design of Chemical Processes, 3rd ed., Prentice Hall, ISBN 978-0-13-512966-1"
+LF17 = "Lucian M., Fiori L. (2017) Energies 10:211, doi:10.3390/en10020211"
+KH26 = "Khoury O., Spatari S., Posmanik R. (2026) Waste Manag. 225:115780, doi:10.1016/j.wasman.2026.115780"
+MM20 = "Medina-Martos E. et al. (2020) J. Clean. Prod. 277:122930, doi:10.1016/j.jclepro.2020.122930"
+SA19 = "Saba A., McGaughy K., Reza M.T. (2019) Energies 12:630, doi:10.3390/en12040630"
+BW23 = "Bagheri M., Wetterlund E. (2023) Waste Manag. 170:131-143, doi:10.1016/j.wasman.2023.08.006"
+BA19 = "Barbera E. et al. (2019) Renew. Energy 135:663-673, doi:10.1016/j.renene.2018.12.052"
+BAU13 = "Bauer F. et al. (2013) Biofuels Bioprod. Bioref. 7:499-511, doi:10.1002/bbb.1423"
+LA18 = "Lauer M. et al. (2018) Appl. Energy 222:621-636, doi:10.1016/j.apenergy.2018.04.026"
+CB18 = "Cowley C., Brorsen B.W. (2018) Ecol. Econ. 152:347-357, doi:10.1016/j.ecolecon.2018.06.013"
+MO13 = "Moriarty K. (2013) NREL/TP-7A30-57082, doi:10.2172/1067946"
+BT20 = "Bhatt A.H., Tao L. (2020) Bioengineering 7:74, doi:10.3390/bioengineering7030074"
+SAA16 = "Saari J. et al. (2016) Energy 113:574-585, doi:10.1016/j.energy.2016.06.102"
+BOC = "Bank of Canada, Annual exchange rates, https://www.bankofcanada.ca/rates/exchange/annual-average-exchange-rates/ (read 2026-12-10)"
+JB = "Job Bank (Government of Canada), Wages: Wastewater Treatment Plant Operator in Canada (NOC 92101), https://www.jobbank.gc.ca/marketreport/wages-occupation/20827/ca (wages updated 2026-11-18, read 2026-12-10)"
+YEC = "Yukon Energy / ATCO Electric Yukon, Yukon Base Rates with Riders R and J Cross Reference, effective April 1, 2026, https://yukonenergy.ca/media/site_documents/Base_Rates_with_R_and_J_Cross-Reference_effective_April_1__2026.pdf (read 2026-12-10)"
+YEC39 = "Yukon Energy, Rate Schedule 39 Industrial Primary, effective 2024-10-01 (YUB Order 2024-13), https://yukonenergy.ca/media/site_documents/2024-10-01_-_Rate_Schedule_39.pdf (read 2026-12-10)"
+GGRR = "B.C. Reg. 102/2012 Greenhouse Gas Reduction (Clean Energy) Regulation, s. 2.2(3) and s. 9, consolidation current to 2026-12-01, https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/102_2012 (read 2026-12-10)"
+BCCPI = "BC Stats, Consumer Price Index annual averages (CSV), BC Data Catalogue resource 2a88899d-e962-43c5-81a5-438e9ef89b9d, adapted from Statistics Canada, January 2026 (read 2026-12-10)"
+HQ25 = "Hydro-Quebec (2025) Comparison of Electricity Prices in Major North American Cities, rates in effect April 1, 2025, ISBN 978-2-555-02337-6"
+
+R = []
+
+
+def row(**k):
+    r = dict.fromkeys(COLS, "")
+    r.update(k)
+    r["id"] = f"T{len(R) + 1:03d}"
+    R.append(r)
+
+
+TOWF = "Ce = a + b*S^n (purchased, carbon steel unless noted)"
+TURF = "log10 Cp = K1 + K2*log10 A + K3*(log10 A)^2 (purchased, carbon steel, ambient pressure)"
+TOWIDX = "CEPCI 478.6 (Jan 2006, US Gulf Coast)"
+TURIDX = "CEPCI 397 (May-Sep 2001)"
+
+# ------------------------------------------------------------------ HTC reactor
+row(unit="HTC reactor", item="Jacketed agitated reactor", parameter="purchased cost", cost_form=TOWF,
+    coefficients="a=14000; b=15400; n=0.7", size_parameter="volume", size_unit="m3",
+    size_min=0.5, size_max=100, exponent=0.7, year=2006, cost_index=TOWIDX, currency="USD",
+    source=T08, location="Table 6.6, p. 320", status="library",
+    notes="carbon steel; stainless via materials factor (Table 6.5: 304 ss 1.3); no pressure rating in the correlation")
+row(unit="HTC reactor", item="Pressure vessel, vertical, 304 ss", parameter="purchased cost", cost_form=TOWF,
+    coefficients="a=-10000; b=600; n=0.6", size_parameter="shell mass", size_unit="kg",
+    size_min=90, size_max=124200, exponent=0.6, year=2006, cost_index=TOWIDX, currency="USD",
+    source=T08, location="Table 6.6, p. 320 (note 5)", status="library",
+    notes="a is negative (minus sign lost in raw text extraction; layout extraction shows it). Shell mass from wall thickness at design pressure: carries both T (pressure) and residence time (volume). Candidate main correlation for the HTC reactor")
+row(unit="HTC reactor", item="Process vessel, vertical", parameter="purchased cost", cost_form=TURF,
+    coefficients="K1=3.4974; K2=0.4485; K3=0.1074", size_parameter="volume", size_unit="m3",
+    size_min=0.3, size_max=520, year=2001, cost_index=TURIDX, currency="USD",
+    source=TUR, location="Appendix A, Table A.1 (p. 851 of the PDF)", status="library",
+    notes="2nd-edition data (manufacturer survey 2001); pressure factor eq. A.2 and bare module eq. A.4 apply")
+row(unit="HTC reactor", item="Process vessel pressure factor", parameter="F_P,vessel", cost_form="F_P = [(P+1)D / (2(850 - 0.6(P+1))) + 0.00315] / 0.0063, P in barg, D in m; F_P = 1 if < 1",
+    source=TUR, location="Appendix A, eq. A.2", status="library",
+    notes="text quotes S = 944 bar but the equation uses 850; equation used as printed")
+row(unit="HTC reactor", item="Bare module, vertical process vessel", parameter="B1, B2", coefficients="B1=2.25; B2=1.82",
+    cost_form="C_BM = Cp*(B1 + B2*F_M*F_P)", source=TUR, location="Appendix A, Table A.4, eq. A.4", status="library")
+row(unit="HTC reactor", item="Jacketed agitated reactor (3rd-ed. table, as printed)", parameter="purchased cost", cost_form=TURF,
+    coefficients="K1=4.1052; K2=-0.4680; K3=-0.0005", size_parameter="volume", size_unit="m3",
+    size_min=0.1, size_max=35, year=2001, cost_index=TURIDX, currency="USD",
+    source=TUR, location="Appendix A, Table A.1 and Fig. A.16", status="library",
+    notes="DO NOT USE AS PRINTED: gives a cost falling with size (35 m3 -> 2,410 USD). Saba et al. 2019 Table 2 use K2 = 0.532 (= printed + 1), i.e. the printed coefficients give Cp/V. Bare module factor 4.0 (Table A.7, estimate). To confirm with the 4th or 5th edition")
+row(unit="HTC reactor", item="Jacketed agitated reaction chamber", parameter="purchased cost", cost_form=TURF,
+    coefficients="K1=4.1052; K2=0.532; K3=-0.0005; F_BM=4.00", size_parameter="volume", size_unit="m3",
+    year=2016, cost_index="CEPCI 541.7 (2016) for escalation in the source; Turton base 397 (2001)", currency="USD",
+    source=SA19, location="Table 2 (and Table 3 for CEPCI)", status="library",
+    notes="corrected form of the Turton 3rd-ed. reactor line; carbon steel, no pressure factor")
+row(unit="HTC reactor", item="HTC reactor 8 m3, 50 bar, stainless, 220 C / 1 h", parameter="bare module cost", value=436051,
+    uom="EUR", size_parameter="volume", size_unit="m3", ref_size=8, year=2015, cost_index="CEPCI 2015 (value not stated)",
+    currency="EUR", source=LF17, location="Table 4 and Sec. 3.6 (8 m3, 75 % fill, slurry 920 kg/m3, design P = (23 + 10) x 1.5 bar)",
+    status="library", notes="Seider method, USD 2000 -> EUR at 0.87 EUR/USD; single point. Design pressure rule: vapour pressure + 10 bar gas, x 1.5 safety")
+row(unit="HTC reactor", item="HTC reactor (continuous)", parameter="purchased cost", value=422032, uom="EUR",
+    size_parameter="treating capacity", size_unit="t/day", ref_size=54.24, year=2019, cost_index="CEPCI 617.0 (Feb 2019)",
+    currency="EUR", source=MM20, location="Supplementary Material, Table S2", status="library",
+    notes="value taken by the authors from Akbari et al. 2019 (not in library); wet throughput basis")
+row(unit="HTC reactor", item="HTC reactor (batch)", parameter="bare module cost", value=566040, uom="EUR",
+    size_parameter="treating capacity", size_unit="t/day", ref_size=57.5, exponent=0.6, year=2024, cost_index="CEPCI 799.1 (2024)",
+    currency="EUR", source=KH26, location="Supporting Information, Tables S5-S6, eq. S1", status="library",
+    notes="scaled from Medina-Martos (422,032 EUR at 54.24 t/d, CEPCI 617) with the generic 0.6 rule; reproduced to < 0.1 %: validation candidate")
+row(unit="HTC reactor", item="HTC module, C-Green", parameter="installed module cost", value=10e6, uom="EUR/module",
+    size_parameter="dewatered sludge throughput", size_unit="t/h", ref_size=2.5, exponent=1.0, year=2022, currency="EUR",
+    source=BW23, location="Table 3", status="library",
+    notes="vendor quote; includes equipment, piping, electrical, instruments, engineering, building; excludes civil. Modular: cost linear in number of modules")
+row(unit="HTC reactor", item="HTC module, TerraNova", parameter="installed module cost", value=3.2e6, uom="EUR/module",
+    size_parameter="dewatered sludge throughput", size_unit="t/h", ref_size=2.9, exponent=1.0, year=2022, currency="EUR",
+    source=BW23, location="Table 3", status="library", notes="vendor quote, same scope as C-Green line")
+
+# ------------------------------------------------------------------ heat exchangers
+for item, co, smin, smax in [("U-tube shell and tube", "a=10000; b=88; n=1.0", 10, 1000),
+                             ("Floating head shell and tube", "a=11000; b=115; n=1.0", 10, 1000),
+                             ("Double pipe", "a=500; b=1100; n=1.0", 1, 80),
+                             ("Plate and frame", "a=1100; b=850; n=0.4", 1, 180)]:
+    row(unit="HTC heat exchangers", item=item, parameter="purchased cost", cost_form=TOWF, coefficients=co,
+        size_parameter="area", size_unit="m2", size_min=smin, size_max=smax, exponent=co.split("n=")[1],
+        year=2006, cost_index=TOWIDX, currency="USD", source=T08, location="Table 6.6, p. 320", status="library")
+row(unit="HTC heat exchangers", item="U-tube", parameter="purchased cost", cost_form=TURF,
+    coefficients="K1=4.1884; K2=-0.2503; K3=0.1974; B1=1.63; B2=1.66", size_parameter="area", size_unit="m2",
+    size_min=10, size_max=1000, year=2001, cost_index=TURIDX, currency="USD", source=TUR,
+    location="Appendix A, Tables A.1, A.4", status="library", notes="2nd-edition data; pressure factor Table A.2")
+row(unit="HTC heat exchangers", item="Double pipe", parameter="purchased cost", cost_form=TURF,
+    coefficients="K1=3.3444; K2=0.2745; K3=-0.0472; B1=1.74; B2=1.55", size_parameter="area", size_unit="m2",
+    size_min=1, size_max=10, year=2001, cost_index=TURIDX, currency="USD", source=TUR,
+    location="Appendix A, Tables A.1, A.4", status="library")
+row(unit="HTC heat exchangers", item="H1-HS shell & tubes (feed preheat)", parameter="purchased cost", value=45724, uom="EUR",
+    size_parameter="area", size_unit="m2", ref_size=10.72, year=2019, cost_index="CEPCI 617.0", currency="EUR",
+    source=MM20, location="Supplementary Material, Table S2", status="library", notes="from Towler & Sinnott 2013")
+row(unit="HTC heat exchangers", item="Heat exchangers H1-H3", parameter="bare module cost", value=32983, uom="EUR",
+    year=2015, currency="EUR", source=LF17, location="Table 4", status="library", notes="three units together, sizes not given")
+
+# ------------------------------------------------------------------ filter press
+row(unit="Filter press", item="Plate and frame filter", parameter="purchased cost", cost_form=TOWF,
+    coefficients="a=76000; b=54000; n=0.5", size_parameter="capacity", size_unit="m3", size_min=0.4, size_max=1.4,
+    exponent=0.5, year=2006, cost_index=TOWIDX, currency="USD", source=T08, location="Table 6.6, p. 320", status="library",
+    notes="capacity = filter chamber volume; narrow range (0.4-1.4 m3)")
+row(unit="Filter press", item="Leaf filter press", parameter="purchased cost", cost_form=TURF,
+    coefficients="K1=3.8187; K2=0.6235; K3=0.0176; F_BM=1.80", size_parameter="filter area", size_unit="m2",
+    year=2016, currency="USD", source=SA19, location="Table 2", status="library",
+    notes="corrected Turton 3rd-ed. form (printed K2 = -0.3765, same issue as the reactor)")
+row(unit="Filter press", item="Solids separator, filter press", parameter="purchased cost", value=183161, uom="EUR",
+    size_parameter="solid feed", size_unit="t/yr", ref_size=1301.73, year=2019, cost_index="CEPCI 617.0", currency="EUR",
+    source=MM20, location="Supplementary Material, Table S2", status="library", notes="from Suwelack et al. 2016 (not in library)")
+row(unit="Filter press", item="Filter press", parameter="bare module cost", value=396625, uom="EUR",
+    size_parameter="hydrochar", size_unit="t/yr", ref_size=3066, exponent=0.6, year=2024, cost_index="CEPCI 799.1", currency="EUR",
+    source=KH26, location="Supporting Information, Table S6", status="library", notes="scaled from Medina-Martos with 0.6; reproduced")
+row(unit="Filter press", item="Filter / centrifuge (decanter)", parameter="bare module cost", value="1359 / 55028", uom="EUR",
+    year=2015, currency="EUR", source=LF17, location="Table 4", status="library", notes="sizes not given")
+
+# ------------------------------------------------------------------ dryer
+row(unit="Dryer", item="Direct contact rotary dryer", parameter="purchased cost", cost_form=TOWF,
+    coefficients="a=-7400; b=4350; n=0.9", size_parameter="area", size_unit="m2", size_min=11, size_max=180,
+    exponent=0.9, year=2006, cost_index=TOWIDX, currency="USD", source=T08, location="Table 6.6, p. 319 (note 1)",
+    status="library", notes="a is negative")
+row(unit="Dryer", item="Belt dryer HUBER BT8", parameter="module cost", value=3e6, uom="EUR/module",
+    size_parameter="dewatered sludge throughput", size_unit="t/h", ref_size=2.9, exponent=1.0, year=2022, currency="EUR",
+    source=BW23, location="Table 3", status="library",
+    notes="vendor quote, belt type (the dryer HADES models: Tanczuk & Kostowski 2021). Heat 850 kWh/t water, electricity 85 kWh/t water (Table 2)")
+row(unit="Dryer", item="Direct contact rotary (hydrochar)", parameter="purchased cost", value=199679, uom="EUR",
+    size_parameter="not stated (46.58)", year=2019, cost_index="CEPCI 617.0", currency="EUR", source=MM20,
+    location="Supplementary Material, Table S2", status="library", notes="from Erlach 2014 (not in library); size unit missing in the table")
+row(unit="Dryer", item="Dryer", parameter="bare module cost", value=134524, uom="EUR",
+    size_parameter="capacity", size_unit="kg/h", ref_size=500, exponent=0.6, year=2024, cost_index="CEPCI 799.1", currency="EUR",
+    source=KH26, location="Supporting Information, Table S6 (base 430,000 at 6,000 kg/h, CEPCI 575.4)", status="library",
+    notes="Table S5 gives 60 kg water/h for the same dryer: size basis inconsistent inside the source")
+row(unit="Dryer", item="Dryer", parameter="bare module cost", value=131535, uom="EUR", year=2015, currency="EUR",
+    source=LF17, location="Table 4", status="library", notes="size not given")
+
+# ------------------------------------------------------------------ hydrochar boiler, flue gas, ash
+row(unit="Hydrochar boiler", item="Packaged boiler 15-40 bar", parameter="purchased cost", cost_form=TOWF,
+    coefficients="a=4600; b=62; n=0.8", size_parameter="steam", size_unit="kg/h", size_min=5000, size_max=200000,
+    exponent=0.8, year=2006, cost_index=TOWIDX, currency="USD", source=T08, location="Table 6.6, p. 319", status="library",
+    notes="fuel-fired steam boiler; a solid-fuel (hydrochar) firing and fuel handling surcharge is not in the correlation")
+row(unit="Hydrochar boiler", item="Cylindrical furnace", parameter="purchased cost", cost_form=TOWF,
+    coefficients="a=53000; b=69000; n=0.8", size_parameter="duty", size_unit="MW", size_min=0.2, size_max=60,
+    exponent=0.8, year=2006, cost_index=TOWIDX, currency="USD", source=T08, location="Table 6.6, p. 320", status="library")
+row(unit="Hydrochar boiler", item="Boiler", parameter="bare module cost", value=66630, uom="EUR",
+    size_parameter="duty", size_unit="kJ/s", ref_size=113, exponent=0.6, year=2024, cost_index="CEPCI 799.1", currency="EUR",
+    source=KH26, location="Supporting Information, Table S6 (base 1,662,120 at 76,155 kJ/s, CEPCI 400, 2004; Kubis & Lynd 2023)",
+    status="library", notes="natural gas steam boiler for HTC heat, not a solid fuel boiler")
+row(unit="Flue gas treatment", item="SNCR / SCR, wet and dry scrubbers", parameter="capital and operating cost equations",
+    source="US EPA Air Pollution Control Cost Manual, 7th ed.: SCR chapter (2019), SNCR chapter, Wet and Dry Scrubbers for Acid Gas Control (Section 5, Chapter 1, 2021)",
+    location="EPA cost reports and guidance page", status="pending",
+    notes="official US source with equations; to download and add. EPA notes the boiler equations are derived for >= 25 MW: extrapolation for 1-5 MW boilers to state")
+row(unit="Flue gas treatment", item="Ca(OH)2 / NaOH / NH3 reagent", parameter="price",
+    value="140 / 303 / 300", uom="EUR/t", year="2016-2021", currency="EUR", source=BW23, location="Table 3",
+    status="library", notes="European prices (Egle et al. 2016; Farago et al. 2021)")
+row(unit="Ash disposal", item="Bottom and cyclone ash", parameter="disposal cost", value=50, uom="EUR/t",
+    currency="EUR", source=BW23, location="Table 3 (Eboh et al. 2019)", status="library",
+    notes="fly ash 120 EUR/t (3 % of ash, hazardous); Canadian landfill fee to find")
+
+# ------------------------------------------------------------------ digesters
+row(unit="Digester", item="Digester, reactor tank (Assentoft Silo)", parameter="purchased cost", value=241283, uom="EUR",
+    size_parameter="volume", size_unit="m3", ref_size=2446.70, year=2019, cost_index="CEPCI 617.0", currency="EUR",
+    source=MM20, location="Supplementary Material, Table S2 (Sc_HTC+AD)", status="library",
+    notes="CHOSEN (user, 2026-12-10): vendor point scaled with 0.6 on volume; range 0.5-0.85. No tank-vs-volume curve found in the literature (search 2026-12-10); 0.6 is also the wet-AD whole-plant exponent (Smith 2021 citing Sanscartier 2012; NREL WtE via WaterTAP), 0.72 fitted on Greek MSW plants (Komilis 2014). Second point 243,493 EUR at 2,491.73 m3 (Table S1): implied exponent 0.50 over a 2 % size step (not a fitted exponent)")
+row(unit="Digester", item="Cone roof tank", parameter="purchased cost", cost_form=TOWF, coefficients="a=5700; b=700; n=0.7",
+    size_parameter="capacity", size_unit="m3", size_min=10, size_max=4000, exponent=0.7, year=2006, cost_index=TOWIDX,
+    currency="USD", source=T08, location="Table 6.6, p. 320", status="library",
+    notes="storage tank, not a digester (no heating, mixing, gas collection): proxy only")
+row(unit="Digester", item="Floating roof tank", parameter="purchased cost", cost_form=TOWF, coefficients="a=53000; b=2400; n=0.6",
+    size_parameter="capacity", size_unit="m3", size_min=100, size_max=10000, exponent=0.6, year=2006, cost_index=TOWIDX,
+    currency="USD", source=T08, location="Table 6.6, p. 320", status="library", notes="proxy only")
+row(unit="Digester", item="API fixed roof tank", parameter="purchased cost", cost_form=TURF,
+    coefficients="K1=4.8509; K2=-0.3973; K3=0.1445", size_parameter="volume", size_unit="m3", size_min=90, size_max=30000,
+    year=2001, cost_index=TURIDX, currency="USD", source=TUR, location="Appendix A, Table A.1", status="library", notes="proxy only")
+row(unit="Digester", item="Complete-mix farm digester incl. CHP", parameter="capital cost", cost_form="I = (563*cows + 320864) * escalation",
+    size_parameter="dairy cows", size_unit="cows", exponent=1.0, year=2010, currency="USD", source=LA18,
+    location="Table 1, eq. 2", status="library", notes="linear with a fixed part; includes CHP unit; covered lagoon and plug flow in eqs. 1, 3")
+row(unit="Digester", item="Farm digester fixed cost function", parameter="elasticity of average fixed cost",
+    value="-0.413 (herd), -0.147 (volume, not significant)", uom="-", source=CB18, location="Table 4", status="library",
+    notes="US dairy and swine digesters, n = 50; implied total-cost exponent on volume ~0.85 if herd held constant (derived, weak)")
+row(unit="Digester", item="Food waste AD facilities (whole plant)", parameter="capital per installed capacity",
+    value=561, uom="USD/(t/yr)", range_low=266, range_high=836, year="2010-2012", currency="USD", source=MO13,
+    location="Table 12 (Toronto 40,000 t/yr, 18 M USD)", status="library",
+    notes="whole facility incl. preprocessing and energy; secondary data (ILSR 2010). O&M 40-55 USD/t (EBMUD)")
+row(unit="Digester", item="AD cost against scale (sludge, food waste, manure)", parameter="biogas cost", uom="USD/GJ",
+    year=2016, currency="USD", source=BT20, location="Figures 6-8; Table 1 scales 0.9-227 wet t/day", status="library",
+    notes="figures only (values would be read off charts); cross-check, not an input")
+
+row(unit="Digester", item="Dry AD digester capital (California)", parameter="capital cost", cost_form="C = 15,900 x (capacity ratio)^0.7",
+    exponent=0.7, currency="USD", source="Smith S.J., Satchwell A.J., Kirchstetter T.W., Scown C.D. (2021) Waste Manag. 128:122-131, doi:10.1016/j.wasman.2021.04.048",
+    location="Table 2 (accepted manuscript p. 9)", status="pending",
+    notes="0.7 assumed (dry batch AD), wet AD 0.6 citing Sanscartier et al. 2012; calibrated on ZWEDC (43.5 M USD); open access: add to Zotero to confirm")
+row(unit="Digester", item="AD plant, total capital vs inlet flow", parameter="capital cost", cost_form="C = 19.355e6 x (Q/911.054 m3/h)^0.6",
+    exponent=0.6, year=2012, currency="USD", source="WaterTAP costing module (anaerobic_digester), stated basis NREL Waste-to-Energy model",
+    location="watertap.readthedocs.io, costing/unit_models/anaerobic_digester", status="pending",
+    notes="software, not peer reviewed; whole AD plant; cross-check only")
+row(unit="Digester", item="MSW AD plants, Greece (planned)", parameter="investment cost", cost_form="y = 11268 x^0.72 (x in t/yr, y in EUR 2012)",
+    exponent=0.72, year=2012, currency="EUR", source="Komilis D., Liogkas V. (2014) Global NEST J. 16 (proof; DOI not seen)",
+    location="Fig. 2a", status="pending", notes="n = 5 planned plants, R2 = 0.41, 65,000-300,000 t/yr; whole plant")
+row(unit="Digester", item="European AD cost functions", parameter="set-up and operating cost vs capacity",
+    source="Tsilemou K., Panagiotakopoulos D. (2006) Waste Manag. Res. 24:310-322, doi:10.1177/0734242X06066343 (DOI from an index, not the publisher page)",
+    status="pending", notes="coefficients not seen; to add to Zotero")
+
+# ------------------------------------------------------------------ upgrading
+row(unit="Biogas upgrading", item="PSA", parameter="installation cost", value=723517, uom="EUR",
+    size_parameter="raw biogas", size_unit="Nm3/h", ref_size=500, year=2018, currency="EUR", source=BA19,
+    location="Table 5", status="library", notes="TCI = 2.36 x installation cost, FCI = TCI/1.30 (Douglas); maintenance 4 % FCI; PWS 687,924, HPC 575,169")
+row(unit="Biogas upgrading", item="Conditioning (upgrading)", parameter="capital cost",
+    cost_form="I = -0.076*B^2 + 1534.7*B + 1e6", size_parameter="B = hourly biogas production", size_unit="m3/h",
+    year=2013, currency="USD", source=LA18, location="Table 1, eq. 10", status="library",
+    notes="compression eq. 11: -0.0077*(B*eta)^2 + 122.6*B*eta + 111,872")
+row(unit="Biogas upgrading", item="All technologies", parameter="specific investment against capacity",
+    source=BAU13, location="Fig. 7", status="library", notes="figure only; similar for all technologies above 1,500 Nm3/h")
+
+# ------------------------------------------------------------------ cost method
+for k, v, loc in [("f_er equipment erection", "0.3 / 0.5 / 0.6", "fluids / fluids-solids / solids"),
+                  ("f_p piping", "0.8 / 0.6 / 0.2", ""), ("f_i instrumentation", "0.3 / 0.3 / 0.2", ""),
+                  ("f_el electrical", "0.2 / 0.2 / 0.15", ""), ("f_c civil", "0.3 / 0.3 / 0.2", ""),
+                  ("f_s structures", "0.2 / 0.2 / 0.1", ""), ("f_l lagging and paint", "0.1 / 0.1 / 0.05", ""),
+                  ("OS offsites", "0.3 / 0.4 / 0.4", ""), ("D&E design and engineering", "0.3 / 0.25 / 0.2", ""),
+                  ("X contingency", "0.1 / 0.1 / 0.1", ""), ("total fixed capital / sum Ce", "6.00 / 6.05 / 4.55", "")]:
+    row(unit="Method", item="Installation factors", parameter=k, value=v, uom="fraction of Ce or ISBL", source=T08,
+        location="Table 6.4, p. 315", status="library", notes=loc)
+row(unit="Method", item="Materials factor", parameter="f_m 304 / 316 stainless", value="1.3 / 1.3", source=T08,
+    location="Table 6.5", status="library")
+row(unit="Method", item="Location factor", parameter="Canada (Ontario) vs US Gulf Coast", value=1.00, source=T08,
+    location="Table 6.7 (2003 basis; update with USD/local currency ratio, eq. 6.17)", status="library",
+    notes="Fort McMurray 1.60; local basis in USD")
+row(unit="Method", item="Factorial set used for HTC + AD", parameter="Lang factors (fluids-solids), f_m 1.3, location 1.14, maintenance 5 % ISBL, taxes and insurance 2 % ISBL",
+    source=MM20, location="Table 3", status="library", notes="Towler & Sinnott 2013 (2nd ed.)")
+row(unit="Method", item="Lang factor", parameter="FCI / purchased equipment", value=1.68, source=KH26,
+    location="Table 2; Sec. 2.3.1", status="library", notes="low compared with Towler 6.05 (fluids-solids); Khoury costs are bare module already")
+row(unit="Method", item="Maintenance", parameter="annual maintenance", value="8 % TDC | 6 % FCI | 5 % ISBL | 4 % FCI | 3 % capital",
+    source=f"{LF17} | {KH26} | {MM20} | {BA19} | {BT20}", location="Sec. 3.6.2 | Table 2 | Table 3 | Sec. 3.1 | Sec. 3.3.1",
+    status="library", range_low=0.03, range_high=0.08, notes="range across sources")
+row(unit="Method", item="Discount rate and lifetime", parameter="i / n",
+    value="5 %/10 yr | 10 %/30 yr | 10 %/20 yr | 8 %/20 yr | undiscounted 20 yr | 30 yr straight line",
+    source=f"{LF17} | {KH26} | {SA19} | {BW23} | {MM20} | {BT20}", status="library", range_low="5 %", range_high="10 %")
+row(unit="Method", item="Chosen central values", parameter="maintenance / discount rate / lifetime", value="5 % of fixed capital / 7 % / 25 yr",
+    range_low="3 % / 5 % / 20 yr", range_high="8 % / 10 % / 30 yr", status="assumption",
+    notes="chosen by the user on 2026-12-10 inside the source ranges of the two rows above; ranges kept for sensitivity")
+row(unit="Method", item="Working capital", parameter="share", value="10 % (FCI + labour) | 15 % FCI | 5 % FCI",
+    source=f"{KH26} | {SAA16} | {BT20}", status="library")
+row(unit="Method", item="Cost index anchors", parameter="CEPCI",
+    value="397 (2001) | 478.6 (Jan 2006) | 532.9 (Jan 2010) | 541.7 (2016) | 617.0 (Feb 2019) | 799.1 (2024)",
+    source=f"{TUR} | {T08} | {MM20} SM | {SA19} | {MM20} | {KH26} SI", status="library")
+row(unit="Method", item="CEPCI 2025 annual average", parameter="CEPCI", source="Chemical Engineering magazine, 2025 annual average (+1.6 % on 2024)",
+    location="chemengonline.com, economic indicators", status="pending",
+    notes="index value behind the subscriber archive (article by S. Jenkins, 2026-04-02; teaser gives +1.6 % on 2024 only). Provisional, labelled assumption: 799.1 (2024, as used by Khoury SI) x 1.016 = 811.9; replace with the published value")
+for cur, v25, v24, v23 in [("USD", 1.3978, 1.3698, 1.3497), ("EUR", 1.5782, 1.4818, 1.4597)]:
+    row(unit="Method", item=f"Exchange rate 2025, CAD per {cur}", parameter="annual average", value=v25, uom=f"CAD/{cur}",
+        year=2025, currency="CAD", range_low=v23, range_high=max(v24, v25), source=BOC, location="annual average table, 2025 column",
+        status="official", notes=f"2024 {v24}; 2023 {v23} (same table); range = 2023 to 2025")
+row(unit="Method", item="Labour", parameter="operator salary", value="52,700 USD/yr | 22,000 EUR/yr; 4 operators (1 per shift)",
+    source=f"{SA19} | {BA19} | {LF17}", location="Table 3 | Sec. 3.1 | Sec. 3.6.2", status="library",
+    notes="Canadian wages below (Job Bank)")
+for prov, lo, med, hi, src in [("CA", 26.50, 38.25, 52.00, "LFS"), ("NL", 25.00, 35.71, 47.00, "LFS"), ("PE", 25.32, 33.16, 48.75, "SAE"),
+                               ("NS", 23.39, 32.23, 37.77, "LFS"), ("NB", 30.29, 31.55, 35.00, "LFS"), ("QC", 24.00, 35.04, 48.30, "LFS"),
+                               ("ON", 30.00, 39.60, 53.00, "LFS"), ("MB", 23.61, 31.55, 44.39, "SAE"), ("SK", 22.99, 31.67, 49.72, "SAE"),
+                               ("AB", 29.00, 41.00, 52.00, "LFS"), ("BC", 28.80, 36.80, 42.50, "LFS"), ("YT", 26.24, 37.47, 52.44, "SAE")]:
+    row(unit="Prices", item=f"Operator wage, {prov}", parameter="hourly wage (median)", value=med, uom="CAD/h",
+        range_low=lo, range_high=hi, year="2024-2025", currency="CAD", source=JB, location=f"wage table, {prov} row",
+        status="official", notes=f"NOC 92101 water and waste treatment plant operators; low/high = Job Bank low/high; source {'Labour Force Survey' if src == 'LFS' else 'Small Area Estimation (Statistics Canada model)'}; excludes payroll burden")
+
+
+# ------------------------------------------------------------------ prices
+cities = [("QC", "Montreal", 9.71, 8.25, 5.83), ("ON", "Toronto", 17.27, 16.20, 12.80), ("AB", "Calgary", 11.07, 8.82, 8.02),
+          ("MB", "Winnipeg", 7.92, 6.68, 6.00), ("SK", "Regina", 12.94, 11.10, 9.57), ("BC", "Vancouver", 9.73, 9.06, 8.42),
+          ("NS", "Halifax", 16.61, 15.51, 13.43), ("NB", "Moncton", 15.89, 15.39, 11.13), ("PE", "Charlottetown", 17.28, 16.77, 11.27),
+          ("NL", "St. John's", 12.14, 11.59, 11.15)]
+for prov, city, p1000, p2500, p5000 in cities:
+    row(unit="Prices", item=f"Electricity, {prov} ({city})", parameter="average price excl. taxes", value=p2500, uom="CAD cents/kWh",
+        range_low=min(p1000, p2500, p5000), range_high=max(p1000, p2500, p5000), year=2025, currency="CAD", source=HQ25,
+        location="Detailed tables, average prices, summary excl. taxes (PDF p. 19)", status="library",
+        notes="central = medium power 2,500 kW, 65 % load factor; range = 1,000 kW (56 %) to 5,000 kW (85 %)")
+row(unit="Prices", item="Electricity, YT (Yukon integrated grid)", parameter="general service, hydro, non-government (rate 2160) incl. riders R and J",
+    value=30.94, uom="CAD cents/kWh", range_low=27.60, range_high=30.94, year=2026, currency="CAD", source=YEC,
+    location="General Service Rate Schedules, 2160 Hydro Non-Govt, column 'Base Rate with Rider R & J'", status="official",
+    notes="energy block 4 (>20,000 kWh/month) 27.60 c/kWh + demand 15.86 CAD/kW-month; central = 27.60 + 1586/(0.65 x 730) = 30.94 c/kWh at the Hydro-Quebec 65 % load factor (derived); low = energy charge only. 2026 rates (Rider J 100.23 % from 2026-04-01) while other provinces are 2025: flag. Industrial Primary (rate 39: 8.08 c/kWh + 15.94 CAD/kVA, base rates, YEC39) applies only to manufacturing, processing or mining above 1,000 kW")
+row(unit="Prices", item="Natural gas, by province", parameter="industrial price", uom="CAD/GJ",
+    source="Statistics Canada Table 25-10-0059-01 (natural gas deliveries by sector: GJ and dollars, monthly)", status="pending",
+    notes="price = value / volume, industrial, 2025. statcan.gc.ca refuses automated access (403 bot check, 2026-12-10): user to download the table")
+row(unit="Prices", item="Renewable natural gas offtake (BC regulated maximum)", parameter="maximum acquisition price, fiscal 2025/26",
+    value=36.34, uom="CAD/GJ", range_high=37.11, year=2025, currency="CAD", source=f"{GGRR} | {BCCPI}",
+    location="GGRR s. 9(1)(a) 31 CAD/GJ in 2021/22, escalated each April 1 by the previous calendar year's BC CPI change (s. 9(1)(b)); BC CPI 2020 132.4, 2024 155.2, 2025 158.5",
+    status="official",
+    notes="derived: 31 x 155.2/132.4 = 36.34 (FY 2025/26); 31 x 158.5/132.4 = 37.11 (FY 2026/27). A cap, not a market price: upper bound of what a utility pays. Contracts signed after 2023-12-31 escalate at half the CPI change (s. 9(2)). Low end pending (Regie filing 15 CAD/GJ, 2019, historical). Carbon intensity must be <= 30.8 gCO2e/MJ (s. 8.2(3))")
+row(unit="Prices", item="Process water", parameter="price", value="0.49 EUR/t | 1.12 USD/m3 | 0.5 EUR/m3",
+    source=f"{MM20} | {SA19} | {BW23}", status="library", notes="no Canadian value yet")
+row(unit="Prices", item="Wastewater treatment", parameter="price", value="13.7 EUR/t | 0.74 USD/t | 1 EUR/m3 (condensate)",
+    source=f"{LF17} | {SA19} | {BW23}", status="library", notes="no Canadian value yet; spread is 20x")
+row(unit="Prices", item="Hydrochar heat", parameter="valuation", value="avoided fuel at the province's heat mix price",
+    status="assumption", notes="consistent with the LCA credit (D5, F27); needs fuel prices per province (coal, natural gas, oil, wood)")
+
+w = csv.DictWriter(open(sys.argv[1], "w", newline="", encoding="utf-8"), fieldnames=COLS)
+w.writeheader()
+w.writerows(R)
+print(len(R), "rows")
