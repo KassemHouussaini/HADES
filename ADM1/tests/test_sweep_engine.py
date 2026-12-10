@@ -179,3 +179,21 @@ def test_make_points_water_level_grid_main_v4(se):
     assert all(p["fu_basis"] == "dry" and p["COD_target"] == 25.0 for p in pts)
     assert len({p["point_id"] for p in pts}) == len(pts)
     assert any(p["point_id"].endswith("_A_W80_HRT30") for p in pts)
+
+
+def test_sizing_keys_in_rows_and_fu_scaling(se):
+    # techno-economic sizing keys (decision log F40): part of every row, amounts
+    # scaled by fu_factor like the other per-FU quantities, intensive ones not
+    intensive = {"T_feed_HTC_C", "T_prod1_C", "T_prod2_C", "MC_char_used"}
+    assert set(se.SIZING_KEYS) <= set(se.META_KEYS)
+    assert len(se.META_KEYS) == len(set(se.META_KEYS))
+    assert set(se.SIZING_KEYS) - intensive <= se.FU_ADDITIVE and not intensive & se.FU_ADDITIVE
+    wt = {k: 2.0 for k in se.SIZING_KEYS}
+    wt.update(fu_factor=5.0, pw_COD_fed_kg=None)
+    pt = dict(point_id="p", pathway="B", feedstock_type="food_waste", T=180, RT=60)
+    row = se.result_row(pt, "ON", "all_ng", wt, {}, {"m": {"c": 1.0}}, set(), {"m": "GWP"})
+    for k in se.SIZING_KEYS:
+        if k == "pw_COD_fed_kg":
+            assert row[k] is None
+        else:
+            assert row[k] == (2.0 if k in intensive else 10.0), k

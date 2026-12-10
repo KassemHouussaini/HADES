@@ -395,8 +395,38 @@ META_KEYS = ["CH4_mass_AD", "biomethane_m3", "MJ_hydrochar", "HC_dry_yield", "PW
              "enduse_ash_kg",
              # functional unit (F32)
              "fu_basis", "m_wet_per_FU", "m_dry_per_FU", "fu_factor"]
+
+# Sizing and running quantities for the techno-economic layer (decision log
+# F40), all stored on the waste_treatment activity by system_builder, per 1000 kg
+# as received like the keys above. Units: kg, m3, kWh, MJ; temperatures in C.
+SIZING_KEYS = [
+    # HTC reactor and its heat exchangers: slurry mass in the reactor (feed or
+    # dewatered digestate + added water), heat duties of the feed/product
+    # exchanger (rec), utility heat (gross), product cooler E2, and the
+    # temperatures that set the exchanger driving forces (heat_integration)
+    "m_feedstock_effective", "added_water_HTC", "Q_HTC_gross_MJ", "Q_HTC_rec_MJ", "Q_E2_MJ",
+    "T_feed_HTC_C", "T_prod1_C", "T_prod2_C",
+    # HTC gas and filter press / dryer: wet cake from the press (water evaporated
+    # in the dryer = HC_wet_yield - HC_dry_yield, compute_htc_mass_balance),
+    # press electricity, dryer fans + press, moisture of the pressed cake
+    "CO2_yield_HTC", "CO_yield_HTC", "HC_wet_yield", "E_press_kWh", "dryer_fan_press_kWh",
+    "MC_char_used",
+    # digesters: inflow mass and the ADM1 inflow volume (CSTR volume = volume
+    # x HRT), dilution water, process-water COD fed (A), heat recovered into
+    # the digester, digester electricity
+    "m_AD_in_kg", "adm1_V_feed_m3", "dilution_water_PW_m3", "dilution_water_AD_kg",
+    "pw_COD_fed_kg", "Q_AD_rec_MJ", "E_elec_AD_kWh",
+    # biogas upgrading (raw biogas volume, Nm3 from RHO_CH4 / RHO_CO2 at 0 C)
+    # and fugitive methane
+    "biogas_m3", "CO2_mass_AD", "CH4_fugitive_kg",
+    # digestate dewatering (B)
+    "m_cake_dewater_kg", "m_centrate_dewater_kg", "E_centrifuge_kWh",
+]
+META_KEYS = META_KEYS + SIZING_KEYS
+
 # META_KEYS that are amounts per FU (scaled by fu_factor on a dry basis, F32);
-# the others are intensive (shares, concentrations, pH, flags) or already per FU
+# the others are intensive (shares, concentrations, pH, flags, temperatures,
+# moisture) or already per FU
 FU_ADDITIVE = {"CH4_mass_AD", "biomethane_m3", "MJ_hydrochar", "HC_dry_yield", "PW_yield",
                "E_HTC_elec_kWh", "E_dryer_heat_kWh", "Q_heat_AD_MJ", "CH4_own_use_MJ",
                "heat_demand_htc_MJ", "heat_demand_dryer_MJ", "heat_demand_ad_MJ",
@@ -404,6 +434,7 @@ FU_ADDITIVE = {"CH4_mass_AD", "biomethane_m3", "MJ_hydrochar", "HC_dry_yield", "
                "HC_dry_mass_kg", "enduse_V_fluegas_Nm3", "enduse_SO2_comb_kg", "enduse_NOx_comb_kg",
                "enduse_PM_comb_kg", "enduse_SO2_removed_kg", "enduse_NOx_removed_kg", "enduse_PM_removed_kg",
                "enduse_ash_kg"}
+FU_ADDITIVE |= set(SIZING_KEYS) - {"T_feed_HTC_C", "T_prod1_C", "T_prod2_C", "MC_char_used"}
 
 
 def result_row(point, context, heat_config, wt, inv, imp, missing, method_labels):

@@ -2169,6 +2169,17 @@ def _build_system(ctx: SystemContext,
     waste_treatment["E_centrifuge_kWh"] = float(E_centrifuge_kWh) if PATHWAY == "B" else 0.0
     waste_treatment["dilution_water_AD_kg"] = float(dilution_water_AD) if PATHWAY == "B" else 0.0
     waste_treatment["dilution_water_PW_m3"] = float(pw_inputs.get("_dilution_water_m3", 0.0) * _scale_A) if PATHWAY == "A" else 0.0
+    # Digester sizing for the techno-economic layer (decision log F40); stored
+    # only, no balance uses them. m_AD_in_kg: digester inflow, kg per 1000 kg as
+    # received (A: process water + dilution water; B: feed + dilution water).
+    # adm1_V_feed_m3: the inflow volume ADM1 itself uses, m3 per 1000 kg as
+    # received (A: diluted process water, ADM1.translate_pw_to_adm1; B: slurry /
+    # 1.02 t/m3, ADM1.translate_feedstock_to_adm1); continuous CSTR liquid
+    # volume = adm1_V_feed_m3 x HRT x feeds per day. None in batch mode.
+    waste_treatment["m_AD_in_kg"] = float(m_AD_in)
+    waste_treatment["adm1_V_feed_m3"] = (
+        None if (adm1_mode != "continuous" or adm1_q_ad is None)
+        else float(adm1_q_ad) * (_scale_A if PATHWAY == "A" else 1.0))
     waste_treatment["location_country"] = ctx.location_country
     waste_treatment["location_province"] = ctx.location_province
     waste_treatment["location_code"] = ctx.location_code

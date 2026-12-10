@@ -130,5 +130,12 @@ for P in ("A", "B"):
             res[f"{P}_{basis}_{W}"] = dict(CH4=row["CH4_mass_AD"], MJ_hydrochar=row["MJ_hydrochar"],
                                            total=row["GWP"], m_wet=wt["m_wet_per_FU"], m_dry=wt["m_dry_per_FU"],
                                            basis=wt["fu_basis"], W=row["W"], C_char=row["C_char"],
-                                           m_eff=wt["m_feedstock_effective"])
+                                           m_eff=wt["m_feedstock_effective"],
+                                           # sizing keys of the techno-economic layer (F40), as in the sweep row
+                                           PW_yield=row["PW_yield"], HC_dry_yield=row["HC_dry_yield"],
+                                           sizing={k: row[k] for k in se.SIZING_KEYS})
+            if os.environ.get("HADES_FU_QUICK"):          # one wet build per pathway (quick check)
+                break
+        if os.environ.get("HADES_FU_QUICK"):
+            break
 json.dump(res, open(out, "w"), indent=1, default=str)

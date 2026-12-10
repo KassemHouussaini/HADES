@@ -20,3 +20,6 @@ Thumbs.db
 
 # sweep outputs (large, regenerated from notebooks/sweep.ipynb)
 results/sweeps/
+
+# literature PDFs and Zotero exports (copyrighted; never committed, decision log F40)
+docs/literature/

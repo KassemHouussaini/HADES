@@ -34,6 +34,37 @@ def test_dry_is_wet_over_dry_fraction(res, P):
 
 
 @pytest.mark.slow
+@pytest.mark.parametrize("P", ["A", "B"])
+def test_sizing_keys_stored_and_consistent(res, P):
+    # techno-economic sizing keys (decision log F40): present in every row,
+    # amounts x 5 on the dry basis, intensive ones unchanged, and the digester
+    # inflow consistent with the dilution water stored next to it
+    intensive = {"T_feed_HTC_C", "T_prod1_C", "T_prod2_C", "MC_char_used"}
+    for W in ("0.8", "0.9"):
+        w, d = res[f"{P}_wet_{W}"], res[f"{P}_dry_{W}"]
+        s = w["sizing"]
+        for k, v in s.items():
+            if P == "B" and k == "pw_COD_fed_kg":
+                assert v is None
+                continue
+            assert v is not None, (P, k)
+            f = 1.0 if k in intensive else 5.0
+            assert d["sizing"][k] == pytest.approx(f * v, rel=1e-6, abs=1e-12), (P, W, k)
+        assert s["HC_wet_yield"] >= w["HC_dry_yield"] > 0           # dryer evaporates water
+        assert s["adm1_V_feed_m3"] > 0 and s["biogas_m3"] > 0
+        if P == "A":
+            # process water + dilution water; ADM1 volume: PW at 1.02 t/m3 + dilution
+            assert s["m_AD_in_kg"] == pytest.approx(w["PW_yield"] + 1000.0 * s["dilution_water_PW_m3"], rel=1e-9)
+            assert s["adm1_V_feed_m3"] == pytest.approx(w["PW_yield"] / 1020.0 + s["dilution_water_PW_m3"], rel=1e-9)
+            assert s["m_cake_dewater_kg"] == 0.0 and s["dilution_water_AD_kg"] == 0.0
+        else:
+            # feed (1000 kg as received) + dilution water; ADM1 volume: slurry at 1.02 t/m3
+            assert s["m_AD_in_kg"] == pytest.approx(1000.0 + s["dilution_water_AD_kg"], rel=1e-9)
+            assert s["adm1_V_feed_m3"] == pytest.approx(s["m_AD_in_kg"] / 1020.0, rel=1e-9)
+            assert s["m_cake_dewater_kg"] > 0 and s["dilution_water_PW_m3"] == 0.0
+
+
+@pytest.mark.slow
 def test_winner_unchanged_by_basis(res):
     for W in ("0.8", "0.9"):
         wet = res[f"A_wet_{W}"]["total"] < res[f"B_wet_{W}"]["total"]
