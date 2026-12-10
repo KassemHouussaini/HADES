@@ -1,0 +1,508 @@
+"""
+Techno-economic layer (Paper 2): cost per functional unit from sweep rows.
+
+Post-processing only, in the style of displaced_heat_correction.py: reads the
+stored sweep quantities (per FU = 1 t dry matter, after fu_factor) and returns
+costs. It does not change ADM1, the mass and energy balances or the LCA.
+
+Every equation is set out in docs/tea_design_note.md (equation numbers below
+refer to it); every cost line is in docs/tea_cost_data.csv; decisions in
+docs/paper2_decision_log.md (F40 to F46).
+
+Money: 2025 CAD unless stated. Sizes: SI unless stated.
+
+References
+[T08]  Towler G., Sinnott R. (2008) Chemical Engineering Design, 1st ed.,
+       Butterworth-Heinemann. Table 6.4 (factors), 6.5 (materials), 6.6
+       (purchased costs, Jan 2006 USGC, CEPCI 478.6), 6.7 (location),
+       eqs. 6.13, 6.14, 6.16, 6.17; Sec. 5.6, 6.2.4, 6.4.7; Example 6.2;
+       eq. 13.41; Sec. 13.4.8; Table 12.1.
+[LF17] Lucian M., Fiori L. (2017) Energies 10:211, doi:10.3390/en10020211.
+[MM20] Medina-Martos E. et al. (2020) J. Clean. Prod. 277:122930,
+       doi:10.1016/j.jclepro.2020.122930 (Supplementary Material, Table S2).
+[KH26] Khoury O., Spatari S., Posmanik R. (2026) Waste Manag. 225:115780,
+       doi:10.1016/j.wasman.2026.115780 (Supporting Information, Table S6).
+[BW23] Bagheri M., Wetterlund E. (2023) Waste Manag. 170:131-143,
+       doi:10.1016/j.wasman.2023.08.006 (Table 3).
+[BA19] Barbera E. et al. (2019) Renew. Energy 135:663-673,
+       doi:10.1016/j.renene.2018.12.052 (Table 5).
+[SMB12] Sanscartier D., MacLean H.L., Saville B. (2012) Environ. Sci.
+       Technol. 46:1233-1242, doi:10.1021/es2016268 (SI eq. SI-9).
+[IF97] IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation
+       1997 for the Thermodynamic Properties of Water and Steam, Sec. 8,
+       eqs. 29-30, Table 34 (coefficients), Table 35 (check values).
+[BOC]  Bank of Canada, annual average exchange rates, 2025 column (read
+       2026-12-10).
+[CE]   Chemical Engineering: 2023 CEPCI annual average 797.9; 2025 average
+       1.6 % above 2024 (2026-04-02). 2025 value accepted as 797.9 x 1.016
+       (log F42, F44).
+[HQ25] Hydro-Quebec (2025) Comparison of Electricity Prices in Major North
+       American Cities, rates in effect April 1, 2025, PDF p. 19.
+[JB]   Job Bank, NOC 92101 wages, reference period 2024-2025 (updated
+       2026-11-18).
+[YEC]  Yukon Base Rates with Riders R and J, effective April 1, 2026, rate 2160.
+"""
+
+import math
+
+# =============================================================================
+# 1. BASIS (design note Sec. 1)
+# =============================================================================
+# CEPCI 2025 = 797.9 x 1.016 [CE]; log F44. Dimensionless index.
+CEPCI_2025 = 810.7
+# Base indices of the cost lines (dimensionless).
+CEPCI_TOWLER = 478.6        # Jan 2006, USGC [T08, Table 6.6 note 8]
+CEPCI_MM20 = 617.0          # Feb 2019 [MM20, Table S2], as used by [KH26]
+CEPCI_KH26 = 799.1          # value used by [KH26, SI eq. S1]; validation only
+# Bagheri and Wetterlund 2023 give no index (2022 prices). Chemical Engineering
+# 2022 average is > 797.9 + 18 (free 2023 article), so 810.7 / CEPCI_2022 is
+# within 1 % of 1: assumption, factor 1.0 (design note Sec. 6).
+ESCALATION_BW23 = 1.0
+# CEPCI of Barbera et al. 2019 (2018 prices) not stated in the library: pending.
+CEPCI_BA19 = None
+# Sanscartier 2012: CAD 2009 converted with Canadian price indices by the
+# authors; CEPCI 2009 not in the library: pending (cross-check only).
+
+# Exchange rates 2025, CAD per unit [BOC].
+FX = {"CAD": 1.0, "USD": 1.3978, "EUR": 1.5782}
+
+# Location factors relative to US Gulf Coast [T08, Table 6.7, 2003 basis].
+LOCATION_FACTOR = {"USGC": 1.00, "Canada": 1.00, "France": 1.13, "Germany": 1.11,
+                   "Italy": 1.14, "Netherlands": 1.19, "UK": 1.02,
+                   # Spain: not in Table 6.7; 1.14 as used by [MM20, Table 3]
+                   # (assumption: secondary source).
+                   "Spain": 1.14,
+                   # Sweden: not in Table 6.7 and not stated by [BW23]:
+                   # assumption 1.00 (design note Sec. 6).
+                   "Sweden": 1.00}
+
+# Annualisation: i = 7 %, n = 25 yr (Kassem, log F41; source ranges 5-10 %,
+# 20-30 yr in tea_cost_data.csv).
+DISCOUNT_RATE = 0.07
+LIFETIME_YR = 25
+
+# Operating hours per year: [T08, Sec. 5.6] "take the operating hours per year
+# as 8000"; [LF17, Sec. 2] 8000 h/y. Unit: h/yr.
+H_OP = 8000.0
+HOURS_PER_YEAR = 8760.0
+
+
+def escalate(cost, cepci_src, currency, location_src="USGC"):
+    """Design note eq. 1: cost in 2025 CAD in Canada.
+    cost x (CEPCI_2025 / cepci_src) x FX[currency] x (LF_Canada / LF_src)."""
+    if cepci_src is None:
+        raise ValueError("cost index of the source is pending")
+    return (cost * (CEPCI_2025 / cepci_src) * FX[currency]
+            * LOCATION_FACTOR["Canada"] / LOCATION_FACTOR[location_src])
+
+
+def crf(i=DISCOUNT_RATE, n=LIFETIME_YR):
+    """Design note eq. 2: capital recovery factor (1/yr)."""
+    return i * (1.0 + i) ** n / ((1.0 + i) ** n - 1.0)
+
+
+def fu_per_hour(cap_t_dm_per_day):
+    """Design note eq. 4: FU processed per operating hour on the HTC line,
+    cap x 365 / H_OP (FU/h). The plant receives cap x 365 t DM/yr."""
+    return cap_t_dm_per_day * 365.0 / H_OP
+
+
+# Plant capacity scenarios, t DM/day (tea_phase1.md Sec. 4; log F41-F46).
+CAPACITY = {
+    "sewage_sludge": {"small": 8.8, "medium": 25.0, "large": 260.0},
+    "food_waste": {"small": 3.3, "medium": 21.9, "large": 63.0},
+    "ofmsw": {"small": 4.4, "medium": 29.6, "large": 85.0},
+    "dairy_manure": {"small": 3.8, "medium": 10.2, "large": 25.4},
+}
+
+# =============================================================================
+# 2. CAPITAL ROLL-UP (design note Sec. 2) [T08, Sec. 6.3]
+# =============================================================================
+# Table 6.4 [T08], installation factors (fraction of purchased cost Ce).
+FACTORS = {
+    "fluids":        dict(fer=0.3, fp=0.8, fi=0.3, fel=0.2, fc=0.3, fs=0.2, fl=0.1, OS=0.3, DE=0.3, X=0.1),
+    "fluids_solids": dict(fer=0.5, fp=0.6, fi=0.3, fel=0.2, fc=0.3, fs=0.2, fl=0.1, OS=0.4, DE=0.25, X=0.1),
+    "solids":        dict(fer=0.6, fp=0.2, fi=0.2, fel=0.15, fc=0.2, fs=0.1, fl=0.05, OS=0.4, DE=0.2, X=0.1),
+}
+DEFAULT_COLUMN = "fluids_solids"   # accepted, log F41 (assumption 4)
+# Materials factor 304 stainless [T08, Table 6.5].
+FM_SS304 = 1.3
+
+
+def isbl_factor(fm=1.0, priced_in_alloy=False, column=DEFAULT_COLUMN):
+    """ISBL / Ce. Carbon steel price: eq. 6.13 [T08], (1 + fp) fm + sum(others).
+    Price already in the alloy: eq. 6.14 [T08], (1 + fp) + sum(others) / fm."""
+    f = FACTORS[column]
+    others = f["fer"] + f["fel"] + f["fi"] + f["fc"] + f["fs"] + f["fl"]
+    if priced_in_alloy:
+        return (1.0 + f["fp"]) + others / fm
+    return (1.0 + f["fp"]) * fm + others
+
+
+def fci_factor(column=DEFAULT_COLUMN):
+    """FCI / ISBL = (1 + OS)(1 + DE + X) [T08, Table 6.4]; design note eq. 7."""
+    f = FACTORS[column]
+    return (1.0 + f["OS"]) * (1.0 + f["DE"] + f["X"])
+
+
+# =============================================================================
+# 3. HTC REACTOR: 304 stainless vertical pressure vessel (design note Sec. 3)
+# =============================================================================
+# IAPWS-IF97 Region 4, Table 34 [IF97]: coefficients n1..n10 (dimensionless).
+_IF97_N = (0.11670521452767e4, -0.72421316703206e6, -0.17073846940092e2,
+           0.12020824702470e5, -0.32325550322333e7, 0.14915108613530e2,
+           -0.48232657361591e4, 0.40511340542057e6, -0.23855557567849,
+           0.65017534844798e3)
+
+
+def p_sat_MPa(T_C):
+    """Saturation pressure of water, MPa, IAPWS-IF97 eqs. 29b and 30 [IF97].
+    Valid 273.15 K <= T <= 647.096 K. Check (Table 35): 500 K -> 2.63889776 MPa."""
+    n = _IF97_N
+    T = T_C + 273.15
+    if not 273.15 <= T <= 647.096:
+        raise ValueError(f"T={T_C} C outside the IF97 saturation range")
+    th = T + n[8] / (T - n[9])                      # eq. 29b, T* = 1 K
+    A = th * th + n[0] * th + n[1]
+    B = n[2] * th * th + n[3] * th + n[4]
+    C = n[5] * th * th + n[6] * th + n[7]
+    return (2.0 * C / (-B + math.sqrt(B * B - 4.0 * A * C))) ** 4   # p* = 1 MPa
+
+
+# Slurry density 920 kg/m3 and fill 0.75 [LF17, Sec. 3.6]; accepted, log F41.
+RHO_SLURRY = 920.0
+FILL = 0.75
+# Design pressure rule (p_sat + 10 bar) x 1.5 [LF17, Sec. 3.6: (23 + 10) x 1.5
+# bar at 220 C]. Gas margin in MPa, safety factor dimensionless.
+P_GAS_MARGIN_MPA = 1.0
+P_SAFETY = 1.5
+# Maximum allowable stress 304 stainless at 260 C: 89 N/mm2 [T08, Example 6.2,
+# from Table 13.2]; weld efficiency 1.0 (fully radiographed) [T08, Example 6.2].
+S_SS304_MPA = 89.0
+WELD_E = 1.0
+# Corrosion allowance 2 mm, included in the minimum thickness values of
+# [T08, Sec. 13.4.8]. Unit: m.
+CORROSION_ALLOWANCE_M = 0.002
+# Density of 304 stainless 8,000 kg/m3 [T08, Example 6.2, from Table 7.2].
+RHO_SS = 8000.0
+# Geometry L = 2 D [T08, Example 6.2]; accepted, log F46 (assumption).
+L_OVER_D = 2.0
+# Purchased cost of a 304 stainless pressure vessel by shell mass, USD Jan 2006
+# [T08, Table 6.6, p. 320]: Ce = a + b M^0.6; vertical 304 ss valid 90 to
+# 124,200 kg; horizontal 304 ss 170 to 114,000 kg (used by Example 6.2, for
+# validation).
+VESSEL_304 = {"vertical": (-10000.0, 600.0, 0.6, 90.0, 124200.0),
+              "horizontal": (-15000.0, 560.0, 0.6, 170.0, 114000.0)}
+# Above D = 4 m the thin-wall rule stops being reliable (Turton et al. 2018,
+# Sec. A.2.1, D 0.3 to 4.0 m); the reactor is split into identical vessels
+# (log F46). Unit: m.
+D_MAX_M = 4.0
+
+
+def min_thickness_m(D_m):
+    """Minimum practical wall thickness incl. 2 mm corrosion allowance
+    [T08, Sec. 13.4.8]: D <= 1 m: 5 mm; 1-2: 7; 2-2.5: 9; 2.5-3: 10; 3-3.5: 12.
+    Above 3.5 m the table stops: 12 mm kept (assumption)."""
+    for d_max, t in ((1.0, 5.0), (2.0, 7.0), (2.5, 9.0), (3.0, 10.0)):
+        if D_m <= d_max:
+            return t / 1000.0
+    return 12.0 / 1000.0
+
+
+def wall_thickness_m(P_MPa, D_m, S_MPa=S_SS304_MPA, E=WELD_E, c_a=CORROSION_ALLOWANCE_M):
+    """Design note eq. 11: ASME VIII Div. 1 UG-27 [T08, eq. 13.41],
+    t = P D / (2 S E - 1.2 P) + c_a, not below the minimum practical thickness."""
+    t = P_MPa * D_m / (2.0 * S_MPa * E - 1.2 * P_MPa)
+    return max(t + c_a, min_thickness_m(D_m))
+
+
+def shell_mass_kg(D_m, L_m, t_m, rho=RHO_SS):
+    """Design note eq. 12 [T08, Example 6.2]: pi D L t rho (shell only)."""
+    return math.pi * D_m * L_m * t_m * rho
+
+
+def vessel_cost_usd2006(M_kg, orientation="vertical"):
+    """Design note eq. 13 [T08, Table 6.6]: 304 stainless pressure vessel,
+    USD Jan 2006 USGC. Returns (cost, in_range)."""
+    a, b, n, lo, hi = VESSEL_304[orientation]
+    return a + b * M_kg ** n, lo <= M_kg <= hi
+
+
+def design_pressure_MPa(T_C):
+    """Design note eq. 10 [LF17]: 1.5 x (p_sat(T) + 10 bar), MPa (gauge, as
+    in the source)."""
+    return P_SAFETY * (p_sat_MPa(T_C) + P_GAS_MARGIN_MPA)
+
+
+def htc_reactor(m_slurry_kg_per_FU, fu_h, RT_min, T_C, l_over_d=L_OVER_D):
+    """Design note eqs. 8 to 13 and 6. Returns sizes, purchased cost (USD 2006)
+    and ISBL (2025 CAD). m_slurry per FU (kg), fu_h FU/h, RT min, T in C."""
+    V_tot = m_slurry_kg_per_FU * fu_h * (RT_min / 60.0) / (RHO_SLURRY * FILL)   # m3
+    P = design_pressure_MPa(T_C)
+    n = 1
+    while True:
+        V = V_tot / n
+        D = (4.0 * V / (math.pi * l_over_d)) ** (1.0 / 3.0)                      # eq. 9
+        t = wall_thickness_m(P, D)
+        M = shell_mass_kg(D, l_over_d * D, t)
+        hi = VESSEL_304["vertical"][4]
+        if (M <= hi and D <= D_MAX_M) or n > 200:
+            break
+        n += 1
+    ce, in_range = vessel_cost_usd2006(M, "vertical")
+    ce_total = n * ce
+    isbl = escalate(ce_total, CEPCI_TOWLER, "USD") * isbl_factor(FM_SS304, priced_in_alloy=True)
+    return dict(V_R_m3=V_tot, n_vessels=n, D_m=D, t_w_m=t, M_shell_kg=M, P_design_MPa=P,
+                Ce_usd2006=ce_total, in_range=in_range, isbl_cad=isbl)
+
+
+# =============================================================================
+# 4. HTC HEAT EXCHANGERS (design note Sec. 4)
+# =============================================================================
+# cp of the slurry 4.18 kJ/kg/K (heat_integration.CP_KJ_PER_KG_K).
+CP_KJ = 4.18
+# U for slurry exchangers 800 W/m2/K: lower end of water-water shell and tube
+# 800-1500 [T08, Table 12.1]; assumption accepted (log F46), range 300-1500.
+U_HX = 800.0
+# Cooling water 15 -> 25 C for the product cooler E2: assumption (log F46).
+CW_IN_C, CW_OUT_C = 15.0, 25.0
+# U-tube shell and tube, carbon steel, USD Jan 2006 [T08, Table 6.6]:
+# Ce = 10,000 + 88 A, A in m2, valid 10 to 1,000 m2.
+HX_A, HX_B, HX_N, HX_AMIN, HX_AMAX = 10000.0, 88.0, 1.0, 10.0, 1000.0
+
+
+def recuperator_area_m2(eps, m_dot_kg_s, U=U_HX):
+    """Design note eqs. 14-15: balanced counter-current exchanger,
+    NTU = eps / (1 - eps); A = NTU m cp / U."""
+    ntu = eps / (1.0 - eps)
+    return ntu * m_dot_kg_s * CP_KJ * 1000.0 / U
+
+
+def cooler_area_m2(Q_kW, T_hot_in, T_hot_out, U=U_HX, t_cw_in=CW_IN_C, t_cw_out=CW_OUT_C):
+    """Design note eq. 16: A = Q / (U dT_lm), counter-current against
+    cooling water. Zero duty -> zero area."""
+    if Q_kW <= 0:
+        return 0.0
+    d1, d2 = T_hot_in - t_cw_out, T_hot_out - t_cw_in
+    dtlm = d1 if abs(d1 - d2) < 1e-9 else (d1 - d2) / math.log(d1 / d2)
+    return Q_kW * 1000.0 / (U * dtlm)
+
+
+def hx_isbl_cad(A_m2):
+    """Design note eq. 17 and eq. 5 (304 on the slurry side, fm 1.3).
+    Below 10 m2 the correlation is extrapolated (flag returned)."""
+    if A_m2 <= 0:
+        return 0.0, True
+    ce = HX_A + HX_B * A_m2 ** HX_N
+    return (escalate(ce, CEPCI_TOWLER, "USD") * isbl_factor(FM_SS304, priced_in_alloy=False),
+            HX_AMIN <= A_m2 <= HX_AMAX)
+
+
+# =============================================================================
+# 5-7. FILTER PRESS, DRYER, BOILER (design note Sec. 5-7)
+# =============================================================================
+# Filter press: 183,161 EUR at 1,301.73 t dry solids/yr, EUR 2019 (CEPCI 617.0),
+# Spain [MM20, Table S2]; exponent 0.6 as [KH26, Table S6].
+FP_C0, FP_S0, FP_N = 183161.0, 1301.73, 0.6
+
+
+def filter_press_isbl_cad(solids_t_per_yr):
+    """Design note eqs. 18-19, installed by eq. 5 with fm = 1."""
+    ce = FP_C0 * (solids_t_per_yr / FP_S0) ** FP_N
+    return escalate(ce, CEPCI_MM20, "EUR", "Spain") * isbl_factor(1.0)
+
+
+# Belt dryer module 3.0 M EUR per 2.9 t/h dewatered sludge, 2022, installed
+# vendor price [BW23, Table 3]; below one module Williams 0.6 (log F46).
+DRYER_C0, DRYER_Q0 = 3.0e6, 2.9
+
+
+def belt_dryer_isbl_cad(feed_t_per_h):
+    """Design note eq. 21. Installed price: not multiplied by eq. 5."""
+    if feed_t_per_h <= 0:
+        return 0.0
+    if feed_t_per_h < DRYER_Q0:
+        c = DRYER_C0 * (feed_t_per_h / DRYER_Q0) ** 0.6
+    else:
+        c = DRYER_C0 * feed_t_per_h / DRYER_Q0
+    return c * ESCALATION_BW23 * FX["EUR"] * LOCATION_FACTOR["Canada"] / LOCATION_FACTOR["Sweden"]
+
+
+# Hydrochar boiler: proxy [T08, Table 6.6] cylindrical fired heater,
+# Ce = 53,000 + 69,000 Q^0.8, Q in MW duty (valid 0.2 to 60 MW), carbon
+# steel, USD Jan 2006 (design note Sec. 7.1; Khoury/Kubis line pending its
+# currency).
+FURN_A, FURN_B, FURN_N = 53000.0, 69000.0, 0.8
+
+
+def boiler_isbl_cad(duty_kW):
+    """Fired-heater proxy for the hydrochar boiler, eq. 5 with fm = 1."""
+    if duty_kW <= 0:
+        return 0.0
+    ce = FURN_A + FURN_B * (duty_kW / 1000.0) ** FURN_N
+    return escalate(ce, CEPCI_TOWLER, "USD") * isbl_factor(1.0)
+
+
+# =============================================================================
+# 8. ANAEROBIC DIGESTION (design note Sec. 8)
+# =============================================================================
+# Slurry density in the digester 1,020 kg/m3 (ADM1.translate_feedstock_to_adm1,
+# V_feed = m_slurry / (1.02 x 1000)).
+RHO_AD = 1020.0
+# Digester tank: 241,283 EUR at 2,446.7 m3, EUR 2019 (CEPCI 617.0), Spain,
+# vendor (Assentoft Silo) [MM20, Table S2]; exponent 0.6, range 0.5-0.85
+# (log F41, F42).
+AD_C0, AD_V0, AD_N = 241283.0, 2446.7, 0.6
+
+
+def digester_volume_m3(cap_t_dm_per_day, v_in_m3_per_FU, HRT_d):
+    """Design note eqs. 25-26: working volume = cap x v_in x HRT."""
+    return cap_t_dm_per_day * v_in_m3_per_FU * HRT_d
+
+
+def digester_isbl_cad(V_m3, n=AD_N):
+    """Design note eq. 27, installed by eq. 5 with fm = 1."""
+    ce = AD_C0 * (V_m3 / AD_V0) ** n
+    return escalate(ce, CEPCI_MM20, "EUR", "Spain") * isbl_factor(1.0)
+
+
+def sanscartier_plant_cad2009(slurry_m3_per_day):
+    """Design note eq. 28 [SMB12, SI eq. SI-9]: whole AD plant with
+    pretreatment, CHP and grid connection, CAD 2009. Cross-check only."""
+    return 706000.0 * slurry_m3_per_day ** 0.6
+
+
+# Upgrading: PSA installation cost 723,517 EUR at 500 Nm3/h raw biogas, 2018,
+# Italy [BA19, Table 5]; exponent 0.6 generic; treated as ISBL (log F46).
+UP_C0, UP_G0, UP_N = 723517.0, 500.0, 0.6
+
+
+def upgrading_isbl_cad(G_nm3_per_h):
+    """Design note eqs. 29-30. Needs CEPCI 2018 of [BA19] (pending)."""
+    ce = UP_C0 * (G_nm3_per_h / UP_G0) ** UP_N
+    return escalate(ce, CEPCI_BA19, "EUR", "Italy")
+
+
+# =============================================================================
+# 9. OPERATING COSTS (design note Sec. 9)
+# =============================================================================
+# Maintenance 5 % of FCI per yr (Kassem, log F41).
+MAINT_FRAC_FCI = 0.05
+# Property taxes and insurance 1.5 % of ISBL per yr: middle of 1-2 % [T08,
+# Sec. 6.2.4]; log F46.
+TAX_INS_FRAC_ISBL = 0.015
+# Supervision 25 % of labour; direct salary overhead 40-60 % of labour plus
+# supervision, 50 % used [T08, Sec. 6.2.4]; plant overhead 65 % of total labour
+# plus maintenance [T08, Sec. 6.2.4]; log F46.
+SUPERVISION = 0.25
+DIRECT_OVERHEAD = 0.50
+PLANT_OVERHEAD = 0.65
+# Shift positions: 3 for A and B [T08, Sec. 6.4.7 "at least three"]; one
+# position = 4.8 operators = 8,760 h/yr of wages [T08, Sec. 6.4.7]; log F46.
+N_SHIFT_POSITIONS = 3
+# Median hourly wage, CAD/h, NOC 92101 [JB].
+WAGE_CAD_H = {"CA": 38.25, "NL": 35.71, "PE": 33.16, "NS": 32.23, "NB": 31.55,
+              "QC": 35.04, "ON": 39.60, "MB": 31.55, "SK": 31.67, "AB": 41.00,
+              "BC": 36.80, "YT": 37.47}
+# Electricity, CAD/kWh excl. taxes: 2,500 kW, 65 % load factor [HQ25, PDF
+# p. 19]; YT: rate 2160 incl. riders at 65 % load factor (2026 basis) [YEC].
+ELEC_CAD_KWH = {"QC": 0.0825, "ON": 0.1620, "AB": 0.0882, "MB": 0.0668,
+                "SK": 0.1110, "BC": 0.0906, "NS": 0.1551, "NB": 0.1539,
+                "PE": 0.1677, "NL": 0.1159, "YT": 0.3094}
+# Biomethane: LHV 35.8 MJ/Nm3 (system_builder.LHV_biomethane); RNG price
+# 36.34 CAD/GJ = BC regulated maximum FY 2025/26 (upper bound; tea_cost_data).
+LHV_CH4_GJ_PER_M3 = 0.0358
+RNG_CAD_PER_GJ = 36.34
+
+
+def labour_cad_per_yr(province, n_pos=N_SHIFT_POSITIONS):
+    """Design note eq. 33."""
+    return n_pos * HOURS_PER_YEAR * WAGE_CAD_H[province] * (1 + SUPERVISION) * (1 + DIRECT_OVERHEAD)
+
+
+def fixed_costs_cad_per_yr(isbl, province, n_pos=N_SHIFT_POSITIONS, overhead=True):
+    """Design note eqs. 33 to 36. Returns dict of annual fixed costs (CAD/yr)."""
+    fci = isbl * fci_factor()
+    lab = labour_cad_per_yr(province, n_pos)
+    maint = MAINT_FRAC_FCI * fci
+    tax = TAX_INS_FRAC_ISBL * isbl
+    ovh = PLANT_OVERHEAD * (lab + maint) if overhead else 0.0
+    return dict(FCI=fci, capital_charge=crf() * fci, labour=lab, maintenance=maint,
+                tax_insurance=tax, overhead=ovh)
+
+
+def annual_capital_per_FU(isbl, cap_t_dm_per_day):
+    """Capital charge + maintenance + taxes/insurance + the maintenance part of
+    plant overhead, per FU (CAD/t DM). Labour is per plant and identical for A
+    and B (log F46), so it is reported separately."""
+    fci = isbl * fci_factor()
+    per_yr = (crf() * fci + MAINT_FRAC_FCI * fci * (1 + PLANT_OVERHEAD)
+              + TAX_INS_FRAC_ISBL * isbl)
+    return per_yr / (cap_t_dm_per_day * 365.0)
+
+
+# =============================================================================
+# ROW-LEVEL SIZING (main_v5 rows and next runs)
+# =============================================================================
+def htc_slurry_kg_per_FU(row):
+    """Slurry entering the HTC reactor per FU (kg). Next runs: stored
+    `m_feedstock_effective`. main_v5: A, m_wet x max(1, (1-WC)/(1-W))
+    (system_builder step 2); B, HC_dry_mass_kg / (Y_char/100) / (1 - W)
+    (digestate dewatered or diluted to W). tea_phase1.md Sec. 3."""
+    v = row.get("m_feedstock_effective")
+    if v not in (None, "") and not (isinstance(v, float) and math.isnan(v)):
+        return float(v)
+    W = float(row["W"])
+    if row["pathway"] == "A":
+        m_wet = float(row["m_wet_per_FU"])
+        WC = 1.0 - float(row["m_dry_per_FU"]) / m_wet
+        return m_wet * max(1.0, (1.0 - WC) / (1.0 - W))
+    m_dry_htc = float(row["HC_dry_mass_kg"]) / (float(row["Y_char"]) / 100.0)
+    return m_dry_htc / (1.0 - W)
+
+
+def htc_side_isbl(row, cap_t_dm_per_day):
+    """ISBL (2025 CAD) of the HTC side: reactor, recuperator E1, product cooler
+    E2, filter press, belt dryer, boiler (fired-heater proxy). Flue gas
+    treatment and ash: pending (design note Sec. 7.2-7.3), not included."""
+    fu_h = fu_per_hour(cap_t_dm_per_day)
+    m_s = htc_slurry_kg_per_FU(row)
+    T = float(row["T"])
+    R = htc_reactor(m_s, fu_h, float(row["RT"]), T)
+    eps = float(row.get("x_eps_HR") or 0.55)
+    m_dot = m_s * fu_h / 3600.0
+    A1 = recuperator_area_m2(eps, m_dot)
+    # E2: product (~ feed mass) from T_prod1 to T_SEP_C.
+    t_feed = float(row["T_feed_HTC_C"]) if row.get("T_feed_HTC_C") not in (None, "") else 10.0
+    t_prod1 = T - eps * (T - t_feed)
+    t_sep = float(row.get("x_T_SEP_C") or 70.0)
+    Q2_kW = m_dot * CP_KJ * max(0.0, t_prod1 - t_sep)
+    A2 = cooler_area_m2(Q2_kW, t_prod1, min(t_prod1, t_sep))
+    hx1, ok1 = hx_isbl_cad(A1)
+    hx2, ok2 = hx_isbl_cad(A2)
+    solids_t_yr = float(row["HC_dry_mass_kg"]) * cap_t_dm_per_day * 365.0 / 1000.0
+    fp = filter_press_isbl_cad(solids_t_yr)
+    # Dryer feed: dry hydrochar + water evaporated (heat / specific heat).
+    sec = float(row.get("x_DRYER_SEC_TH_MJ_PER_KG") or 3.6)
+    water = float(row.get("heat_demand_dryer_MJ") or 0.0) / sec
+    wet = float(row.get("HC_wet_yield") or (float(row["HC_dry_mass_kg"]) + water))
+    dryer = belt_dryer_isbl_cad(wet * fu_h / 1000.0)
+    boiler = boiler_isbl_cad(float(row["MJ_hydrochar"]) * fu_h / 3.6)
+    return dict(reactor=R["isbl_cad"], E1=hx1, E2=hx2, filter_press=fp, dryer=dryer,
+                boiler=boiler, V_R_m3=R["V_R_m3"], t_w_mm=R["t_w_m"] * 1000.0,
+                n_vessels=R["n_vessels"], A_E1_m2=A1, A_E2_m2=A2,
+                flags=("" if ok1 else "E1 area outside 10-1000 m2; ")
+                + ("" if ok2 or A2 == 0 else "E2 area outside 10-1000 m2; ")
+                + ("" if R["in_range"] else "vessel mass outside range; "))
+
+
+def digester_B_isbl(row, cap_t_dm_per_day, n=AD_N):
+    """ISBL of B's digester. v_in from `adm1_V_feed_m3` (next runs) or
+    max(m_wet, m_dry / 0.10) / 1,020 (main_v5, design note eq. 25)."""
+    v = row.get("adm1_V_feed_m3")
+    if v not in (None, ""):
+        v_in = float(v)
+    else:
+        v_in = max(float(row["m_wet_per_FU"]), float(row["m_dry_per_FU"]) / 0.10) / RHO_AD
+    V = digester_volume_m3(cap_t_dm_per_day, v_in, float(row["HRT"]))
+    return dict(V_AD_m3=V, digester=digester_isbl_cad(V, n))

@@ -162,9 +162,9 @@ For m_dot_D < 2.9 t/h (one module), C_D = 3.0e6 x (m_dot_D / 2.9)^0.6 [assumptio
 ### 7.1 Boiler
 
     Q_B = MJ_hydrochar x FU_h / 3.6         (kW fuel input)                              (22)
-    Ce_B = 1,662,120 x (Q_B / 76,155)^0.6   (CEPCI 400, 2004; Khoury et al. 2026 SI, Table S6, from Kubis and Lynd)   (23)
+    Ce_B = 53,000 + 69,000 (Q_B / 1000)^0.8  (USD Jan 2006, carbon steel, 0.2 to 60 MW; Towler Table 6.6, cylindrical fired heater, used as a proxy)   (23)
 
-Khoury's table gives the base but not its currency clearly and Kubis and Lynd is not in the library [pending: confirm currency and scope]. Cross-check: Towler packaged boiler (T033, steam kg/h, 15 to 40 bar) with steam = useful heat / (h_steam - h_feedwater). Installed by (5).
+Implemented with Towler's fired-heater line (F47) because the Khoury SI boiler line (1,662,120 at 76,155 kJ/s, CEPCI 400, 2004, from Kubis and Lynd) does not state its currency [pending]. The duty is the fuel input, which oversizes the unit slightly. Installed by (5).
 
 ### 7.2 Flue gas treatment
 
