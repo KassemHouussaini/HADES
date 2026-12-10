@@ -602,6 +602,12 @@ Written per MJ on `heat_prod` (removed kg / MJ of hydrochar heat), so the burden
 **Check.** Slow FU-basis tests with the F40 sizing keys pass after the sweep ended (`tests/test_fu_basis.py`, `tests/test_sweep_engine.py`: 17 passed).
 **Note.** Two entries are numbered F40 (TEA sizing keys; decision guide rules), written in parallel on 2026-12-10; left as they are.
 
+### F42. Techno-economic layer: Turton 5th edition, digester cost papers, CEPCI 2025 (2026-12-10)
+**Sources added by Kassem.** Turton et al. 2018 (5th ed.), Tsilemou and Panagiotakopoulos 2006, Komilis and Liogkas 2014, Smith et al. 2021, a Statistics Canada natural gas download.
+**Findings.** (1) Turton 5th ed. Table A.1 prints the reactor (jacketed agitated) and leaf filter lines with K2 = 0.5320 and 0.6235, the 3rd-edition values + 1: the 3rd-edition misprint is confirmed (F41); process vessel coefficients are unchanged. (2) Tsilemou and Panagiotakopoulos 2006 fitted y = 35,000 x^0.6 (EUR 2003, x in t/yr, 2,500 to 100,000 t/yr) on 16 European AD facilities treating source-separated MSW; Komilis and Liogkas 2014 fitted 0.72 on 5 planned Greek plants (R2 = 0.41); Smith et al. 2021 assume 0.7 for dry batch AD and cite 0.6 for wet AD (Sanscartier et al. 2012). All are whole plant against throughput; the digester choice of F41 (vendor tank point, 0.6 on volume) stands and now rests on a fitted exponent. (3) The natural gas file is the default table view (Canada only, cubic metres, no dollars): not usable, to download again.
+**Proposed, for Kassem to confirm.** CEPCI 2025 = 797.9 (2023 annual average, Chemical Engineering, free text) x 1.016 (2025 over 2024, Chemical Engineering 2026-04-02) = 810.7. The 2024 average is behind the paywall; it was below 2023 (2025 "reversed two years of decreases"), so 810.7 is an upper bound, by little since 2024 monthly values were near 800. The 799.1 used by Khoury et al. 2026 is not the 2024 annual average (it would be a rise over 2023).
+**Code.** `docs/make_tea_csv.py`, `docs/tea_cost_data.csv` (106 rows), `docs/tea_phase1.md`.
+
 ---
 
 ## E. Open items

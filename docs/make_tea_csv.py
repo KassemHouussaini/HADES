@@ -34,6 +34,10 @@ YEC = "Yukon Energy / ATCO Electric Yukon, Yukon Base Rates with Riders R and J 
 YEC39 = "Yukon Energy, Rate Schedule 39 Industrial Primary, effective 2024-10-01 (YUB Order 2024-13), https://yukonenergy.ca/media/site_documents/2024-10-01_-_Rate_Schedule_39.pdf (read 2026-12-10)"
 GGRR = "B.C. Reg. 102/2012 Greenhouse Gas Reduction (Clean Energy) Regulation, s. 2.2(3) and s. 9, consolidation current to 2026-12-01, https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/102_2012 (read 2026-12-10)"
 BCCPI = "BC Stats, Consumer Price Index annual averages (CSV), BC Data Catalogue resource 2a88899d-e962-43c5-81a5-438e9ef89b9d, adapted from Statistics Canada, January 2026 (read 2026-12-10)"
+TUR5 = "Turton R., Shaeiwitz J.A., Bhattacharyya D., Whiting W.B. (2018) Analysis, Synthesis, and Design of Chemical Processes, 5th ed., Prentice Hall, ISBN 978-0-13-417740-3"
+TS06 = "Tsilemou K., Panagiotakopoulos D. (2006) Waste Manag. Res. 24:310-322, doi:10.1177/0734242X06066343"
+KL14 = "Komilis D., Liogkas V. (2014) Global NEST J. 16 (journal proof, pages not assigned)"
+SM21 = "Smith S.J., Satchwell A.J., Kirchstetter T.W., Scown C.D. (2021) Waste Manag. 128:122-131, doi:10.1016/j.wasman.2021.04.048"
 HQ25 = "Hydro-Quebec (2025) Comparison of Electricity Prices in Major North American Cities, rates in effect April 1, 2025, ISBN 978-2-555-02337-6"
 
 R = []
@@ -76,7 +80,15 @@ row(unit="HTC reactor", item="Jacketed agitated reactor (3rd-ed. table, as print
     coefficients="K1=4.1052; K2=-0.4680; K3=-0.0005", size_parameter="volume", size_unit="m3",
     size_min=0.1, size_max=35, year=2001, cost_index=TURIDX, currency="USD",
     source=TUR, location="Appendix A, Table A.1 and Fig. A.16", status="library",
-    notes="DO NOT USE AS PRINTED: gives a cost falling with size (35 m3 -> 2,410 USD). Saba et al. 2019 Table 2 use K2 = 0.532 (= printed + 1), i.e. the printed coefficients give Cp/V. Bare module factor 4.0 (Table A.7, estimate). To confirm with the 4th or 5th edition")
+    notes="DO NOT USE AS PRINTED: gives a cost falling with size (35 m3 -> 2,410 USD). Misprint confirmed by the 5th edition (next row): K2 = 0.5320 = printed + 1")
+row(unit="HTC reactor", item="Reactor, jacketed agitated (5th ed.)", parameter="purchased cost", cost_form=TURF,
+    coefficients="K1=4.1052; K2=0.5320; K3=-0.0005", size_parameter="volume", size_unit="m3", size_min=0.1, size_max=35,
+    year=2001, cost_index=TURIDX, currency="USD", source=TUR5, location="Appendix A, Table A.1 (Reactors) and Sec. A.1", status="library",
+    notes="corrected coefficients; 3rd-ed. additions (reactors, filters, dryers) priced 2003, normalised to 2001 (CEPCI 397); no pressure or materials factors for these units (Sec. A.1). Cross-check only: main reactor correlation is Towler (F41)")
+row(unit="HTC reactor", item="Process vessel, vertical (5th ed. check)", parameter="purchased cost", cost_form=TURF,
+    coefficients="K1=3.4974; K2=0.4485; K3=0.1074", size_parameter="volume", size_unit="m3", size_min=0.3, size_max=520,
+    year=2001, cost_index=TURIDX, currency="USD", source=TUR5, location="Appendix A, Table A.1 (Process vessels); eq. A.2 text S = 944 bar, E = 0.9",
+    status="library", notes="identical to the 3rd edition")
 row(unit="HTC reactor", item="Jacketed agitated reaction chamber", parameter="purchased cost", cost_form=TURF,
     coefficients="K1=4.1052; K2=0.532; K3=-0.0005; F_BM=4.00", size_parameter="volume", size_unit="m3",
     year=2016, cost_index="CEPCI 541.7 (2016) for escalation in the source; Turton base 397 (2001)", currency="USD",
@@ -132,7 +144,7 @@ row(unit="Filter press", item="Plate and frame filter", parameter="purchased cos
 row(unit="Filter press", item="Leaf filter press", parameter="purchased cost", cost_form=TURF,
     coefficients="K1=3.8187; K2=0.6235; K3=0.0176; F_BM=1.80", size_parameter="filter area", size_unit="m2",
     year=2016, currency="USD", source=SA19, location="Table 2", status="library",
-    notes="corrected Turton 3rd-ed. form (printed K2 = -0.3765, same issue as the reactor)")
+    notes="corrected Turton 3rd-ed. form (printed K2 = -0.3765); 5th ed. Table A.1 (Filters, Leaf) prints 3.8187, 0.6235, 0.0176: confirms the correction. 5th ed. plate and frame: 4.2756, 0.3520, 0.0714 (area 0.5-80 m2)")
 row(unit="Filter press", item="Solids separator, filter press", parameter="purchased cost", value=183161, uom="EUR",
     size_parameter="solid feed", size_unit="t/yr", ref_size=1301.73, year=2019, cost_index="CEPCI 617.0", currency="EUR",
     source=MM20, location="Supplementary Material, Table S2", status="library", notes="from Suwelack et al. 2016 (not in library)")
@@ -188,7 +200,7 @@ row(unit="Ash disposal", item="Bottom and cyclone ash", parameter="disposal cost
 row(unit="Digester", item="Digester, reactor tank (Assentoft Silo)", parameter="purchased cost", value=241283, uom="EUR",
     size_parameter="volume", size_unit="m3", ref_size=2446.70, year=2019, cost_index="CEPCI 617.0", currency="EUR",
     source=MM20, location="Supplementary Material, Table S2 (Sc_HTC+AD)", status="library",
-    notes="CHOSEN (user, 2026-12-10): vendor point scaled with 0.6 on volume; range 0.5-0.85. No tank-vs-volume curve found in the literature (search 2026-12-10); 0.6 is also the wet-AD whole-plant exponent (Smith 2021 citing Sanscartier 2012; NREL WtE via WaterTAP), 0.72 fitted on Greek MSW plants (Komilis 2014). Second point 243,493 EUR at 2,491.73 m3 (Table S1): implied exponent 0.50 over a 2 % size step (not a fitted exponent)")
+    notes="CHOSEN (user, 2026-12-10): vendor point scaled with 0.6 on volume; range 0.5-0.85. No tank-vs-volume curve found in the literature (search 2026-12-10); 0.6 is the exponent fitted by Tsilemou and Panagiotakopoulos 2006 on 16 European AD facilities (whole plant against throughput) and the wet-AD value cited by Smith et al. 2021; 0.72 fitted on 5 planned Greek plants (Komilis and Liogkas 2014); 0.7 assumed for dry AD (Smith et al. 2021). Second point 243,493 EUR at 2,491.73 m3 (Table S1): implied exponent 0.50 over a 2 % size step (not a fitted exponent)")
 row(unit="Digester", item="Cone roof tank", parameter="purchased cost", cost_form=TOWF, coefficients="a=5700; b=700; n=0.7",
     size_parameter="capacity", size_unit="m3", size_min=10, size_max=4000, exponent=0.7, year=2006, cost_index=TOWIDX,
     currency="USD", source=T08, location="Table 6.6, p. 320", status="library",
@@ -213,20 +225,24 @@ row(unit="Digester", item="AD cost against scale (sludge, food waste, manure)", 
     year=2016, currency="USD", source=BT20, location="Figures 6-8; Table 1 scales 0.9-227 wet t/day", status="library",
     notes="figures only (values would be read off charts); cross-check, not an input")
 
-row(unit="Digester", item="Dry AD digester capital (California)", parameter="capital cost", cost_form="C = 15,900 x (capacity ratio)^0.7",
-    exponent=0.7, currency="USD", source="Smith S.J., Satchwell A.J., Kirchstetter T.W., Scown C.D. (2021) Waste Manag. 128:122-131, doi:10.1016/j.wasman.2021.04.048",
-    location="Table 2 (accepted manuscript p. 9)", status="pending",
-    notes="0.7 assumed (dry batch AD), wet AD 0.6 citing Sanscartier et al. 2012; calibrated on ZWEDC (43.5 M USD); open access: add to Zotero to confirm")
+row(unit="Digester", item="AD facilities, source-separated MSW, Europe (fitted)", parameter="initial capital investment",
+    cost_form="y = 35,000 x^0.6 (x in t/yr, y in EUR, price level 2003)", exponent=0.6, size_parameter="inflow", size_unit="t/yr",
+    size_min=2500, size_max=100000, year=2003, currency="EUR", source=TS06, location="Table 4 (16 facilities) and suggested cost functions table, Fig. 4",
+    status="library", notes="whole facility against throughput; operating cost y = 17,000 x^-0.6 EUR/t. Fitted exponent 0.6 supports the digester choice (F41)")
+row(unit="Digester", item="Planned MSW AD plants, Greece", parameter="investment cost", cost_form="y = 11268 x^0.72 (x in t/yr, y in EUR 2012)",
+    exponent=0.72, size_parameter="MSW inflow", size_unit="t/yr", year=2012, currency="EUR", source=KL14, location="Sec. 3.2, Fig. 2a",
+    status="library", notes="n = 5 planned facilities (4 with cost data), R2 = 0.41; unit cost y = 2004 x^-0.51 EUR/t (Fig. 2b); whole plant")
+row(unit="Digester", item="Dry AD digester capital (California)", parameter="capital cost", cost_form="C = 15,900 x (facility capacity, t/yr)^0.7",
+    exponent=0.7, size_parameter="capacity", size_unit="t/yr", currency="USD", range_low="-20 %", range_high="+20 %", source=SM21,
+    location="Table 2 and Sec. 2.3", status="library",
+    notes="0.7 assumed for dry batch AD (parallel reactors); wet AD 0.6 citing Sanscartier et al. 2012; calibrated on ZWEDC (43.5 M USD); operating cost excl. labour 5 % of capital")
+row(unit="Digester", item="Wet AD, Ontario household organics", parameter="scaling factor 0.6 (as cited by Smith et al. 2021)",
+    source="Sanscartier D., MacLean H.L., Saville B. (2012) Environ. Sci. Technol. 46:1233-1242, doi:10.1021/es2016268 (reference and DOI from Smith et al. 2021 reference list)",
+    status="pending", notes="Canadian; to add to Zotero to read the cost basis")
 row(unit="Digester", item="AD plant, total capital vs inlet flow", parameter="capital cost", cost_form="C = 19.355e6 x (Q/911.054 m3/h)^0.6",
     exponent=0.6, year=2012, currency="USD", source="WaterTAP costing module (anaerobic_digester), stated basis NREL Waste-to-Energy model",
     location="watertap.readthedocs.io, costing/unit_models/anaerobic_digester", status="pending",
     notes="software, not peer reviewed; whole AD plant; cross-check only")
-row(unit="Digester", item="MSW AD plants, Greece (planned)", parameter="investment cost", cost_form="y = 11268 x^0.72 (x in t/yr, y in EUR 2012)",
-    exponent=0.72, year=2012, currency="EUR", source="Komilis D., Liogkas V. (2014) Global NEST J. 16 (proof; DOI not seen)",
-    location="Fig. 2a", status="pending", notes="n = 5 planned plants, R2 = 0.41, 65,000-300,000 t/yr; whole plant")
-row(unit="Digester", item="European AD cost functions", parameter="set-up and operating cost vs capacity",
-    source="Tsilemou K., Panagiotakopoulos D. (2006) Waste Manag. Res. 24:310-322, doi:10.1177/0734242X06066343 (DOI from an index, not the publisher page)",
-    status="pending", notes="coefficients not seen; to add to Zotero")
 
 # ------------------------------------------------------------------ upgrading
 row(unit="Biogas upgrading", item="PSA", parameter="installation cost", value=723517, uom="EUR",
@@ -271,9 +287,9 @@ row(unit="Method", item="Working capital", parameter="share", value="10 % (FCI +
 row(unit="Method", item="Cost index anchors", parameter="CEPCI",
     value="397 (2001) | 478.6 (Jan 2006) | 532.9 (Jan 2010) | 541.7 (2016) | 617.0 (Feb 2019) | 799.1 (2024)",
     source=f"{TUR} | {T08} | {MM20} SM | {SA19} | {MM20} | {KH26} SI", status="library")
-row(unit="Method", item="CEPCI 2025 annual average", parameter="CEPCI", source="Chemical Engineering magazine, 2025 annual average (+1.6 % on 2024)",
-    location="chemengonline.com, economic indicators", status="pending",
-    notes="index value behind the subscriber archive (article by S. Jenkins, 2026-04-02; teaser gives +1.6 % on 2024 only). Provisional, labelled assumption: 799.1 (2024, as used by Khoury SI) x 1.016 = 811.9; replace with the published value")
+row(unit="Method", item="CEPCI 2025 annual average", parameter="CEPCI", value=810.7, range_low=797.9, range_high=810.7, year=2025, source="Chemical Engineering magazine, 2025 annual average (+1.6 % on 2024)",
+    location="chemengonline.com, economic indicators", status="assumption",
+    notes="index value behind the subscriber archive (article by S. Jenkins, 2026-04-02; teaser gives +1.6 % on 2024 only). Central (assumption proposed 2026-12-10, for Kassem to confirm): 2023 annual average 797.9 (Chemical Engineering, '2023 CEPCI annual average value decreases from previous year', chemengonline.com, free text) x 1.016 = 810.7. The 2024 average is paywalled; it was lower than 2023 (the 2025 article says 2025 reversed two years of decreases), so 810.7 is an upper bound; 2024 monthly values were near 800 (June 2024 prelim. 798.8). Khoury's 799.1 is not the 2024 annual average (it would be an increase over 2023)")
 for cur, v25, v24, v23 in [("USD", 1.3978, 1.3698, 1.3497), ("EUR", 1.5782, 1.4818, 1.4597)]:
     row(unit="Method", item=f"Exchange rate 2025, CAD per {cur}", parameter="annual average", value=v25, uom=f"CAD/{cur}",
         year=2025, currency="CAD", range_low=v23, range_high=max(v24, v25), source=BOC, location="annual average table, 2025 column",
@@ -306,7 +322,7 @@ row(unit="Prices", item="Electricity, YT (Yukon integrated grid)", parameter="ge
     notes="energy block 4 (>20,000 kWh/month) 27.60 c/kWh + demand 15.86 CAD/kW-month; central = 27.60 + 1586/(0.65 x 730) = 30.94 c/kWh at the Hydro-Quebec 65 % load factor (derived); low = energy charge only. 2026 rates (Rider J 100.23 % from 2026-04-01) while other provinces are 2025: flag. Industrial Primary (rate 39: 8.08 c/kWh + 15.94 CAD/kVA, base rates, YEC39) applies only to manufacturing, processing or mining above 1,000 kW")
 row(unit="Prices", item="Natural gas, by province", parameter="industrial price", uom="CAD/GJ",
     source="Statistics Canada Table 25-10-0059-01 (natural gas deliveries by sector: GJ and dollars, monthly)", status="pending",
-    notes="price = value / volume, industrial, 2025. statcan.gc.ca refuses automated access (403 bot check, 2026-12-10): user to download the table")
+    notes="price = value / volume, industrial, 2025. statcan.gc.ca refuses automated access (403 bot check). The download added to Zotero on 2026-12-10 is the default view (Canada only, cubic metres, Aug-Dec 2025, no dollars): needs provinces, the dollars and GJ series, Jan-Dec 2025. Table 25-10-0059-01 is marked inactive (archived)")
 row(unit="Prices", item="Renewable natural gas offtake (BC regulated maximum)", parameter="maximum acquisition price, fiscal 2025/26",
     value=36.34, uom="CAD/GJ", range_high=37.11, year=2025, currency="CAD", source=f"{GGRR} | {BCCPI}",
     location="GGRR s. 9(1)(a) 31 CAD/GJ in 2021/22, escalated each April 1 by the previous calendar year's BC CPI change (s. 9(1)(b)); BC CPI 2020 132.4, 2024 155.2, 2025 158.5",
