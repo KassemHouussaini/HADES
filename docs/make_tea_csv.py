@@ -38,6 +38,8 @@ TUR5 = "Turton R., Shaeiwitz J.A., Bhattacharyya D., Whiting W.B. (2018) Analysi
 TS06 = "Tsilemou K., Panagiotakopoulos D. (2006) Waste Manag. Res. 24:310-322, doi:10.1177/0734242X06066343"
 KL14 = "Komilis D., Liogkas V. (2014) Global NEST J. 16 (journal proof, pages not assigned)"
 SM21 = "Smith S.J., Satchwell A.J., Kirchstetter T.W., Scown C.D. (2021) Waste Manag. 128:122-131, doi:10.1016/j.wasman.2021.04.048"
+SC59 = "Statistics Canada, Table 25-10-0059-01, Canadian monthly natural gas distribution, Canada and provinces (archived, inactive), release 2026-02-23; CSV downloaded by Kassem 2026-12-10 (Zotero)"
+SMB12 = "Sanscartier D., MacLean H.L., Saville B. (2012) Environ. Sci. Technol. 46:1233-1242, doi:10.1021/es2016268"
 HQ25 = "Hydro-Quebec (2025) Comparison of Electricity Prices in Major North American Cities, rates in effect April 1, 2025, ISBN 978-2-555-02337-6"
 
 R = []
@@ -236,9 +238,9 @@ row(unit="Digester", item="Dry AD digester capital (California)", parameter="cap
     exponent=0.7, size_parameter="capacity", size_unit="t/yr", currency="USD", range_low="-20 %", range_high="+20 %", source=SM21,
     location="Table 2 and Sec. 2.3", status="library",
     notes="0.7 assumed for dry batch AD (parallel reactors); wet AD 0.6 citing Sanscartier et al. 2012; calibrated on ZWEDC (43.5 M USD); operating cost excl. labour 5 % of capital")
-row(unit="Digester", item="Wet AD, Ontario household organics", parameter="scaling factor 0.6 (as cited by Smith et al. 2021)",
-    source="Sanscartier D., MacLean H.L., Saville B. (2012) Environ. Sci. Technol. 46:1233-1242, doi:10.1021/es2016268 (reference and DOI from Smith et al. 2021 reference list)",
-    status="pending", notes="Canadian; to add to Zotero to read the cost basis")
+row(unit="Digester", item="AD facility, Ontario household source-separated organics, electricity", parameter="capital cost", value=22e6, uom="CAD",
+    size_parameter="inflow", size_unit="t/yr", ref_size=25000, year=2009, currency="CAD", source=SMB12, location="Discussion, p. 1240 ('approximately $22M' for 25 kt/yr); cost curve in the SI (not in library)",
+    status="library", notes="whole facility incl. pretreatment, built from manure/food-waste AD cost data plus a pretreatment system; authors say their curve lies at the upper end of reported costs. The 0.6 that Smith et al. 2021 attribute to it is in the SI, not read")
 row(unit="Digester", item="AD plant, total capital vs inlet flow", parameter="capital cost", cost_form="C = 19.355e6 x (Q/911.054 m3/h)^0.6",
     exponent=0.6, year=2012, currency="USD", source="WaterTAP costing module (anaerobic_digester), stated basis NREL Waste-to-Energy model",
     location="watertap.readthedocs.io, costing/unit_models/anaerobic_digester", status="pending",
@@ -289,7 +291,7 @@ row(unit="Method", item="Cost index anchors", parameter="CEPCI",
     source=f"{TUR} | {T08} | {MM20} SM | {SA19} | {MM20} | {KH26} SI", status="library")
 row(unit="Method", item="CEPCI 2025 annual average", parameter="CEPCI", value=810.7, range_low=797.9, range_high=810.7, year=2025, source="Chemical Engineering magazine, 2025 annual average (+1.6 % on 2024)",
     location="chemengonline.com, economic indicators", status="assumption",
-    notes="index value behind the subscriber archive (article by S. Jenkins, 2026-04-02; teaser gives +1.6 % on 2024 only). Central (assumption proposed 2026-12-10, for Kassem to confirm): 2023 annual average 797.9 (Chemical Engineering, '2023 CEPCI annual average value decreases from previous year', chemengonline.com, free text) x 1.016 = 810.7. The 2024 average is paywalled; it was lower than 2023 (the 2025 article says 2025 reversed two years of decreases), so 810.7 is an upper bound; 2024 monthly values were near 800 (June 2024 prelim. 798.8). Khoury's 799.1 is not the 2024 annual average (it would be an increase over 2023)")
+    notes="index value behind the subscriber archive (article by S. Jenkins, 2026-04-02; teaser gives +1.6 % on 2024 only). Central (assumption proposed 2026-12-10, for Kassem to confirm): 2023 annual average 797.9 (Chemical Engineering, '2023 CEPCI annual average value decreases from previous year', chemengonline.com, free text) x 1.016 = 810.7. The 2024 average is paywalled; it was lower than 2023 (the 2025 article says 2025 reversed two years of decreases), so 810.7 is an upper bound; 2024 monthly values were near 800 (June 2024 prelim. 798.8). Khoury's 799.1 is not the 2024 annual average (it would be an increase over 2023). Checked and rejected 2026-12-10: '780 for 2025' is a fixed assumption in a NYSERDA solicitation, not the index; 'September 2025 final 818.1' not found on any free Chemical Engineering page (the Sept 2025 value was computed with missing BLS data)")
 for cur, v25, v24, v23 in [("USD", 1.3978, 1.3698, 1.3497), ("EUR", 1.5782, 1.4818, 1.4597)]:
     row(unit="Method", item=f"Exchange rate 2025, CAD per {cur}", parameter="annual average", value=v25, uom=f"CAD/{cur}",
         year=2025, currency="CAD", range_low=v23, range_high=max(v24, v25), source=BOC, location="annual average table, 2025 column",
@@ -320,9 +322,35 @@ row(unit="Prices", item="Electricity, YT (Yukon integrated grid)", parameter="ge
     value=30.94, uom="CAD cents/kWh", range_low=27.60, range_high=30.94, year=2026, currency="CAD", source=YEC,
     location="General Service Rate Schedules, 2160 Hydro Non-Govt, column 'Base Rate with Rider R & J'", status="official",
     notes="energy block 4 (>20,000 kWh/month) 27.60 c/kWh + demand 15.86 CAD/kW-month; central = 27.60 + 1586/(0.65 x 730) = 30.94 c/kWh at the Hydro-Quebec 65 % load factor (derived); low = energy charge only. 2026 rates (Rider J 100.23 % from 2026-04-01) while other provinces are 2025: flag. Industrial Primary (rate 39: 8.08 c/kWh + 15.94 CAD/kVA, base rates, YEC39) applies only to manufacturing, processing or mining above 1,000 kW")
-row(unit="Prices", item="Natural gas, by province", parameter="industrial price", uom="CAD/GJ",
-    source="Statistics Canada Table 25-10-0059-01 (natural gas deliveries by sector: GJ and dollars, monthly)", status="pending",
-    notes="price = value / volume, industrial, 2025. statcan.gc.ca refuses automated access (403 bot check). The download added to Zotero on 2026-12-10 is the default view (Canada only, cubic metres, Aug-Dec 2025, no dollars): needs provinces, the dollars and GJ series, Jan-Dec 2025. Table 25-10-0059-01 is marked inactive (archived)")
+row(unit="Prices", item="Natural gas, NS", parameter="industrial deliveries by distribution systems, value / energy", value=3.14, uom="CAD/GJ",
+    range_low=2.87, range_high=3.71, year=2025, currency="CAD", source=SC59, location="row 'Deliveries to industrial consumers', Gigajoules and Canadian dollars, Aug-Dec 2025",
+    status="library", notes="5-month weighted mean (Aug-Dec 2025; Jan-Jul not in the download); range = monthly min-max. Commercial and institutional, same months: 17.01 CAD/GJ. Industrial values look low for a bundled price (AB 1.58, NB 2.61): may exclude gas bought from marketers and carried by the utility; to check")
+row(unit="Prices", item="Natural gas, NB", parameter="industrial deliveries by distribution systems, value / energy", value=2.61, uom="CAD/GJ",
+    range_low=2.42, range_high=2.94, year=2025, currency="CAD", source=SC59, location="row 'Deliveries to industrial consumers', Gigajoules and Canadian dollars, Aug-Dec 2025",
+    status="library", notes="5-month weighted mean (Aug-Dec 2025; Jan-Jul not in the download); range = monthly min-max. Commercial and institutional, same months: 9.16 CAD/GJ. Industrial values look low for a bundled price (AB 1.58, NB 2.61): may exclude gas bought from marketers and carried by the utility; to check")
+row(unit="Prices", item="Natural gas, QC", parameter="industrial deliveries by distribution systems, value / energy", value=4.28, uom="CAD/GJ",
+    range_low=3.68, range_high=4.93, year=2025, currency="CAD", source=SC59, location="row 'Deliveries to industrial consumers', Gigajoules and Canadian dollars, Aug-Dec 2025",
+    status="library", notes="5-month weighted mean (Aug-Dec 2025; Jan-Jul not in the download); range = monthly min-max. Commercial and institutional, same months: 11.49 CAD/GJ. Industrial values look low for a bundled price (AB 1.58, NB 2.61): may exclude gas bought from marketers and carried by the utility; to check")
+row(unit="Prices", item="Natural gas, ON", parameter="industrial deliveries by distribution systems, value / energy", value=6.47, uom="CAD/GJ",
+    range_low=5.83, range_high=7.28, year=2025, currency="CAD", source=SC59, location="row 'Deliveries to industrial consumers', Gigajoules and Canadian dollars, Aug-Dec 2025",
+    status="library", notes="5-month weighted mean (Aug-Dec 2025; Jan-Jul not in the download); range = monthly min-max. Commercial and institutional, same months: 6.61 CAD/GJ. Industrial values look low for a bundled price (AB 1.58, NB 2.61): may exclude gas bought from marketers and carried by the utility; to check")
+row(unit="Prices", item="Natural gas, MB", parameter="industrial deliveries by distribution systems, value / energy", value=4.38, uom="CAD/GJ",
+    range_low=3.54, range_high=5.95, year=2025, currency="CAD", source=SC59, location="row 'Deliveries to industrial consumers', Gigajoules and Canadian dollars, Aug-Dec 2025",
+    status="library", notes="5-month weighted mean (Aug-Dec 2025; Jan-Jul not in the download); range = monthly min-max. Commercial and institutional, same months: 5.19 CAD/GJ. Industrial values look low for a bundled price (AB 1.58, NB 2.61): may exclude gas bought from marketers and carried by the utility; to check")
+row(unit="Prices", item="Natural gas, SK", parameter="industrial deliveries by distribution systems, value / energy", value=4.42, uom="CAD/GJ",
+    range_low=4.15, range_high=5.37, year=2025, currency="CAD", source=SC59, location="row 'Deliveries to industrial consumers', Gigajoules and Canadian dollars, Aug-Dec 2025",
+    status="library", notes="5-month weighted mean (Aug-Dec 2025; Jan-Jul not in the download); range = monthly min-max. Commercial and institutional, same months: 5.9 CAD/GJ. Industrial values look low for a bundled price (AB 1.58, NB 2.61): may exclude gas bought from marketers and carried by the utility; to check")
+row(unit="Prices", item="Natural gas, AB", parameter="industrial deliveries by distribution systems, value / energy", value=1.58, uom="CAD/GJ",
+    range_low=0.96, range_high=2.06, year=2025, currency="CAD", source=SC59, location="row 'Deliveries to industrial consumers', Gigajoules and Canadian dollars, Aug-Dec 2025",
+    status="library", notes="5-month weighted mean (Aug-Dec 2025; Jan-Jul not in the download); range = monthly min-max. Commercial and institutional, same months: 2.29 CAD/GJ. Industrial values look low for a bundled price (AB 1.58, NB 2.61): may exclude gas bought from marketers and carried by the utility; to check")
+row(unit="Prices", item="Natural gas, BC", parameter="industrial deliveries by distribution systems, value / energy", value=3.3, uom="CAD/GJ",
+    range_low=3.13, range_high=3.45, year=2025, currency="CAD", source=SC59, location="row 'Deliveries to industrial consumers', Gigajoules and Canadian dollars, Aug-Dec 2025",
+    status="library", notes="5-month weighted mean (Aug-Dec 2025; Jan-Jul not in the download); range = monthly min-max. Commercial and institutional, same months: 9.84 CAD/GJ. Industrial values look low for a bundled price (AB 1.58, NB 2.61): may exclude gas bought from marketers and carried by the utility; to check")
+row(unit="Prices", item="Natural gas, CA", parameter="industrial deliveries by distribution systems, value / energy", value=5.59, uom="CAD/GJ",
+    range_low=5.15, range_high=6.21, year=2025, currency="CAD", source=SC59, location="row 'Deliveries to industrial consumers', Gigajoules and Canadian dollars, Aug-Dec 2025",
+    status="library", notes="5-month weighted mean (Aug-Dec 2025; Jan-Jul not in the download); range = monthly min-max. Commercial and institutional, same months: 6.64 CAD/GJ. Industrial values look low for a bundled price (AB 1.58, NB 2.61): may exclude gas bought from marketers and carried by the utility; to check")
+row(unit="Prices", item="Natural gas, NL, PE, YT", parameter="industrial price", status="pending",
+    source=SC59, notes="no data in the table (no gas distribution network); hydrochar heat value there needs the provincial heat mix fuels (oil, propane, wood)")
 row(unit="Prices", item="Renewable natural gas offtake (BC regulated maximum)", parameter="maximum acquisition price, fiscal 2025/26",
     value=36.34, uom="CAD/GJ", range_high=37.11, year=2025, currency="CAD", source=f"{GGRR} | {BCCPI}",
     location="GGRR s. 9(1)(a) 31 CAD/GJ in 2021/22, escalated each April 1 by the previous calendar year's BC CPI change (s. 9(1)(b)); BC CPI 2020 132.4, 2024 155.2, 2025 158.5",

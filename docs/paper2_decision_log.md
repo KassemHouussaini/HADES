@@ -608,6 +608,12 @@ Written per MJ on `heat_prod` (removed kg / MJ of hydrochar heat), so the burden
 **Proposed, for Kassem to confirm.** CEPCI 2025 = 797.9 (2023 annual average, Chemical Engineering, free text) x 1.016 (2025 over 2024, Chemical Engineering 2026-04-02) = 810.7. The 2024 average is behind the paywall; it was below 2023 (2025 "reversed two years of decreases"), so 810.7 is an upper bound, by little since 2024 monthly values were near 800. The 799.1 used by Khoury et al. 2026 is not the 2024 annual average (it would be a rise over 2023).
 **Code.** `docs/make_tea_csv.py`, `docs/tea_cost_data.csv` (106 rows), `docs/tea_phase1.md`.
 
+### F43. Techno-economic layer: natural gas prices, Sanscartier et al. 2012, CEPCI check (2026-12-10)
+**Natural gas.** Statistics Canada Table 25-10-0059-01 (archived; CSV downloaded by Kassem, all provinces, cubic metres, GJ and dollars, August to December 2025). Price = dollars / GJ of industrial deliveries by distribution systems, summed over the 5 months: AB 1.58, NB 2.61, NS 3.14, BC 3.30, QC 4.28, MB 4.38, SK 4.42, ON 6.47, Canada 5.59 CAD/GJ; range = monthly minimum and maximum. No data for NL, PE, YT (no distribution network). Caveats: January to July missing (winter-heavy weighting); industrial values far below commercial ones in several provinces (NS 3.14 against 17.01, BC 3.30 against 9.84), so they probably cover only part of the commodity (gas bought from marketers and only carried by the utility); not used for the hydrochar heat credit until checked.
+**Sanscartier et al. 2012** (Environ. Sci. Technol. 46:1233-1242, Ontario household organics, 2009 CAD): about 22 M CAD for a 25 kt/yr AD facility with pretreatment and electricity (p. 1240); their capital cost curve and the 0.6 that Smith et al. 2021 cite are in the Supporting Information, not in the library. Added as a Canadian check point.
+**CEPCI.** Two claims checked and rejected: "780 for 2025" is a fixed assumption in a NYSERDA solicitation, not the index; "September 2025 final 818.1" appears on no free Chemical Engineering page (that month was computed with missing BLS data). The free monthly pages give only changes: January 2025 0.5 % below January 2024, March 2025 1.1 % below March 2024, June 2025 1.4 % above June 2024. The F42 proposal (797.9 x 1.016 = 810.7) stands.
+**Code.** `docs/make_tea_csv.py`, `docs/tea_cost_data.csv` (115 rows), `docs/tea_phase1.md`.
+
 ---
 
 ## E. Open items

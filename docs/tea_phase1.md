@@ -1,6 +1,6 @@
 # Techno-economic layer, Phase 1: cost data, sizing inputs, plant capacity
 
-Status: reviewed 2026-12-10 (decisions in Section 0). Companion files: `docs/tea_cost_data.csv` (106 rows, built by `docs/make_tea_csv.py`; columns: unit, item, parameter, value, unit of measure, cost form and coefficients, size parameter and range, exponent, year, cost index, currency, range, source, location in source, status, notes). Status `library` = read from a PDF in the Zotero "TEA" collection; `official` = official public page (government, regulator, utility, central bank) read on 2026-12-10, use authorised by Kassem the same day; `pending` = found on the web, not used until you add or confirm it; `assumption` = needs your decision.
+Status: reviewed 2026-12-10 (decisions in Section 0). Companion files: `docs/tea_cost_data.csv` (115 rows, built by `docs/make_tea_csv.py`; columns: unit, item, parameter, value, unit of measure, cost form and coefficients, size parameter and range, exponent, year, cost index, currency, range, source, location in source, status, notes). Status `library` = read from a PDF in the Zotero "TEA" collection; `official` = official public page (government, regulator, utility, central bank) read on 2026-12-10, use authorised by Kassem the same day; `pending` = found on the web, not used until you add or confirm it; `assumption` = needs your decision.
 
 Decisions already taken (log F40): gate fees left out of A against B; costs in 2025 CAD; biomethane at a renewable natural gas offtake price.
 
@@ -23,7 +23,7 @@ Values added under that rule:
 
 The RNG value is a regulatory cap, the most a BC utility may pay, so it is an upper bound on the offtake price; the low end is still open.
 
-Not reachable: Statistics Canada refuses automated access (bot check), so natural gas prices by province need a manual download; the CEPCI 2024 and 2025 values are behind the Chemical Engineering paywall. Proposed (F42): 2023 annual average 797.9 (free Chemical Engineering article) x 1.016 = 810.7, an upper bound since 2024 was below 2023.
+Natural gas (F43): industrial price by province from Statistics Canada Table 25-10-0059-01 (download by Kassem), August to December 2025: AB 1.58, NB 2.61, NS 3.14, BC 3.30, QC 4.28, MB 4.38, SK 4.42, ON 6.47 CAD/GJ; none for NL, PE, YT (no gas network). The industrial values are low against the commercial ones (e.g. NS 3.14 against 17.01), which suggests they leave out gas bought from marketers; to check before use. the CEPCI 2024 and 2025 values are behind the Chemical Engineering paywall. Proposed (F42): 2023 annual average 797.9 (free Chemical Engineering article) x 1.016 = 810.7, an upper bound since 2024 was below 2023.
 
 Turton 5th edition (2018, added 2026-12-10) confirms the misprint of the 3rd edition: reactor (jacketed agitated) K2 = 0.5320 and leaf filter K2 = 0.6235, both the printed 3rd-edition value + 1; vessel coefficients unchanged.
 
@@ -85,10 +85,10 @@ Note: `heat_integration.PLANT_CAPACITY_T_DM_PER_DAY = 10` stays a check value be
 | Needed for | Source | Where |
 |---|---|---|
 | CEPCI 2024 or 2025 annual average | Chemical Engineering magazine (2025 = 2024 + 1.6 %; values behind the subscriber archive); 810.7 used meanwhile | chemengonline.com; Polytechnique library |
-| Natural gas price by province | Statistics Canada, Table 25-10-0059-01 (deliveries by sector, GJ and dollars) | the file in Zotero is the default view (Canada only, cubic metres, no dollars): download again with all provinces, the dollars and GJ series, Jan to Dec 2025 |
+| Natural gas, January to July 2025 | Statistics Canada Table 25-10-0059-01: the second download covers August to December 2025 only (prices in the table from those 5 months); also check whether industrial distribution values include the gas commodity | statcan.gc.ca |
 | RNG offtake price, low end | Energir RNG rate case, Regie de l'energie R-4008-2017 (a 2019 filing assumed 15 CAD/GJ); the BC cap (36.34 CAD/GJ) is in the table as the high end | Regie docket |
 | Flue gas treatment capital and operating cost | US EPA Air Pollution Control Cost Manual, 7th ed.: SCR (2019), SNCR, Wet and Dry Scrubbers for Acid Gas Control (2021) | epa.gov, cost reports and guidance |
-| Digester cost basis, Canada | Sanscartier, MacLean, Saville 2012, Environ. Sci. Technol. 46:1233-1242, doi:10.1021/es2016268 (Ontario household organics, wet AD; cited by Smith et al. 2021 for the 0.6) | publisher |
+| Sanscartier et al. 2012 Supporting Information | AD capital cost curve (the 0.6 cited by Smith et al. 2021) | ACS, es2016268 SI |
 | Canadian water, sewer, landfill fees (wages now from Job Bank) | municipal rate schedules; Job Bank | to search |
 | Original costs behind Medina-Martos | Akbari et al. 2019 (HTC reactor), Suwelack et al. 2016 (filter press), Erlach 2014 (dryer) | to add to Zotero if we use those lines |
 
