@@ -57,11 +57,15 @@ def _range_regret(v):
     return ((v - best) / span).max(1)
 
 
-def pareto_designs(D, labs, cellk=CELLK, des=DES, regret="relative", scale=None):
+def pareto_designs(D, labs, cellk=CELLK, des=DES, regret="relative", scale=None, weights=None):
     """Mean impact of every design per pathway and cell, with
     pareto (no other design is at least as good on every impact and better on
     one) and rel_regret (worst regret over the impacts).
-    regret: "relative" (F35, fraction of |best|) or "range" (best = 0, worst = 1).
+    regret: "relative" (F35, fraction of |best|), "range" (best = 0, worst = 1)
+    or "weighted" (log F53: weighted sum of the relative scores, weights =
+    {lab: w}, renormalised over the objectives present in the cell; the
+    score is stored in rel_regret so that compromise() picks its minimum; with
+    all weights > 0 the minimum is a Pareto design).
     scale: optional {lab: column} whose mean replaces |best| as the denominator
     of the relative regret for that objective (cost: gross cost, which stays
     positive when the net cost crosses zero; log F50)."""
@@ -77,11 +81,16 @@ def pareto_designs(D, labs, cellk=CELLK, des=DES, regret="relative", scale=None)
             dominated = [(np.all(v <= v[i], axis=1) & np.any(v < v[i], axis=1)).any() for i in range(len(v))]
             if regret == "range":
                 r = _range_regret(v)
-            elif scale:
+            elif scale or regret == "weighted":
                 best = v.min(0)
-                den = np.array([g[scale[l]].loc[g[l].idxmin()] if l in scale else abs(b)
+                den = np.array([g[scale[l]].loc[g[l].idxmin()] if l in (scale or {}) else abs(b)
                                 for l, b in zip(use, best)], dtype=float)
-                r = ((v - best) / np.maximum(np.abs(den), 1e-12)).max(1)
+                rel = (v - best) / np.maximum(np.abs(den), 1e-12)
+                if regret == "weighted":
+                    w = np.array([weights[l] for l in use], dtype=float)
+                    r = rel @ (w / w.sum())
+                else:
+                    r = rel.max(1)
             else:
                 r = _rel_regret(v)
             rows.append(g.assign(pathway=pw, pareto=~np.array(dominated), rel_regret=r))

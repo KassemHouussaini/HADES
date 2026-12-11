@@ -266,6 +266,7 @@ c_FU can be negative (net revenue). The A minus B difference per sample is the c
 - Water at the city rate, wastewater at the sewer rate (one city per province; None where not found).
 - Cost draws: second Latin hypercube (10 dimensions, seed 20261211) paired with sample_id: capital x 0.7 to 1.3 (Towler, +-30 %), digester exponent 0.5 to 0.85, U 300 to 1,500, maintenance 3 to 8 %, discount 5 to 10 %, lifetime 20 to 30 yr, SNCR x 0.2 to 1.0, electricity, gas and wages between their source low and high values. RNG price fixed at the BC cap.
 - Step 13b regret: "relative" (F35) with cost divided by the gross cost of the best design (positive even when net cost < 0), or "range" (best 0, worst 1). Both are computed; F35 explains why relative was chosen for the impacts.
+- Step 13b design choice, main method (F53): weighted sum of the relative scores, score = w_c x (cost - best cost) / gross cost of the cheapest design + (1 - w_c) / 3 x sum over GWP, human health, ecosystem quality of (impact - best) / |best|, minimum per pathway and cell. Run at w_c = 0.2, 0.5 and 0.8 and reported side by side; relative regret kept as a check. Where a cell has no cost, the weights are renormalised over the impacts. With all weights > 0 the chosen design is on the Pareto front.
 
 ## 10. Validation tests (Phase 3, `tests/test_techno_economics.py`)
 

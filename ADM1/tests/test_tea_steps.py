@@ -54,7 +54,7 @@ def test_add_cost_and_steps():
     Dc = ts.add_cost(D, "medium", draws)
     assert Dc[ts.COST].notna().all() and (Dc[ts.GROSS] > 0).all()
     assert set(Dc.loc[Dc.pathway == "A", "missing"]) == {"A digester; upgrading"}
-    for rg in ("relative", "range"):
+    for rg in ("relative", "range", "w0.2", "w0.5", "w0.8"):
         P, C = ts.step13b(Dc, ["GWP"], rg)
         assert len(C) == 2 and set(C["pathway"]) == {"A", "B"}
         S = ts.step13(Dc, C, ["GWP"])
@@ -75,3 +75,27 @@ def test_capacity_lowers_cost_per_FU():
     small = ts.add_cost(D, "small")[ts.GROSS].mean()
     large = ts.add_cost(D, "large")[ts.GROSS].mean()
     assert large < small
+
+
+def _three_designs():
+    # The worked example of the 2026-12-11 explanation (log F53): cost 0/10/25 %
+    # from the best (gross of the cheapest = 100), GWP 20/8/0 % from the best.
+    rows = [dict(feedstock="f", context="ON", heat_config="all_ng", pathway="A", T=T, RT=60, W=0.85, HRT=30.0,
+                 sample_id=0, GWP=g, **{ts.COST: c, ts.GROSS: 100.0})
+            for T, c, g in ((180, 125.0, -100.0), (200, 110.0, -92.0), (220, 100.0, -80.0))]
+    return pd.DataFrame(rows)
+
+
+@pytest.mark.parametrize("method, T", [("w0.2", 180), ("w0.5", 200), ("w0.8", 220), ("relative", 200)])
+def test_weighted_sum_moves_with_cost_weight(method, T):
+    P, C = ts.step13b(_three_designs(), ["GWP"], method)
+    assert C.loc[C.pathway == "A", "T"].item() == T
+
+
+def test_weighted_scores_and_weights():
+    w = ts.cost_weights("w0.2", ["a", "b"])
+    assert w == {"a": 0.4, "b": 0.4, ts.COST: 0.2}
+    P, _ = ts.step13b(_three_designs(), ["GWP"], "w0.5")
+    assert np.allclose(P.sort_values("T")["rel_regret"], [0.125, 0.09, 0.10])
+    with pytest.raises(ValueError):
+        ts.cost_weights("w1.0", ["a"])

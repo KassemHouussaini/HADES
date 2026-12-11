@@ -7,9 +7,12 @@ context x heat configuration, with the impact columns). The module adds the
 cost per FU (techno_economics.cost_per_FU) for one capacity scenario, with the
 cost draws paired to the process samples by sample_id, then:
 
-  step 13b: design_choice.pareto_designs over the impacts + cost, regret
-            "relative" (cost scaled by its gross cost, which stays positive) or
-            "range"; compromise design per pathway and cell;
+  step 13b: design_choice.pareto_designs over the impacts + cost; design per
+            pathway and cell chosen by a weighted sum of the relative scores,
+            "w0.2", "w0.5", "w0.8" = weight on cost, the rest split equally
+            over the impacts (main method, Kassem, log F53), or by minimax
+            regret, "relative" (cost scaled by its gross cost, which stays
+            positive) or "range" (checks);
   step 13:  share of samples where A is cheaper (and wins each impact) at the
             compromise designs; verdict robust A >= 0.8, robust B <= 0.2 (F31);
   step 14:  decision rules for the cost difference (driver_analysis.guide_rules)
@@ -56,11 +59,24 @@ def add_cost(D, capacity, draws=None):
     return out
 
 
-def step13b(Dc, impact_labs, regret="relative"):
-    """Pareto set and compromise designs over impacts + cost."""
+def cost_weights(method, impact_labs):
+    """'w0.2' -> {COST: 0.2, each impact: 0.8 / n impacts} (log F53)."""
+    wc = float(method[1:])
+    if not 0.0 < wc < 1.0:
+        raise ValueError(f"cost weight must be in (0, 1): {method}")
+    return dict({l: (1.0 - wc) / len(impact_labs) for l in impact_labs}, **{COST: wc})
+
+
+def step13b(Dc, impact_labs, regret="w0.5"):
+    """Pareto set and chosen design per pathway and cell over impacts + cost.
+    regret: "wX" (weighted sum, cost weight X), "relative" or "range"."""
     labs = list(impact_labs) + [COST]
-    scale = {COST: GROSS} if regret == "relative" else None
-    P = dc.pareto_designs(Dc, labs, regret=regret, scale=scale)
+    if regret.startswith("w"):
+        P = dc.pareto_designs(Dc, labs, regret="weighted", scale={COST: GROSS},
+                              weights=cost_weights(regret, impact_labs))
+    else:
+        scale = {COST: GROSS} if regret == "relative" else None
+        P = dc.pareto_designs(Dc, labs, regret=regret, scale=scale)
     return P, dc.compromise(P)
 
 
@@ -110,9 +126,11 @@ def load_points(points_dir):
     return D.dropna(subset=["sample_id", "T"]).reset_index(drop=True)
 
 
-def run(D, impact_labs, out_dir, capacities=("small", "medium", "large"), regret=("relative", "range"),
+def run(D, impact_labs, out_dir, capacities=("small", "medium", "large"),
+        regret=("w0.2", "w0.5", "w0.8", "relative"),
         seed=20261211):
-    """Steps 13b, 13 and 14 with cost, for each capacity and regret mode.
+    """Steps 13b, 13 and 14 with cost, for each capacity and design-choice
+    method (cost weights 0.2, 0.5, 0.8; relative regret as a check).
     Writes tea_compromise_*.csv, tea_share_*.csv, tea_rules_cost_*.csv."""
     os.makedirs(out_dir, exist_ok=True)
     draws = te.cost_draws(D["sample_id"].unique(), seed=seed)
