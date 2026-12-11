@@ -422,8 +422,16 @@ row(unit="Ash disposal", item="Landfill tipping fee, Metro Vancouver (BC)", para
     notes="1-7.99 t loads; 175 below 1 t, 127 from 8 t; special handle waste 295 CAD/t; no ash-specific fee found")
 row(unit="Ash disposal", item="Landfill tipping fee, Calgary (AB)", parameter="general waste", value=113.0, uom="CAD/t", currency="CAD", source="City of Calgary, landfill commercial rates", status="official",
     notes="2026 rate (2025 not shown); industrial waste 170, asbestos 220 CAD/t; no ash-specific fee found")
-row(unit="Prices", item="Water, sewer, landfill: Moncton, Charlottetown, St. John's, Whitehorse; Montreal sewer; Vancouver city rates", parameter="volumetric rates and tipping fees", status="pending",
-    notes="not found in the 2026-12-11 search")
+row(unit="Prices", item="Water and sewer, Vancouver (BC)", parameter="volumetric rates", value="water 3.936 / 4.934 CAD per 100 ft3 (1.390 / 1.742 CAD/m3); sewer 7.545 CAD per 100 ft3 (2.665 CAD/m3)",
+    currency="CAD", source="City of Vancouver, By-law No. 14203 (2025 water rates); 2025 Annual Review of Sewer Rates (RTS 16421, Council 2024-12-03)", status="official",
+    notes="read through search extracts (vancouver.ca returned 403); water Oct 16-Apr 30 / May 1-Oct 15, time-weighted 1.552 CAD/m3; 100 ft3 = 2.83168 m3")
+row(unit="Prices", item="Water and sewer, Charlottetown (PE)", parameter="volumetric rates", value="water 0.449; sewer 1.081", uom="CAD/m3",
+    currency="CAD", source="Charlottetown Water and Sewer Utility, 2025 Water and Sewer Rates (effective 2025-04-01)", status="official")
+row(unit="Prices", item="Water and sewer, Moncton (NB)", parameter="volumetric rates", value="water 1.579; sewer 0.646 + wastewater treatment 0.95 (0-1,200 m3/month)", uom="CAD/m3",
+    currency="CAD", source="City of Moncton, Pay Your Water and Wastewater Bill (page has no year; By-law A-1324.2 not reachable)", status="official",
+    notes="may be the 2026 rate (an earlier page version showed 1.553)")
+row(unit="Prices", item="Water and sewer where not found (QC sewer; NL, YT)", parameter="mean of the cities found", value="water 1.813; sewer 2.344", uom="CAD/m3",
+    status="assumption", notes="Kassem, log F51: quick search, then averages. St. John's and Whitehorse not found; Montreal has no volumetric sewer charge on its page")
 row(unit="Flue gas treatment", item="SNCR (urea), industrial boilers", parameter="capital and reagent equations",
     cost_form="TCI = 1.3 (SNCR + BOP); oil/gas: SNCR = 147,000 [(Q_B/NPHR) HRF]^0.42 ELEVF RF; BOP = 213,000 (Q_B/NPHR)^0.33 (NOx removed lb/h)^0.12 RF (eqs. 1.35-1.37)",
     year=2016, currency="USD", source="US EPA (2019) Air Pollution Control Cost Manual, 7th ed., Sec. 4 Ch. 1, Selective Noncatalytic Reduction (rev. 2019-04-25)",

@@ -707,13 +707,24 @@ AD_KWH_PER_KG = 0.006
 CENTRIFUGE_KWH_PER_KG = 0.003
 
 # Water and sewer, CAD/m3, one city per province (tea_cost_data.csv; official
-# schedules; log F48). None = not found. ON Toronto combines water and
-# wastewater in one water rate; its sewer surcharge on private water is 57 % of
-# the block 1 rate, used here for wastewater discharged (4.6872 x 0.57).
-WATER_CAD_M3 = {"ON": 4.6872, "AB": 1.5173, "MB": 2.09, "QC": 0.105, "NS": 1.596, "SK": 2.74,
-                "BC": None, "NB": None, "PE": None, "NL": None, "YT": None}
-SEWER_CAD_M3 = {"ON": 4.6872 * 0.57, "AB": 2.4272, "MB": 3.47, "BC": 0.21, "NS": 2.425, "SK": 2.42,
-                "QC": None, "NB": None, "PE": None, "NL": None, "YT": None}
+# schedules; log F48, F51). ON Toronto combines water and wastewater in one
+# water rate; its sewer surcharge on private water is 57 % of the block 1 rate,
+# used for wastewater discharged (4.6872 x 0.57). BC Vancouver: 3.936 (Oct 16 -
+# Apr 30) and 4.934 (May 1 - Oct 15) CAD per 100 ft3 = 1.390 and 1.742 CAD/m3,
+# time-weighted 1.540; sewer, metered property 7.545 CAD per 100 ft3 = 2.665
+# CAD/m3 (2025 Annual Review of Sewer Rates). PE Charlottetown 2025: water 0.449,
+# sewer 1.081. NB Moncton (city page, year not printed; 2025 or 2026): water
+# 1.579, sewer 0.646 + wastewater treatment 0.95 (0-1,200 m3/month). Missing
+# (QC sewer; NL, YT water and sewer): the mean of the cities found (Kassem,
+# log F51), flagged in the cost table.
+_W = {"ON": 4.6872, "AB": 1.5173, "MB": 2.09, "QC": 0.105, "NS": 1.596, "SK": 2.74,
+      "BC": (1.390 * 197 + 1.742 * 168) / 365, "PE": 0.449, "NB": 1.579}
+_S = {"ON": 4.6872 * 0.57, "AB": 2.4272, "MB": 3.47, "BC": 7.545 / 2.83168, "NS": 2.425, "SK": 2.42,
+      "PE": 1.081, "NB": 0.646 + 0.95}
+WATER_MEAN = sum(_W.values()) / len(_W)
+SEWER_MEAN = sum(_S.values()) / len(_S)
+WATER_CAD_M3 = {k: _W.get(k, WATER_MEAN) for k in ("ON", "AB", "MB", "QC", "NS", "SK", "BC", "PE", "NB", "NL", "YT")}
+SEWER_CAD_M3 = {k: _S.get(k, SEWER_MEAN) for k in ("ON", "AB", "MB", "QC", "NS", "SK", "BC", "PE", "NB", "NL", "YT")}
 
 
 def _f(row, key, default=None):
