@@ -458,7 +458,16 @@ row(unit="Digestate dewatering", item="Centrifuge, sludge dewatering", parameter
     size_parameter="dry solids", size_unit="kg/h", ref_size=42.5, currency="USD",
     source="US EPA (2000) Biosolids Technology Fact Sheet: Centrifuge Thickening and Dewatering, EPA 832-F-00-053", location="Costs section",
     status="official", notes="750 lb solids/day in an 8 h shift (about 42.5 kg DS/h): about 215,000 USD; installed in an existing building with polymer feed and odour control about 650,000 USD; cost year not stated (about 2000); O&M 65-209 USD/dry ton")
-row(unit="Prices", item="Hydrochar heat", parameter="valuation", value="avoided fuel at the province's heat mix price",
+row(unit="Method", item="Natural gas boiler of the LCA", parameter="gas per MJ heat", value=0.0272331, uom="m3/MJ",
+    source="ecoinvent 3.12 cut-off, heat production, natural gas, at boiler condensing modulating >100kW (CA-QC; same value Europe without Switzerland); natural gas, high pressure (CA) heating value gross 40.0, net 36.0 MJ/m3 (Meili et al. 2022)",
+    status="library", notes="1.0893 MJ gas (gross) per MJ heat; gas billed on gross GJ, so heat from gas costs 1.0893e-3 x CAD/GJ per MJ (log F50)")
+row(unit="Method", item="PSA upgrading electricity", parameter="electricity per m3 biomethane", value=0.18563, uom="kWh/m3",
+    source="ecoinvent 3.12 cut-off, biogas purification to biomethane by pressure swing adsorption (RoW), sum of its electricity inputs", status="library",
+    notes="the LCA scales this dataset by biomethane_m3 (system_builder.build_biogas_upgrading_exchanges)")
+row(unit="Method", item="Hydrochar boiler efficiency", parameter="heat delivered / fuel (gross)", value=0.760,
+    source="hydrochar_enduse.py header: ecoinvent heat production, at hard coal industrial furnace 1-10MW (CA-QC), 0.04325 kg coal/MJ, HHV 30.42 MJ/kg", status="library",
+    notes="MJ_hydrochar is heat delivered; flue gas treatment is sized on fuel input = MJ_hydrochar / 0.760 (log F50); the boiler line is sized on heat duty")
+row(unit="Prices", item="Hydrochar heat", parameter="valuation", value="natural gas avoided in the LCA gas boiler (log F50); province heat mix pending fuel prices",
     status="assumption", notes="consistent with the LCA credit (D5, F27); needs fuel prices per province (coal, natural gas, oil, wood)")
 
 w = csv.DictWriter(open(sys.argv[1], "w", newline="", encoding="utf-8"), fieldnames=COLS)

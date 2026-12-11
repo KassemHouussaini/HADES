@@ -347,6 +347,19 @@ def boiler_isbl_cad(duty_kW):
     return escalate(ce, CEPCI_TOWLER, "USD") * isbl_factor(1.0)
 
 
+# --- Hydrochar boiler efficiency (log F50) ----------------------------------
+# MJ_hydrochar is heat DELIVERED (hydrochar_enduse): the LCA boiler is the
+# ecoinvent "heat production, at hard coal industrial furnace 1-10MW", 0.04325
+# kg coal per MJ heat, HHV 30.42 MJ/kg, so 1 / (0.04325 x 30.42) = 0.760 on a
+# gross basis (hydrochar_enduse.py, header). Fuel input = MJ_hydrochar / 0.760.
+ETA_HC_BOILER = 1.0 / (0.04325 * (28.9 / 0.95))
+
+
+def hydrochar_fuel_MJ(row):
+    """Hydrochar fuel input per FU (MJ, gross)."""
+    return float(row["MJ_hydrochar"]) / ETA_HC_BOILER
+
+
 # --- 7.2 Flue gas treatment (log F49) ----------------------------------------
 # Removed masses per FU are those of the LCA (hydrochar_enduse: uncontrolled
 # minus emitted at the limit values): enduse_NOx_removed_kg,
@@ -438,9 +451,9 @@ def lime_kg_per_FU(so2_removed_kg):
 
 def flue_gas_treatment(row, cap_t_dm_per_day):
     """FCI (2025 CAD) and reagent cost per FU (2025 CAD) of SNCR, fabric filter
-    and sorbent. Fuel input = MJ_hydrochar (as the boiler, Sec. 7.1)."""
+    and sorbent. Fuel input = MJ_hydrochar / ETA_HC_BOILER (log F50)."""
     fu_h = fu_per_hour(cap_t_dm_per_day)
-    fuel_MJ = float(row["MJ_hydrochar"])
+    fuel_MJ = hydrochar_fuel_MJ(row)
     Q_B = fuel_MJ * fu_h / MJ_PER_MMBTU
     nox_rem = float(row.get("enduse_NOx_removed_kg") or 0.0)
     nox_unc = nox_rem + float(row.get("enduse_NOx_comb_kg") or 0.0)
@@ -613,7 +626,7 @@ def htc_slurry_kg_per_FU(row):
     return m_dry_htc / (1.0 - W)
 
 
-def htc_side_isbl(row, cap_t_dm_per_day):
+def htc_side_isbl(row, cap_t_dm_per_day, U=U_HX):
     """ISBL (2025 CAD) of the HTC side: reactor, recuperator E1, product cooler
     E2, filter press, belt dryer, boiler (fired-heater proxy). Flue gas
     treatment and ash: pending (design note Sec. 7.2-7.3), not included."""
@@ -623,13 +636,13 @@ def htc_side_isbl(row, cap_t_dm_per_day):
     R = htc_reactor(m_s, fu_h, float(row["RT"]), T)
     eps = float(row.get("x_eps_HR") or 0.55)
     m_dot = m_s * fu_h / 3600.0
-    A1 = recuperator_area_m2(eps, m_dot)
+    A1 = recuperator_area_m2(eps, m_dot, U)
     # E2: product (~ feed mass) from T_prod1 to T_SEP_C.
     t_feed = float(row["T_feed_HTC_C"]) if row.get("T_feed_HTC_C") not in (None, "") else 10.0
     t_prod1 = T - eps * (T - t_feed)
     t_sep = float(row.get("x_T_SEP_C") or 70.0)
     Q2_kW = m_dot * CP_KJ * max(0.0, t_prod1 - t_sep)
-    A2 = cooler_area_m2(Q2_kW, t_prod1, min(t_prod1, t_sep))
+    A2 = cooler_area_m2(Q2_kW, t_prod1, min(t_prod1, t_sep), U)
     hx1, ok1 = hx_isbl_cad(A1)
     hx2, ok2 = hx_isbl_cad(A2)
     solids_t_yr = float(row["HC_dry_mass_kg"]) * cap_t_dm_per_day * 365.0 / 1000.0
@@ -667,3 +680,246 @@ def dewatering_B_isbl(row, cap_t_dm_per_day):
     dm = float(row["HC_dry_mass_kg"]) / (float(row["Y_char"]) / 100.0)
     c, ok = centrifuge_isbl_cad(dm * fu_per_hour(cap_t_dm_per_day))
     return dict(centrifuge=c, centrifuge_in_range=ok)
+
+
+# =============================================================================
+# ENERGY, WATER AND REVENUES PER FU (design note Sec. 9.1; log F50)
+# =============================================================================
+# Natural gas boiler of the LCA (sweep_engine.NG_BOILER, "heat production,
+# natural gas, at boiler condensing modulating >100kW", CA-QC, ecoinvent 3.12):
+# 0.0272331 m3 natural gas per MJ heat; ecoinvent natural gas (CA) gross heating
+# value 40.0 MJ/m3 (net 36.0; Meili et al. 2022). Gas billed on gross GJ, so
+# gas per MJ of heat = 0.0272331 x 40.0 / 1000 GJ = 1.0893e-3 GJ.
+NG_M3_PER_MJ_HEAT = 0.0272331154684096
+NG_HHV_MJ_PER_M3 = 40.0
+GJ_GAS_PER_MJ_HEAT = NG_M3_PER_MJ_HEAT * NG_HHV_MJ_PER_M3 / 1000.0
+# PSA upgrading electricity: 0.18563 kWh per m3 biomethane (ecoinvent 3.12
+# "biogas purification to biomethane by pressure swing adsorption", RoW, sum of
+# its electricity inputs; the LCA scales this dataset by biomethane_m3).
+PSA_KWH_PER_M3 = 0.18563
+# Electricity constants of the model, used only to rebuild main_v5 rows that
+# lack the F40 keys: filter press PRESS_KWH_PER_T_DS (sampled, x_ column; default
+# 25 kWh/t DS), dryer fans 0.085 kWh/kg water (heat_integration, [10]),
+# digester 0.006 kWh/kg inflow (system_builder e_elec_AD), centrifuge 0.003
+# kWh/kg digestate (system_builder, assumption in the code).
+DRYER_FAN_KWH_PER_KG = 0.085
+AD_KWH_PER_KG = 0.006
+CENTRIFUGE_KWH_PER_KG = 0.003
+
+# Water and sewer, CAD/m3, one city per province (tea_cost_data.csv; official
+# schedules; log F48). None = not found. ON Toronto combines water and
+# wastewater in one water rate; its sewer surcharge on private water is 57 % of
+# the block 1 rate, used here for wastewater discharged (4.6872 x 0.57).
+WATER_CAD_M3 = {"ON": 4.6872, "AB": 1.5173, "MB": 2.09, "QC": 0.105, "NS": 1.596, "SK": 2.74,
+                "BC": None, "NB": None, "PE": None, "NL": None, "YT": None}
+SEWER_CAD_M3 = {"ON": 4.6872 * 0.57, "AB": 2.4272, "MB": 3.47, "BC": 0.21, "NS": 2.425, "SK": 2.42,
+                "QC": None, "NB": None, "PE": None, "NL": None, "YT": None}
+
+
+def _f(row, key, default=None):
+    v = row.get(key)
+    return default if v in (None, "") else float(v)
+
+
+def electricity_kWh_per_FU(row, heat_config):
+    """Electricity per FU (kWh) and flags. Heat supplied as electricity only in
+    'paper1' (HTC: E_HTC_elec_kWh; dryer: E_dryer_heat_kWh)."""
+    flags = ""
+    hc_dry = float(row["HC_dry_mass_kg"])
+    sec = _f(row, "x_DRYER_SEC_TH_MJ_PER_KG", 3.6)
+    water = _f(row, "heat_demand_dryer_MJ", 0.0) / sec
+    fp = _f(row, "dryer_fan_press_kWh")
+    if fp is None:
+        fp = water * DRYER_FAN_KWH_PER_KG + _f(row, "x_PRESS_KWH_PER_T_DS", 25.0) * hc_dry / 1000.0
+        flags += "press and fan electricity rebuilt; "
+    e = fp + PSA_KWH_PER_M3 * _f(row, "biomethane_m3", 0.0)
+    ad = _f(row, "E_elec_AD_kWh")
+    if ad is None:
+        m_in = _f(row, "m_AD_in_kg")
+        if m_in is None and row["pathway"] == "B":
+            m_in = max(float(row["m_wet_per_FU"]), float(row["m_dry_per_FU"]) / 0.10)
+        if m_in is None:
+            flags += "A digester electricity missing (main_v5); "
+            ad = 0.0
+        else:
+            ad = m_in * AD_KWH_PER_KG
+    e += ad
+    if row["pathway"] == "B":
+        cf = _f(row, "E_centrifuge_kWh")
+        if cf is None:
+            cf = max(float(row["m_wet_per_FU"]), float(row["m_dry_per_FU"]) / 0.10) * CENTRIFUGE_KWH_PER_KG
+            flags += "centrifuge electricity approximated (inflow); "
+        e += cf
+    if heat_config == "paper1":
+        e += _f(row, "E_HTC_elec_kWh", 0.0) + _f(row, "E_dryer_heat_kWh", 0.0)
+    return e, flags
+
+
+def gas_heat_MJ_per_FU(row, heat_config):
+    """Heat bought as natural gas per FU (MJ of heat)."""
+    d = {c: _f(row, f"heat_demand_{c}_MJ", 0.0) for c in ("htc", "dryer", "ad")}
+    if heat_config == "paper1":
+        return d["ad"]
+    if heat_config == "all_ng":
+        return d["htc"] + d["dryer"] + d["ad"]
+    if heat_config == "own_biogas":
+        return sum(_f(row, f"heat_shortfall_{c}_MJ", 0.0) for c in ("htc", "dryer", "ad"))
+    raise ValueError(f"unknown heat_config {heat_config}")
+
+
+def water_m3_per_FU(row):
+    """(dilution water, wastewater) m3 per FU and flags. A HTC water = slurry -
+    wet feed; B digester water = slurry at 10 % TS - wet feed; A digester
+    dilution and effluent need F40 keys; B wastewater = HTC process water
+    (+ centrate when stored)."""
+    flags = ""
+    m_wet = float(row["m_wet_per_FU"])
+    if row["pathway"] == "A":
+        w = max(0.0, htc_slurry_kg_per_FU(row) - m_wet) / 1000.0
+        dil = _f(row, "dilution_water_PW_m3")
+        if dil is None:
+            flags += "A digester dilution and effluent missing (main_v5); "
+            return w, 0.0, flags
+        m_in = _f(row, "m_AD_in_kg", 0.0)
+        return w + dil, m_in / 1000.0, flags
+    slurry = max(m_wet, float(row["m_dry_per_FU"]) / 0.10)
+    w = (slurry - m_wet) / 1000.0
+    ww = _f(row, "PW_yield", 0.0) / 1000.0
+    cen = _f(row, "m_centrate_dewater_kg")
+    if cen is None:
+        flags += "B centrate missing (main_v5); "
+    else:
+        ww += cen / 1000.0
+    return w, ww, flags
+
+
+def energy_and_revenue_per_FU(row, province, heat_config, rng_cad_gj=RNG_CAD_PER_GJ):
+    """Variable costs and revenues per FU (2025 CAD). Hydrochar heat is valued
+    at the natural gas it displaces in the LCA's gas boiler (log F50: the LCA
+    credit uses the province heat mix; only gas prices are collected)."""
+    e_kWh, fl1 = electricity_kWh_per_FU(row, heat_config)
+    g = GAS_CAD_GJ.get(province)
+    gas_MJ = gas_heat_MJ_per_FU(row, heat_config)
+    w, ww, fl2 = water_m3_per_FU(row)
+    pw, ps = WATER_CAD_M3.get(province), SEWER_CAD_M3.get(province)
+    nan = float("nan")
+    out = dict(
+        electricity=e_kWh * ELEC_CAD_KWH[province],
+        gas=(gas_MJ * GJ_GAS_PER_MJ_HEAT * g) if g is not None else (0.0 if gas_MJ == 0 else nan),
+        water=w * pw if pw is not None else nan,
+        wastewater=ww * ps if ps is not None else nan,
+        rev_biomethane=_f(row, "biomethane_m3", 0.0) * LHV_CH4_GJ_PER_M3 * rng_cad_gj,
+        rev_hydrochar_heat=(float(row["MJ_hydrochar"]) * GJ_GAS_PER_MJ_HEAT * g) if g is not None else nan,
+        elec_kWh=e_kWh, gas_heat_MJ=gas_MJ, water_m3=w, wastewater_m3=ww,
+        flags=fl1 + fl2 + ("" if g is not None else "no gas price in this province; "))
+    return out
+
+
+
+# =============================================================================
+# COST UNCERTAINTY: second Latin hypercube paired with the sample ids (log F46)
+# =============================================================================
+# Ranges, all from tea_cost_data.csv: capital estimate +-30 % (Towler and
+# Sinnott 2008, Example 6.2: "+30% within the accuracy of the method");
+# digester exponent 0.5-0.85 (log F41); U 300-1500 W/m2/K (log F46); maintenance
+# 3-8 % (five sources), discount rate 5-10 %, lifetime 20-30 yr (sources in the
+# table); SNCR capital x 0.2-1.0 (vendor range of Prossergy 2025 against the
+# extended EPA line, log F49); electricity, gas and wages between the low and
+# high values of their sources (Hydro-Quebec 1,000-5,000 kW; utility periods;
+# Job Bank low-high). The RNG price stays at the BC cap (low end pending).
+ELEC_RANGE = {"QC": (0.0583, 0.0971), "ON": (0.1280, 0.1727), "AB": (0.0802, 0.1107),
+              "MB": (0.0600, 0.0792), "SK": (0.0957, 0.1294), "BC": (0.0842, 0.0973),
+              "NS": (0.1343, 0.1661), "NB": (0.1113, 0.1589), "PE": (0.1127, 0.1728),
+              "NL": (0.1115, 0.1214), "YT": (0.2760, 0.3094)}
+GAS_RANGE = {"ON": (5.75, 6.96), "QC": (8.97, 12.47), "BC": (8.33, 8.72), "AB": (1.27, 3.94),
+             "SK": (4.47, 5.21), "MB": (2.99, 4.10), "NB": (12.93, 16.73), "NS": (16.69, 18.03)}
+WAGE_RANGE = {"CA": (26.50, 52.00), "NL": (25.00, 47.00), "PE": (25.32, 48.75), "NS": (23.39, 37.77),
+              "NB": (30.29, 35.00), "QC": (24.00, 48.30), "ON": (30.00, 53.00), "MB": (23.61, 44.39),
+              "SK": (22.99, 49.72), "AB": (29.00, 52.00), "BC": (28.80, 42.50), "YT": (26.24, 52.44)}
+COST_DIMS = ["capital_mult", "ad_exponent", "U_HX", "maint", "discount", "lifetime",
+             "sncr_mult", "u_elec", "u_gas", "u_wage"]
+COST_BOUNDS = {"capital_mult": (0.7, 1.3), "ad_exponent": (0.5, 0.85), "U_HX": (300.0, 1500.0),
+               "maint": (0.03, 0.08), "discount": (0.05, 0.10), "lifetime": (20.0, 30.0),
+               "sncr_mult": (0.2, 1.0), "u_elec": (0.0, 1.0), "u_gas": (0.0, 1.0), "u_wage": (0.0, 1.0)}
+CENTRAL = {"capital_mult": 1.0, "ad_exponent": AD_N, "U_HX": U_HX, "maint": MAINT_FRAC_FCI,
+           "discount": DISCOUNT_RATE, "lifetime": float(LIFETIME_YR), "sncr_mult": 1.0,
+           "u_elec": None, "u_gas": None, "u_wage": None}
+
+
+def cost_draws(sample_ids, seed=20261211):
+    """{sample_id: params} from a Latin hypercube over COST_BOUNDS, one row per
+    sweep sample id (independent of the process hypercube)."""
+    from scipy.stats import qmc
+    ids = sorted(int(i) for i in sample_ids)
+    X = qmc.LatinHypercube(d=len(COST_DIMS), seed=seed).random(len(ids))
+    out = {}
+    for i, x in zip(ids, X):
+        out[i] = {k: COST_BOUNDS[k][0] + u * (COST_BOUNDS[k][1] - COST_BOUNDS[k][0])
+                  for k, u in zip(COST_DIMS, x)}
+    return out
+
+
+def _price(central, rng, u):
+    if central is None:
+        return None
+    if u is None or rng is None:
+        return central
+    return rng[0] + u * (rng[1] - rng[0])
+
+
+def cost_per_FU(row, province, heat_config, cap_t_dm_per_day, p=None):
+    """Cost per FU (2025 CAD/t DM), components and flags. p: one cost draw
+    (cost_draws) or None for central values. Components that cannot be computed
+    from the row are NaN and named in 'missing'."""
+    p = dict(CENTRAL, **(p or {}))
+    cap = cap_t_dm_per_day
+    fd = cap * 365.0
+    i, n = p["discount"], int(round(p["lifetime"]))
+    k_cap = crf(i, n)
+    flags, missing = "", []
+    # capital (ISBL -> FCI)
+    h = htc_side_isbl(row, cap, U=p["U_HX"])
+    isbl = sum(h[u] for u in ("reactor", "E1", "E2", "filter_press", "dryer", "boiler"))
+    flags += h["flags"]
+    if row["pathway"] == "B":
+        isbl += digester_B_isbl(row, cap, n=p["ad_exponent"])["digester"]
+        isbl += dewatering_B_isbl(row, cap)["centrifuge"]
+    else:
+        V = _f(row, "adm1_V_feed_m3")
+        if V is None:
+            missing.append("A digester")
+        else:
+            isbl += digester_isbl_cad(digester_volume_m3(cap, V, float(row["HRT"])), p["ad_exponent"])
+    G = _f(row, "biogas_m3")
+    if G is None:
+        missing.append("upgrading")
+    elif G > 0:
+        isbl += upgrading_isbl_cad(G * cap / 24.0)
+    isbl *= p["capital_mult"]
+    fci = isbl * fci_factor()
+    f = flue_gas_treatment(row, cap)
+    fci_fgt = (f["FCI_sncr"] * p["sncr_mult"] + f["FCI_fabric_filter"]) * p["capital_mult"]
+    flags += f["flags"]
+    maint = p["maint"] * fci
+    wage = _price(WAGE_CAD_H[province], WAGE_RANGE.get(province), p["u_wage"])
+    lab = N_SHIFT_POSITIONS * HOURS_PER_YEAR * wage * (1 + SUPERVISION) * (1 + DIRECT_OVERHEAD)
+    fixed = (k_cap * (fci + fci_fgt) + maint + TAX_INS_FRAC_ISBL * isbl
+             + PLANT_OVERHEAD * (lab + maint) + lab
+             + EPA_SNCR_MAINT * f["FCI_sncr"] * p["sncr_mult"] + FF_OM * f["FCI_fabric_filter"])
+    # variable
+    e = energy_and_revenue_per_FU(row, province, heat_config)
+    pe = _price(ELEC_CAD_KWH[province], ELEC_RANGE.get(province), p["u_elec"])
+    pg = _price(GAS_CAD_GJ.get(province), GAS_RANGE.get(province), p["u_gas"])
+    elec = e["elec_kWh"] * pe
+    gas = (e["gas_heat_MJ"] * GJ_GAS_PER_MJ_HEAT * pg) if pg is not None else (0.0 if e["gas_heat_MJ"] == 0 else float("nan"))
+    rev_hc = (float(row["MJ_hydrochar"]) * GJ_GAS_PER_MJ_HEAT * pg) if pg is not None else float("nan")
+    var = (elec + gas + e["water"] + e["wastewater"] + f["reagent_cad_per_FU"]
+           + f["elec_kWh_per_FU"] * pe)
+    rev = e["rev_biomethane"] + rev_hc
+    comp = dict(capital_and_fixed=fixed / fd, labour=lab * (1 + PLANT_OVERHEAD) / fd,
+                electricity=elec, gas=gas, water=e["water"], wastewater=e["wastewater"],
+                reagents=f["reagent_cad_per_FU"], rev_biomethane=e["rev_biomethane"],
+                rev_hydrochar_heat=rev_hc)
+    gross = fixed / fd + var
+    return dict(cost=gross - rev, gross_cost=gross, components=comp,
+                missing=missing, flags=flags + e["flags"])

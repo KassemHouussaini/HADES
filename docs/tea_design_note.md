@@ -164,7 +164,7 @@ For m_dot_D < 2.9 t/h (one module), C_D = 3.0e6 x (m_dot_D / 2.9)^0.6 [assumptio
     Q_B = MJ_hydrochar x FU_h / 3.6         (kW fuel input)                              (22)
     Ce_B = 53,000 + 69,000 (Q_B / 1000)^0.8  (USD Jan 2006, carbon steel, 0.2 to 60 MW; Towler Table 6.6, cylindrical fired heater, used as a proxy)   (23)
 
-Implemented with Towler's fired-heater line (F47) because the Khoury SI boiler line (1,662,120 at 76,155 kJ/s, CEPCI 400, 2004, from Kubis and Lynd) does not state its currency [pending]. The duty is the fuel input, which oversizes the unit slightly. Installed by (5).
+Implemented with Towler's fired-heater line (F47) because the Khoury SI boiler line (1,662,120 at 76,155 kJ/s, CEPCI 400, 2004, from Kubis and Lynd) does not state its currency [pending]. The duty is the heat delivered (MJ_hydrochar is delivered heat, F50). Flue gas treatment is sized on the fuel input, MJ_hydrochar / 0.760 (the LCA boiler's gross efficiency). Installed by (5).
 
 ### 7.2 Flue gas treatment (F49)
 
@@ -257,6 +257,15 @@ Ontario's table value happens to match a full bill; Quebec's is below the supply
 c_FU can be negative (net revenue). The A minus B difference per sample is the cost analogue of the LCA difference in step 13.
 
 ---
+
+## 9.5 As implemented (F50)
+
+- Heat supply follows the heat configuration of the row (`sweep_engine.HEAT_CONFIGS`): paper1, HTC and dryer heat as electricity (E_HTC_elec_kWh, E_dryer_heat_kWh), digester heat from the gas boiler; all_ng, all three heat demands from the gas boiler; own_biogas, methane diverted (already subtracted from biomethane_m3), shortfalls from the gas boiler. Gas heat costs 1.0893e-3 GJ gas per MJ heat x CAD/GJ (ecoinvent boiler: 0.0272331 m3/MJ at 40.0 MJ/m3 gross).
+- Electricity: filter press and dryer fans (stored, or rebuilt from the sampled press value and 0.085 kWh/kg water), PSA 0.18563 kWh/m3 biomethane (ecoinvent), digester 0.006 kWh/kg inflow, centrifuge 0.003 kWh/kg, fabric filter 0.20 kWh/GJ fuel, plus the electric heat in paper1.
+- Revenues: biomethane x 0.0358 GJ/m3 x RNG price; hydrochar heat valued at the natural gas it displaces in the same gas boiler (the LCA credit uses the province heat mix, F27; prices of coal, oil and wood are not collected). No gas network in NL, PE, YT: hydrochar revenue and gas costs are NaN there.
+- Water at the city rate, wastewater at the sewer rate (one city per province; None where not found).
+- Cost draws: second Latin hypercube (10 dimensions, seed 20261211) paired with sample_id: capital x 0.7 to 1.3 (Towler, +-30 %), digester exponent 0.5 to 0.85, U 300 to 1,500, maintenance 3 to 8 %, discount 5 to 10 %, lifetime 20 to 30 yr, SNCR x 0.2 to 1.0, electricity, gas and wages between their source low and high values. RNG price fixed at the BC cap.
+- Step 13b regret: "relative" (F35) with cost divided by the gross cost of the best design (positive even when net cost < 0), or "range" (best 0, worst 1). Both are computed; F35 explains why relative was chosen for the impacts.
 
 ## 10. Validation tests (Phase 3, `tests/test_techno_economics.py`)
 

@@ -46,17 +46,45 @@ def _rel_regret(v):
     return ((v - best) / np.maximum(np.abs(best), 1e-12)).max(1)
 
 
-def pareto_designs(D, labs, cellk=CELLK, des=DES):
+def _range_regret(v):
+    """(n designs x n objectives) -> worst range-normalised regret per design:
+    (f - best) / (worst - best) per objective, 0 when all designs are equal.
+    Defined for negative values (cost with revenues); used once cost is an
+    objective (log F46, F50). Trade-off: a small spread weighs as much as a
+    large one (the reason for relative regret in F35)."""
+    best, worst = v.min(0), v.max(0)
+    span = np.where(worst - best > 0, worst - best, 1.0)
+    return ((v - best) / span).max(1)
+
+
+def pareto_designs(D, labs, cellk=CELLK, des=DES, regret="relative", scale=None):
     """Mean impact of every design per pathway and cell, with
     pareto (no other design is at least as good on every impact and better on
-    one) and rel_regret (worst relative regret over the impacts)."""
+    one) and rel_regret (worst regret over the impacts).
+    regret: "relative" (F35, fraction of |best|) or "range" (best = 0, worst = 1).
+    scale: optional {lab: column} whose mean replaces |best| as the denominator
+    of the relative regret for that objective (cost: gross cost, which stays
+    positive when the net cost crosses zero; log F50)."""
     rows = []
     for pw, dk in des.items():
-        m = D[D["pathway"] == pw].groupby(cellk + dk, dropna=False)[labs].mean().reset_index()
+        extra = [c for c in (scale or {}).values() if c not in labs]
+        m = D[D["pathway"] == pw].groupby(cellk + dk, dropna=False)[labs + extra].mean().reset_index()
         for _, g in m.groupby(cellk):
-            v = g[labs].to_numpy()
+            # an objective with no value in this cell (e.g. cost where a price
+            # is missing) is left out of this cell's Pareto set and regret
+            use = [l for l in labs if g[l].notna().any()]
+            v = g[use].to_numpy()
             dominated = [(np.all(v <= v[i], axis=1) & np.any(v < v[i], axis=1)).any() for i in range(len(v))]
-            rows.append(g.assign(pathway=pw, pareto=~np.array(dominated), rel_regret=_rel_regret(v)))
+            if regret == "range":
+                r = _range_regret(v)
+            elif scale:
+                best = v.min(0)
+                den = np.array([g[scale[l]].loc[g[l].idxmin()] if l in scale else abs(b)
+                                for l, b in zip(use, best)], dtype=float)
+                r = ((v - best) / np.maximum(np.abs(den), 1e-12)).max(1)
+            else:
+                r = _rel_regret(v)
+            rows.append(g.assign(pathway=pw, pareto=~np.array(dominated), rel_regret=r))
     return pd.concat(rows, ignore_index=True)
 
 
