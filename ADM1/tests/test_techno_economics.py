@@ -118,6 +118,38 @@ def test_upgrading_reference_point():
     assert te.upgrading_isbl_cad(500) == pytest.approx(exp)
 
 
+def test_seider_centrifuge():
+    # Seider Table 16.32: 68,040 S^0.5 at CE 567; S = 4 ton/h -> 136,080 USD.
+    c, ok = te.centrifuge_isbl_cad(4 * te.SHORT_TON_KG)
+    exp = 136080 * 810.7 / 567 * 1.3978 * te.isbl_factor(1.3, priced_in_alloy=True)
+    assert ok and c == pytest.approx(exp)
+    # Below 2 ton/h: cost of the 2 ton/h machine (floor).
+    small, ok_s = te.centrifuge_isbl_cad(100.0)
+    two, _ = te.centrifuge_isbl_cad(2 * te.SHORT_TON_KG)
+    assert not ok_s and small == pytest.approx(two)
+
+
+def test_epa_sncr_nsr_example():
+    # EPA SNCR worked example: NOx_in 0.46 lb/MMBtu, 35 % reduction -> NSR 1.22.
+    nox_in, eta = 0.46, 0.35
+    assert (2 * nox_in + 0.7) / nox_in * eta == pytest.approx(1.22, rel=0.02)
+
+
+def test_epa_sncr_tci_formula():
+    # 250 MMBtu/h (bottom of the EPA range), 50 lb/h NOx removed.
+    Q, n = 250.0, 50.0
+    exp = 1.3 * (220000 * 25 ** 0.42 + 320000 * 25 ** 0.33 * n ** 0.12) * 0.84
+    assert te.sncr_tci_cad(Q, n) == pytest.approx(te.escalate(exp, 541.7, "USD"))
+
+
+def test_rains_fabric_filter_example():
+    # RAINS worked example: 30 MWth, v = 1.2 -> 15.3 EUR/kWth (1995);
+    # the module uses v = 1, so (11.0 + 52.3/30) EUR/kWth.
+    per_kw = te.fabric_filter_cad(30000) / te.escalate(30000, 381.1, "EUR", "Germany")
+    assert per_kw == pytest.approx(11.0 + 52.3 / 30)
+    assert per_kw * 1.2 == pytest.approx(15.3, abs=0.05)
+
+
 def test_escalate_rejects_missing_index():
     with pytest.raises(ValueError):
         te.escalate(1.0, None, "EUR")

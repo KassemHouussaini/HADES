@@ -347,6 +347,118 @@ def boiler_isbl_cad(duty_kW):
     return escalate(ce, CEPCI_TOWLER, "USD") * isbl_factor(1.0)
 
 
+# --- 7.2 Flue gas treatment (log F49) ----------------------------------------
+# Removed masses per FU are those of the LCA (hydrochar_enduse: uncontrolled
+# minus emitted at the limit values): enduse_NOx_removed_kg,
+# enduse_SO2_removed_kg, enduse_PM_removed_kg.
+#
+# NOx: SNCR (urea), US EPA Air Pollution Control Cost Manual, 7th ed., Sec. 4
+# Ch. 1 (rev. 2019-04-25), industrial coal-fired boilers, eqs. 1.31-1.34, 2016
+# USD, valid >= 250 MMBtu/h. No small-boiler source found (search 2026-12-11):
+# extended down to 0.3-35 MMBtu/h as Kassem decided (log F49), flagged.
+#   TCI = 1.3 (SNCR + APH + BOP)
+#   SNCR = 220,000 (0.1 Q_B HRF)^0.42 CoalF BTF ELEVF RF
+#   APH  = 0 (AHF = 0: only bituminous coal with SO2 >= 3 lb/MMBtu)
+#   BOP  = 320,000 (0.1 Q_B)^0.33 (NOx removed, lb/h)^0.12 BTF RF
+# Q_B in MMBtu/h. HRF = 1 (industrial boiler, NPHR 10), CoalF = 1, BTF = 1,
+# ELEVF = 1, RF = 0.84 (new construction) [EPA SNCR, eqs. 1.6, 1.22-1.23, p. 1-41].
+# TCI is a total capital investment: used as FCI, not multiplied by eq. 5-7.
+CEPCI_2016 = 541.7          # 2016 annual average (as tabulated by Saba et al. 2019, Table 3)
+EPA_RF_NEW = 0.84
+MJ_PER_MMBTU = 1055.056
+LB_PER_KG = 2.204623
+# Urea use, EPA SNCR eq. 1.17 (valid 0-50 % NOx reduction):
+#   NSR = [(2 NOx_in + 0.7) / NOx_in] eta, NOx_in in lb/MMBtu;
+# eq. 1.18: m_urea = NOx_in Q_B NSR M_urea / (M_NO2 SR_T), M 60.06 / 46.01, SR_T 2.
+# Urea price: 50 % solution 1.66 USD/gal (2016, the chapter's worked example; page
+# not recorded); density 71.0
+# lb/ft3 (eq. 1.20) -> 9.49 lb solution/gal -> 0.350 USD/lb urea = 0.771 USD/kg
+# urea (2016; not escalated). Maintenance 1.5 % of TCI (eq. 1.39).
+UREA_USD_PER_KG_2016 = 1.66 / (71.0 / 7.4805 * 0.5 / LB_PER_KG)
+EPA_SNCR_MAINT = 0.015
+
+
+def sncr_tci_cad(Q_B_mmbtu_h, nox_removed_lb_h):
+    """SNCR total capital investment, 2025 CAD (EPA eqs. 1.31-1.34, extended)."""
+    if Q_B_mmbtu_h <= 0 or nox_removed_lb_h <= 0:
+        return 0.0
+    sncr = 220000.0 * (0.1 * Q_B_mmbtu_h) ** 0.42 * EPA_RF_NEW
+    bop = 320000.0 * (0.1 * Q_B_mmbtu_h) ** 0.33 * nox_removed_lb_h ** 0.12 * EPA_RF_NEW
+    return escalate(1.3 * (sncr + bop), CEPCI_2016, "USD")
+
+
+def urea_kg_per_FU(nox_uncontrolled_kg, nox_removed_kg, fuel_MJ):
+    """Urea per FU (kg), EPA SNCR eqs. 1.17-1.18; returns (kg, eta_in_range)."""
+    if nox_removed_kg <= 0 or fuel_MJ <= 0:
+        return 0.0, True
+    eta = nox_removed_kg / nox_uncontrolled_kg
+    nox_in = nox_uncontrolled_kg * LB_PER_KG / (fuel_MJ / MJ_PER_MMBTU)    # lb/MMBtu
+    nsr = (2.0 * nox_in + 0.7) / nox_in * eta
+    return nox_uncontrolled_kg * nsr * 60.06 / (46.01 * 2.0), eta <= 0.5
+
+
+# PM: fabric filter, IIASA RAINS-PM cost table (Klimont Z. et al. 2002,
+# Modellierung von Feinstaubemissionen in Europa, UBA-FB 299 43 249, Table 4.1,
+# eq. 4.1), 1995 EUR: I = (ci_f + ci_v / bs) v (1 + r), ci_f EUR/kWth, ci_v kEUR,
+# bs boiler size MWth. 0-5 MWth: 21.5 / 0; 5-50 MWth: 11.0 / 52.3; > 50:
+# 7.9 / 212.1. Fixed O&M 1 % of investment; electricity 0.20 kWh/GJ fuel.
+# v = 1 (flue gas volume equal to hard coal; assumption), r = 0 (new plant).
+# CEPCI 1995 = 381.1 (Chemical Engineering, CEPCI table 2002). Location:
+# Germany 1.11 (data of Rentz et al. 1996 for Germany; assumption).
+CEPCI_1995 = 381.1
+FF_COEF = ((5.0, 21.5, 0.0), (50.0, 11.0, 52.3), (float("inf"), 7.9, 212.1))
+FF_OM = 0.01
+FF_KWH_PER_GJ = 0.20
+
+
+def fabric_filter_cad(fuel_kWth):
+    """Fabric filter investment, 2025 CAD (RAINS eq. 4.1), used as FCI."""
+    if fuel_kWth <= 0:
+        return 0.0
+    bs = fuel_kWth / 1000.0
+    for bs_max, ci_f, ci_v in FF_COEF:
+        if bs <= bs_max:
+            return escalate((ci_f + ci_v / bs) * fuel_kWth, CEPCI_1995, "EUR", "Germany")
+    return 0.0
+
+
+# SO2: no capital source for small dry sorbent injection (EPA does not cover
+# DSI; log F49); the sorbent shares the fabric filter. Reagent only: Ca(OH)2 at
+# Ca/S = 1.03 (EPA Scrubbers chapter, wet FGD basis, eq. 1.9; lower bound for
+# dry injection, assumption) and 140 EUR/t (Bagheri and Wetterlund 2023,
+# Table 3, 2022).
+CA_S_RATIO = 1.03
+LIME_EUR_PER_T = 140.0
+
+
+def lime_kg_per_FU(so2_removed_kg):
+    """Ca(OH)2 per FU (kg) = SO2 removed x 74.09/64.07 x Ca/S."""
+    return max(0.0, so2_removed_kg) * 74.09 / 64.07 * CA_S_RATIO
+
+
+def flue_gas_treatment(row, cap_t_dm_per_day):
+    """FCI (2025 CAD) and reagent cost per FU (2025 CAD) of SNCR, fabric filter
+    and sorbent. Fuel input = MJ_hydrochar (as the boiler, Sec. 7.1)."""
+    fu_h = fu_per_hour(cap_t_dm_per_day)
+    fuel_MJ = float(row["MJ_hydrochar"])
+    Q_B = fuel_MJ * fu_h / MJ_PER_MMBTU
+    nox_rem = float(row.get("enduse_NOx_removed_kg") or 0.0)
+    nox_unc = nox_rem + float(row.get("enduse_NOx_comb_kg") or 0.0)
+    so2_rem = float(row.get("enduse_SO2_removed_kg") or 0.0)
+    sncr = sncr_tci_cad(Q_B, nox_rem * fu_h * LB_PER_KG)
+    ff = fabric_filter_cad(fuel_MJ * fu_h / 3.6)
+    urea, ok = urea_kg_per_FU(nox_unc, nox_rem, fuel_MJ)
+    reagent = (urea * UREA_USD_PER_KG_2016 * FX["USD"]
+               + lime_kg_per_FU(so2_rem) / 1000.0 * LIME_EUR_PER_T * FX["EUR"])
+    fixed_om = EPA_SNCR_MAINT * sncr + FF_OM * ff
+    elec_kWh = FF_KWH_PER_GJ * fuel_MJ / 1000.0
+    return dict(FCI_sncr=sncr, FCI_fabric_filter=ff, reagent_cad_per_FU=reagent,
+                fixed_om_cad_per_yr=fixed_om, elec_kWh_per_FU=elec_kWh,
+                urea_kg=urea, Q_B_MMBtu_h=Q_B,
+                flags=("" if ok else "SNCR reduction > 50 % (eq. 1.17 range); ")
+                + ("SNCR below EPA range (250 MMBtu/h); " if 0 < Q_B < 250 else ""))
+
+
 # =============================================================================
 # 8. ANAEROBIC DIGESTION (design note Sec. 8)
 # =============================================================================
@@ -374,6 +486,30 @@ def sanscartier_plant_cad2009(slurry_m3_per_day):
     """Design note eq. 28 [SMB12, SI eq. SI-9]: whole AD plant with
     pretreatment, CHP and grid connection, CAD 2009. Cross-check only."""
     return 706000.0 * slurry_m3_per_day ** 0.6
+
+
+# Digestate dewatering (B): continuous scroll solid-bowl (decanter) centrifuge,
+# Cp = 68,040 S^0.50, S = solids (US short tons/h), 2 to 40, f.o.b., 304
+# stainless, CE 567 [Seider W.D. et al. (2017) Product and Process Design
+# Principles, 4th ed., Wiley, Table 16.32, p. 484]. Below 2 ton/h the cost of
+# the smallest machine in the range (S = 2) is kept (assumption, log F49): the
+# US EPA (2000) fact sheet EPA 832-F-00-053 prices a 42.5 kg DS/h unit at about
+# 215,000 USD, far above the extrapolated correlation, so small units do not
+# get cheaper as S^0.5.
+CEPCI_SEIDER = 567.0
+CF_A, CF_N, CF_SMIN, CF_SMAX = 68040.0, 0.5, 2.0, 40.0
+SHORT_TON_KG = 907.18474
+
+
+def centrifuge_isbl_cad(dry_solids_kg_per_h):
+    """Decanter for B's digestate; priced in 304 stainless, installed by eq. 6.14
+    (fm 1.3). Returns (ISBL 2025 CAD, in_range)."""
+    if dry_solids_kg_per_h <= 0:
+        return 0.0, True
+    S = dry_solids_kg_per_h / SHORT_TON_KG
+    ce = CF_A * max(S, CF_SMIN) ** CF_N
+    return (escalate(ce, CEPCI_SEIDER, "USD") * isbl_factor(FM_SS304, priced_in_alloy=True),
+            CF_SMIN <= S <= CF_SMAX)
 
 
 # Upgrading: PSA installation cost 723,517 EUR at 500 Nm3/h raw biogas, 2018,
@@ -522,3 +658,12 @@ def digester_B_isbl(row, cap_t_dm_per_day, n=AD_N):
         v_in = max(float(row["m_wet_per_FU"]), float(row["m_dry_per_FU"]) / 0.10) / RHO_AD
     V = digester_volume_m3(cap_t_dm_per_day, v_in, float(row["HRT"]))
     return dict(V_AD_m3=V, digester=digester_isbl_cad(V, n))
+
+
+def dewatering_B_isbl(row, cap_t_dm_per_day):
+    """ISBL of B's digestate centrifuge. Dry solids into the centrifuge per FU =
+    digestate dry matter fed to HTC = HC_dry_mass_kg / (Y_char/100); runs on
+    the HTC line hours (FU_h)."""
+    dm = float(row["HC_dry_mass_kg"]) / (float(row["Y_char"]) / 100.0)
+    c, ok = centrifuge_isbl_cad(dm * fu_per_hour(cap_t_dm_per_day))
+    return dict(centrifuge=c, centrifuge_in_range=ok)

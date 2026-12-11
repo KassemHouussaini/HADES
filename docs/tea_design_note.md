@@ -166,9 +166,13 @@ For m_dot_D < 2.9 t/h (one module), C_D = 3.0e6 x (m_dot_D / 2.9)^0.6 [assumptio
 
 Implemented with Towler's fired-heater line (F47) because the Khoury SI boiler line (1,662,120 at 76,155 kJ/s, CEPCI 400, 2004, from Kubis and Lynd) does not state its currency [pending]. The duty is the fuel input, which oversizes the unit slightly. Installed by (5).
 
-### 7.2 Flue gas treatment
+### 7.2 Flue gas treatment (F49)
 
-Capital and reagents from the US EPA Air Pollution Control Cost Manual (SNCR/SCR 2019; wet and dry scrubbers 2021) [pending: official public documents, to fetch in Phase 3 under the F41 rule]. Reagent use from `enduse_SO2_removed_kg`, `enduse_NOx_removed_kg` with stoichiometric ratios in the manual; reagent prices T037 (Bagheri: Ca(OH)2 140, NaOH 303, NH3 300 EUR/t). EPA notes its boiler equations are derived for >= 25 MW; HTC boilers are 0.1 to 10 MW: extrapolation to state.
+Removed masses per FU are the LCA's (`enduse_NOx_removed_kg`, `enduse_SO2_removed_kg`, `enduse_PM_removed_kg`: uncontrolled minus emitted at the limit values). Boiler thermal input Q_B = MJ_hydrochar x FU_h (MMBtu/h = MJ/h / 1,055.06).
+
+- NOx, SNCR with urea: US EPA Control Cost Manual, Sec. 4 Ch. 1 (2019), industrial coal-fired form, TCI = 1.3 (SNCR + BOP), SNCR = 220,000 (0.1 Q_B)^0.42 RF, BOP = 320,000 (0.1 Q_B)^0.33 (NOx removed, lb/h)^0.12 RF, RF = 0.84 (new), 2016 USD (CEPCI 541.7), used as FCI; maintenance 1.5 % TCI. Valid >= 250 MMBtu/h; extended down to 0.3 to 35 MMBtu/h (Kassem, F49) because no small-boiler source was found. Urea: NSR = [(2 NOx_in + 0.7)/NOx_in] eta (eq. 1.17, valid to 50 % reduction), m_urea = NOx_in Q_B NSR 60.06/(46.01 x 2) (eq. 1.18), 0.771 USD/kg (2016). Cross-check: Prossergy (TFTEI 2025, vendor) 50 to 180 k EUR at 3 to 7 MW, 3 to 5 times below the extended EPA line: lower bound for sensitivity.
+- Particulates: fabric filter, IIASA RAINS-PM (Klimont et al. 2002, UBA, Table 4.1, eq. 4.1), I = (ci_f + ci_v/bs) per kWth input, 21.5 EUR/kWth below 5 MWth, (11.0 + 52.3/bs) for 5 to 50 MWth, 1995 EUR (CEPCI 381.1), Germany location; fixed O&M 1 %, 0.20 kWh/GJ.
+- SO2: dry sorbent into the same fabric filter, reagent only (no capital source for small dry sorbent injection): Ca(OH)2 = SO2 removed x 74.09/64.07 x 1.03 (EPA wet FGD Ca/S, a lower bound for dry injection), 140 EUR/t (Bagheri and Wetterlund 2023).
 
 ### 7.3 Ash
 
@@ -202,9 +206,9 @@ Installed by (5), fm = 1 [assumption: concrete or carbon steel tank; whether the
 
 Treated as ISBL (installed) [assumption]; exponent 0.6 generic [assumption: no fitted value in the library; Bauer et al. 2013, Fig. 7, shows specific cost against capacity, figure only]. Cross-check: Lauer et al. 2018, Table 1, eq. 10 (USD 2013, quadratic in B). Needs `biogas_m3` (F40, next runs).
 
-### 8.4 Digestate dewatering (B)
+### 8.4 Digestate dewatering (B) (F49)
 
-Size: `m_cake_dewater_kg + m_centrate_dewater_kg` per FU (next runs). No cost correlation for a decanter centrifuge in the library (Towler's centrifuge lines are by bowl diameter or for disc and basket machines; Lucian and Fiori give 55,028 EUR without a size) [pending: a decanter cost source]. Until then: left out of capital, its electricity counted (Section 9).
+Dry solids into the decanter = digestate dry matter fed to HTC (HC_dry_mass_kg / (Y_char/100)) x FU_h. Seider et al. 2017 (4th ed.), Table 16.32 (p. 484), continuous scroll solid bowl: Cp = 68,040 S^0.50 USD (S = US short tons/h of solids, 2 to 40; CE 567; f.o.b., 304 stainless), installed by (6). Below 2 ton/h the 2 ton/h cost is kept [assumption]: the US EPA 2000 fact sheet (EPA 832-F-00-053) prices a 42.5 kg DS/h unit at about 215,000 USD, so small units do not get cheaper as S^0.5.
 
 ---
 

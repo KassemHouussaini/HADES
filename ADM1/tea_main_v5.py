@@ -1,11 +1,11 @@
 """
 Techno-economic step on main_v5 (Phase 3, partial): annualised capital per FU
-of the HTC side (both pathways) and of B's digester, per capacity scenario.
+of the HTC side incl. flue gas treatment (both pathways), B's digester and
+B's digestate centrifuge, per capacity scenario.
 
 What main_v5 cannot cost (tea_phase1.md Sec. 3): A's digester (no
-adm1_V_feed_m3), upgrading (no biogas_m3), dewatering centrifuge (no source),
-flue gas treatment and ash (prices pending), energy and revenues (gas prices
-from utility schedules pending). Those need the next run and Phase 3b.
+adm1_V_feed_m3), upgrading (no biogas_m3), ash (no ash-specific landfill fee),
+energy and revenues (not yet wired). Those need the next run.
 
 Annualised capital = CRF x FCI + maintenance (5 % FCI) x (1 + plant overhead
 0.65) + taxes and insurance (1.5 % ISBL), per t DM (techno_economics.
@@ -44,14 +44,22 @@ def cost_point(row):
                    A_E1_m2=h["A_E1_m2"], A_E2_m2=h["A_E2_m2"], flags=h["flags"])
         for u in UNITS:
             rec[f"capital_{u}"] = te.annual_capital_per_FU(h[u], cap)
-        rec["capital_htc_side"] = sum(rec[f"capital_{u}"] for u in UNITS)
+        f = te.flue_gas_treatment(row, cap)
+        fci_fgt = f["FCI_sncr"] + f["FCI_fabric_filter"]
+        # FGT: capital charge + fixed O&M (EPA 1.5 %, RAINS 1 %) per FU.
+        rec["capital_fgt"] = (te.crf() * fci_fgt + f["fixed_om_cad_per_yr"]) / (cap * 365.0)
+        rec["reagent_fgt"] = f["reagent_cad_per_FU"]
+        rec["flags"] += f["flags"]
+        rec["capital_htc_side"] = sum(rec[f"capital_{u}"] for u in UNITS) + rec["capital_fgt"]
         if row["pathway"] == "B":
             d = te.digester_B_isbl(row, cap)
             rec["V_AD_m3"] = d["V_AD_m3"]
             rec["capital_digester"] = te.annual_capital_per_FU(d["digester"], cap)
+            rec["capital_centrifuge"] = te.annual_capital_per_FU(te.dewatering_B_isbl(row, cap)["centrifuge"], cap)
         else:
             rec["V_AD_m3"] = ""
             rec["capital_digester"] = ""   # needs adm1_V_feed_m3 (next runs)
+            rec["capital_centrifuge"] = ""
         out.append(rec)
     return out
 
@@ -71,14 +79,17 @@ def main(points_dir, out_csv):
     with open(summ, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["feedstock", "pathway", "T", "RT", "HRT", "capacity", "n", "V_R_m3", "t_w_mm"]
-                   + [f"capital_{u}" for u in UNITS] + ["capital_htc_side", "capital_digester"])
+                   + [f"capital_{u}" for u in UNITS] + ["capital_fgt", "reagent_fgt", "capital_htc_side",
+                                                       "capital_digester", "capital_centrifuge"])
         for k, L in sorted(g.items()):
             dig = [float(r["capital_digester"]) for r in L if r["capital_digester"] != ""]
             w.writerow(list(k) + [len(L), round(mean(r["V_R_m3"] for r in L), 2),
                                   round(mean(r["t_w_mm"] for r in L), 1)]
                        + [round(mean(r[f"capital_{u}"] for r in L), 2) for u in UNITS]
-                       + [round(mean(r["capital_htc_side"] for r in L), 2),
-                          round(mean(dig), 2) if dig else ""])
+                       + [round(mean(r["capital_fgt"] for r in L), 2), round(mean(r["reagent_fgt"] for r in L), 2),
+                          round(mean(r["capital_htc_side"] for r in L), 2),
+                          round(mean(dig), 2) if dig else "",
+                          round(mean(float(r["capital_centrifuge"]) for r in L), 2) if dig else ""])
     return out_csv, summ
 
 

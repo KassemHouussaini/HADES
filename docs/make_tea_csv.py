@@ -428,7 +428,7 @@ row(unit="Flue gas treatment", item="SNCR (urea), industrial boilers", parameter
     cost_form="TCI = 1.3 (SNCR + BOP); oil/gas: SNCR = 147,000 [(Q_B/NPHR) HRF]^0.42 ELEVF RF; BOP = 213,000 (Q_B/NPHR)^0.33 (NOx removed lb/h)^0.12 RF (eqs. 1.35-1.37)",
     year=2016, currency="USD", source="US EPA (2019) Air Pollution Control Cost Manual, 7th ed., Sec. 4 Ch. 1, Selective Noncatalytic Reduction (rev. 2019-04-25)",
     location="eqs. 1.13-1.21 (NSR, urea use), 1.31-1.37 (capital), 1.38-1.55 (annual); maintenance 1.5 % TCI; urea 50 % 1.66 USD/gal (2016 example)", status="official",
-    notes="valid for industrial boilers >= 250 MMBtu/h (73 MW); HTC boilers are 0.1-10 MW: extrapolation by a factor 7 to 700, EPA notes costs per kW rise sharply below 50 MW. No CEPCI used (2016 USD)")
+    notes="USED (log F49): coal-fired industrial form (eqs. 1.31-1.34) with HRF = CoalF = BTF = ELEVF = 1, RF = 0.84 (new); valid for industrial boilers >= 250 MMBtu/h (73 MW); HTC boilers are 0.1-10 MW: extended down as Kassem decided after no small-boiler source was found; EPA notes costs per kW rise sharply below 50 MW. 2016 USD (CEPCI 541.7). Urea 1.66 USD/gal of 50 % solution = 0.771 USD/kg urea")
 row(unit="Flue gas treatment", item="SCR, industrial oil/gas boilers", parameter="capital",
     cost_form="TCI = 10,530 (1,640/Q_B)^0.35 Q_B ELEVF RF (gas, eq. 2.53); 7,850 (2,200/Q_B)^0.35 Q_B (oil, eq. 2.52)", year=2016, currency="USD",
     source="US EPA (2019) Air Pollution Control Cost Manual, 7th ed., Sec. 4 Ch. 2, Selective Catalytic Reduction (June 2019)", status="official",
@@ -436,10 +436,24 @@ row(unit="Flue gas treatment", item="SCR, industrial oil/gas boilers", parameter
 row(unit="Flue gas treatment", item="Acid gas (SO2) control", parameter="capital",
     source="US EPA (2021) Air Pollution Control Cost Manual, 7th ed., Sec. 5 Ch. 1, Wet and Dry Scrubbers for Acid Gas Control", status="official",
     notes="spray dryer absorber valid >= 50 MW (about 1,000 USD/kW below), wet FGD >= 100 MW (about 900 USD/kW below), 2016 USD; dry sorbent injection not covered; no small-boiler equation")
+row(unit="Flue gas treatment", item="Fabric filter (also serves dry sorbent)", parameter="investment",
+    cost_form="I = (ci_f + ci_v/bs) v (1 + r); ci_f EUR/kWth, ci_v kEUR, bs MWth: 0-5 MWth 21.5/0; 5-50 MWth 11.0/52.3; > 50 MWth 7.9/212.1",
+    size_parameter="boiler thermal input", size_unit="MWth", year=1995, cost_index="CEPCI 381.1 (1995)", currency="EUR",
+    source="Klimont Z., Cofala J., Bertok I., Amann M., Heyes C., Gyarfas F. (2002) Modellierung von Feinstaubemissionen in Europa, Umweltbundesamt UBA-FB 299 43 249 (IIASA RAINS-PM)",
+    location="Sec. 4.2, eq. 4.1, Table 4.1 (printed p. 125)", status="official",
+    notes="fixed O&M 1 % of investment; electricity 0.20 kWh/GJ fuel; coefficients from Rentz et al. 1996, uncertainty up to 30 %; worked example 30 MWth, v 1.2 -> 15.3 EUR/kWth (reproduced in tests); v = 1 and location Germany used (assumptions, log F49)")
+row(unit="Flue gas treatment", item="SNCR on biomass boilers (vendor)", parameter="investment", value="50,000-180,000 (3-7 MW); 200,000-700,000 (> 7 MW)", uom="EUR",
+    source="Larguier J. (Prossergy), Reduction of NOx emissions of medium combustion plants using biomass, 11th TFTEI annual meeting, 8 Oct 2025 (slides)",
+    status="pending", notes="vendor presentation, not peer reviewed: cross-check only. The EPA SNCR equations extended down give about 3 to 5 times more (1.3 M CAD at 3.3 MW): EPA is kept as decided (log F49) and this is the lower bound for sensitivity. SNCR said to be difficult below about 7 MW (short residence time)")
+row(unit="Method", item="CEPCI 1995 and 2016", parameter="CEPCI", value="381.1 (1995); 541.7 (2016)",
+    source="Chemical Engineering, CEPCI table (CEPCI_2002.pdf, chemengonline.com) for 1995; Chemical Engineering annual index table and Saba et al. 2019, Table 3 for 2016",
+    status="official", notes="1995 escalates the RAINS fabric filter costs; 2016 the EPA SNCR costs")
 row(unit="Digestate dewatering", item="Decanter centrifuge (continuous scroll solid bowl)", parameter="purchased cost",
     cost_form="Cp = 68,040 S^0.50 (S = solids, short tons/h; 2 to 40; CE 567)", exponent=0.5,
-    source="Seider W.D. et al. (2017) Product and Process Design Principles, 4th ed., Wiley, Ch. 16 (as quoted in BioSTEAM source code; book not in library)",
-    status="pending", notes="to add the book to confirm table, page and coefficients; HADES digestate solids (0.1-1 t/h) are below the range")
+    size_parameter="solids", size_unit="US short ton/h", size_min=2, size_max=40, cost_index="CE 567", currency="USD",
+    source="Seider W.D., Lewin D.R., Seader J.D., Widagdo S., Gani R., Ng K.M. (2017) Product and Process Design Principles, 4th ed., Wiley",
+    location="Table 16.32 (printed p. 484), Centrifuges, continuous scroll solid bowl; f.o.b., 304 stainless", status="library",
+    notes="pusher: 170,100 S^0.30 (1-20). HADES digestate solids (0.1-1 t/h) are below 2 ton/h: the 2 ton/h cost is kept (log F49), since the EPA 2000 point shows small units are not cheaper")
 row(unit="Digestate dewatering", item="Centrifuge, sludge dewatering", parameter="purchased and installed cost", value=215000, uom="USD",
     size_parameter="dry solids", size_unit="kg/h", ref_size=42.5, currency="USD",
     source="US EPA (2000) Biosolids Technology Fact Sheet: Centrifuge Thickening and Dewatering, EPA 832-F-00-053", location="Costs section",
