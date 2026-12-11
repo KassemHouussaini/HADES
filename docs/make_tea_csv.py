@@ -478,6 +478,23 @@ row(unit="Method", item="Hydrochar boiler efficiency", parameter="heat delivered
 row(unit="Prices", item="Hydrochar heat", parameter="valuation", value="natural gas avoided in the LCA gas boiler (log F50); province heat mix pending fuel prices",
     status="assumption", notes="consistent with the LCA credit (D5, F27); needs fuel prices per province (coal, natural gas, oil, wood)")
 
+# Hydrochar heat at the province heat mix (Kassem, log F52): US proxies, flagged.
+EPM45 = "US EIA, Electric Power Monthly, Table 4.5 Receipts, Average Cost, and Quality of Fossil Fuels: Industrial Sector (table_4_05.xlsx)"
+SEDS = "US EIA, State Energy Data System, Prices in dollars per million Btu, industrial sector, United States"
+for it, v, yr, src, loc in (
+        ("Petroleum liquids (distillate + residual) received by industrial plants", 16.88, 2025, EPM45, "Annual Totals 2025 (final), Petroleum Liquids, Average Cost"),
+        ("Coal received by industrial plants", 2.89, 2025, EPM45, "Annual Totals 2025 (final), Coal, Average Cost"),
+        ("Coal coke, imports", 14.03, 2024, SEDS, "2024 row, Coal coke Imports"),
+        ("Hydrocarbon gas liquids (propane, LPG)", 8.63, 2024, SEDS, "2024 row, HGL"),
+        ("Wood and waste", 3.09, 2024, SEDS, "2024 row, Wood and waste")):
+    row(unit="Prices", item=f"Heat-mix fuel proxy: {it} (US)", parameter="delivered price, gross basis", value=v, uom="USD/MMBtu",
+        year=yr, currency="USD", source=src, location=loc, status="official",
+        notes="US proxy for Canadian industry (no official Canadian 2025 price); Kassem, log F52; x 1.3978 CAD/USD / 1.055056 GJ/MMBtu")
+row(unit="Prices", item="Heat-mix fuel per MJ heat (ecoinvent 3.12 CA-QC heat datasets of the LCA)", parameter="gross fuel input",
+    value="HFO 1.124; LFO 1.105; propane 1.141; hard coal 1.316; coke 1.316; wood CHP (heat, allocated) 0.797", uom="MJ fuel (gross) per MJ heat",
+    source="ecoinvent 3.12 cut-off, exchange amounts x 'heating value, net' (propane: gross 50.38 MJ/kg); wood LHV oven-dry 19.1 MJ/kg from the comment of 'heat production, softwood chips from forest, at furnace 5000kW, state-of-the-art 2014' (CH)",
+    status="assumption", notes="net to gross x 1/0.95 (IEA/OECD/Eurostat 2005, used for coal in hydrochar_enduse), extended to oil, coke and wood (assumption); wood priced on the LCA's allocated input")
+
 w = csv.DictWriter(open(sys.argv[1], "w", newline="", encoding="utf-8"), fieldnames=COLS)
 w.writeheader()
 w.writerows(R)

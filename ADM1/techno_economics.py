@@ -693,6 +693,82 @@ def dewatering_B_isbl(row, cap_t_dm_per_day):
 NG_M3_PER_MJ_HEAT = 0.0272331154684096
 NG_HHV_MJ_PER_M3 = 40.0
 GJ_GAS_PER_MJ_HEAT = NG_M3_PER_MJ_HEAT * NG_HHV_MJ_PER_M3 / 1000.0
+
+# -----------------------------------------------------------------------------
+# Hydrochar heat valued at the province's industrial heat mix (Kassem, log F52):
+# the same groups, datasets and shares as the LCA credit
+# (hydrochar_enduse.regional_heat_mix_datasets, NRCan 2023 PJ as weights), so
+#   p_heat (CAD/MJ heat) = sum_d w_d x fuel_d (GJ gross per MJ heat) x price_d (CAD/GJ gross)
+# Fuel per MJ heat: ecoinvent 3.12 cut-off, CA-QC datasets of the heat mix, fuel
+# input x the exchange's "heating value, net" property (queried with bw2data,
+# 2026-12-11):
+#   heavy fuel oil furnace 1MW: 0.025926 kg x 41.2 MJ/kg = 1.0682 MJ net
+#   light fuel oil furnace 1MW: 0.024653 kg x 42.6 MJ/kg = 1.0502 MJ net
+#   propane furnace >100kW: 0.022657 kg x 50.38 MJ/kg (ecoinvent gross value) = 1.1415 MJ gross
+#   hard coal furnace 1-10MW: 0.04325 kg x 28.9 MJ/kg = 1.2499 MJ net
+#   coal coke furnace 1-10MW: 1.249925 MJ coke (net)
+#   wood chips CHP 6667 kW (the LCA bioenergy dataset), heat output: 0.039662
+#     kg dry wood per MJ heat, as allocated by ecoinvent between heat and power;
+#     x 19.1 MJ/kg (LHV, oven-dry, stated in the comment of ecoinvent "heat
+#     production, softwood chips from forest, at furnace 5000kW, state-of-the-art
+#     2014", CH; the CHP dataset gives no oven-dry value) = 0.7575 MJ net.
+#     Assumption: wood priced on the LCA's allocated input (matches the credit);
+#     a heat-only furnace would need 0.065445 kg dry/MJ (same furnace dataset).
+# Net to gross: x 1/0.95, the IEA/OECD/Eurostat (2005) Energy Statistics Manual
+# ratio already used for coal in hydrochar_enduse; applied to oil, coke and wood
+# by extension (assumption). Natural gas entries use GJ_GAS_PER_MJ_HEAT (the
+# condensing boiler of the LCA; the four ecoinvent NG technologies are not
+# priced separately, assumption).
+NET_TO_GROSS_SOLID_LIQUID = 0.95
+_HFO = "heat production, heavy fuel oil, at industrial furnace 1MW"
+_LFO = "heat production, light fuel oil, at industrial furnace 1MW"
+_PROPANE = "heat production, propane, at industrial furnace >100kW"
+_COAL = "heat production, at hard coal industrial furnace 1-10MW"
+_COKE = "heat production, at coal coke industrial furnace 1-10MW"
+_WOOD = "heat and power co-generation, wood chips, 6667 kW, state-of-the-art 2014"
+FUEL_GJ_PER_MJ_HEAT = {
+    _HFO: 0.025926 * 41.2 / NET_TO_GROSS_SOLID_LIQUID / 1000.0,
+    _LFO: 0.024653 * 42.6 / NET_TO_GROSS_SOLID_LIQUID / 1000.0,
+    _PROPANE: 0.022657 * 50.38 / 1000.0,
+    _COAL: 0.04325 * 28.9 / NET_TO_GROSS_SOLID_LIQUID / 1000.0,
+    _COKE: 1.249925 / NET_TO_GROSS_SOLID_LIQUID / 1000.0,
+    _WOOD: 0.039662 * 19.1 / NET_TO_GROSS_SOLID_LIQUID / 1000.0,
+}
+# Fuel prices other than natural gas: no official 2025 price paid by Canadian
+# industry exists for these fuels (search log F51). US proxies, flagged (Kassem,
+# log F52), USD per MMBtu (EIA, gross basis), x FX 1.3978 CAD/USD / 1.055056 GJ
+# per MMBtu, no escalation of the 2024 values:
+#   petroleum liquids (distillate + residual) received by US industrial plants,
+#     2025 annual: 16.88 (EIA Electric Power Monthly, Table 4.5, "Receipts,
+#     Average Cost, and Quality of Fossil Fuels: Industrial Sector", 2025 final)
+#   coal received by US industrial plants, 2025: 2.89 (same table)
+#   coal coke imports, US industrial sector, 2024: 14.03 (EIA SEDS, "Prices in
+#     dollars per million Btu", industrial sector, US, 2024 row)
+#   HGL (propane, LPG), US industrial sector, 2024: 8.63 (EIA SEDS, same table)
+#   wood and waste, US industrial sector, 2024: 3.09 (EIA SEDS, same table)
+USD_MMBTU_TO_CAD_GJ = FX["USD"] / 1.055056
+HEAT_MIX_FUEL_USD_MMBTU = {_HFO: 16.88, _LFO: 16.88, _COAL: 2.89, _COKE: 14.03,
+                           _PROPANE: 8.63, _WOOD: 3.09}
+HEAT_MIX_FUEL_CAD_GJ = {k: v * USD_MMBTU_TO_CAD_GJ for k, v in HEAT_MIX_FUEL_USD_MMBTU.items()}
+
+
+def heat_mix_price_cad_per_MJ(province, gas_cad_gj):
+    """Cost of one MJ of heat from the province's industrial heat mix (2025 CAD),
+    with the LCA's dataset weights. NaN when the mix contains natural gas and
+    the province has no gas price (NL, PE, YT)."""
+    from hydrochar_enduse import regional_heat_mix_datasets
+    mix = regional_heat_mix_datasets(province)
+    tot = sum(e[2] for v in mix.values() for e in v)
+    p = 0.0
+    for grp, entries in mix.items():
+        for act, _prod, pj in entries:
+            if grp == "natural_gas":
+                if gas_cad_gj is None:
+                    return float("nan")
+                p += pj / tot * GJ_GAS_PER_MJ_HEAT * gas_cad_gj
+            else:
+                p += pj / tot * FUEL_GJ_PER_MJ_HEAT[act] * HEAT_MIX_FUEL_CAD_GJ[act]
+    return p
 # PSA upgrading electricity: 0.18563 kWh per m3 biomethane (ecoinvent 3.12
 # "biogas purification to biomethane by pressure swing adsorption", RoW, sum of
 # its electricity inputs; the LCA scales this dataset by biomethane_m3).
@@ -806,8 +882,8 @@ def water_m3_per_FU(row):
 
 def energy_and_revenue_per_FU(row, province, heat_config, rng_cad_gj=RNG_CAD_PER_GJ):
     """Variable costs and revenues per FU (2025 CAD). Hydrochar heat is valued
-    at the natural gas it displaces in the LCA's gas boiler (log F50: the LCA
-    credit uses the province heat mix; only gas prices are collected)."""
+    at the province's industrial heat mix, as in the LCA credit (log F52; US
+    EIA proxies for fuels other than natural gas)."""
     e_kWh, fl1 = electricity_kWh_per_FU(row, heat_config)
     g = GAS_CAD_GJ.get(province)
     gas_MJ = gas_heat_MJ_per_FU(row, heat_config)
@@ -820,7 +896,7 @@ def energy_and_revenue_per_FU(row, province, heat_config, rng_cad_gj=RNG_CAD_PER
         water=w * pw if pw is not None else nan,
         wastewater=ww * ps if ps is not None else nan,
         rev_biomethane=_f(row, "biomethane_m3", 0.0) * LHV_CH4_GJ_PER_M3 * rng_cad_gj,
-        rev_hydrochar_heat=(float(row["MJ_hydrochar"]) * GJ_GAS_PER_MJ_HEAT * g) if g is not None else nan,
+        rev_hydrochar_heat=float(row["MJ_hydrochar"]) * heat_mix_price_cad_per_MJ(province, g),
         elec_kWh=e_kWh, gas_heat_MJ=gas_MJ, water_m3=w, wastewater_m3=ww,
         flags=fl1 + fl2 + ("" if g is not None else "no gas price in this province; "))
     return out
@@ -923,7 +999,7 @@ def cost_per_FU(row, province, heat_config, cap_t_dm_per_day, p=None):
     pg = _price(GAS_CAD_GJ.get(province), GAS_RANGE.get(province), p["u_gas"])
     elec = e["elec_kWh"] * pe
     gas = (e["gas_heat_MJ"] * GJ_GAS_PER_MJ_HEAT * pg) if pg is not None else (0.0 if e["gas_heat_MJ"] == 0 else float("nan"))
-    rev_hc = (float(row["MJ_hydrochar"]) * GJ_GAS_PER_MJ_HEAT * pg) if pg is not None else float("nan")
+    rev_hc = float(row["MJ_hydrochar"]) * heat_mix_price_cad_per_MJ(province, pg)
     var = (elec + gas + e["water"] + e["wastewater"] + f["reagent_cad_per_FU"]
            + f["elec_kWh_per_FU"] * pe)
     rev = e["rev_biomethane"] + rev_hc

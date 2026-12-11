@@ -1,12 +1,12 @@
 feedstock,context,heat_config,share_A_wins,method,verdict
 dairy_manure,AB,all_ng,0.38,GWP100 (kg CO2 eq),uncertain
-dairy_manure,AB,own_biogas,0.37,GWP100 (kg CO2 eq),uncertain
+dairy_manure,AB,own_biogas,0.43,GWP100 (kg CO2 eq),uncertain
 dairy_manure,AB,paper1,0.0,GWP100 (kg CO2 eq),robust B
 dairy_manure,BC,all_ng,0.0,GWP100 (kg CO2 eq),robust B
 dairy_manure,BC,own_biogas,0.0,GWP100 (kg CO2 eq),robust B
 dairy_manure,BC,paper1,0.02,GWP100 (kg CO2 eq),robust B
 dairy_manure,MB,all_ng,0.05,GWP100 (kg CO2 eq),robust B
-dairy_manure,MB,own_biogas,0.15,GWP100 (kg CO2 eq),robust B
+dairy_manure,MB,own_biogas,0.13,GWP100 (kg CO2 eq),robust B
 dairy_manure,MB,paper1,0.58,GWP100 (kg CO2 eq),uncertain
 dairy_manure,NB,all_ng,0.0,GWP100 (kg CO2 eq),robust B
 dairy_manure,NB,own_biogas,0.0,GWP100 (kg CO2 eq),robust B
@@ -18,14 +18,14 @@ dairy_manure,NS,all_ng,0.06,GWP100 (kg CO2 eq),robust B
 dairy_manure,NS,own_biogas,0.06,GWP100 (kg CO2 eq),robust B
 dairy_manure,NS,paper1,0.0,GWP100 (kg CO2 eq),robust B
 dairy_manure,ON,all_ng,0.34,GWP100 (kg CO2 eq),uncertain
-dairy_manure,ON,own_biogas,0.37,GWP100 (kg CO2 eq),uncertain
+dairy_manure,ON,own_biogas,0.43,GWP100 (kg CO2 eq),uncertain
 dairy_manure,ON,paper1,0.62,GWP100 (kg CO2 eq),uncertain
 dairy_manure,PE,all_ng,0.0,GWP100 (kg CO2 eq),robust B
 dairy_manure,PE,own_biogas,0.0,GWP100 (kg CO2 eq),robust B
 dairy_manure,PE,paper1,0.0,GWP100 (kg CO2 eq),robust B
 dairy_manure,QC,all_ng,0.0,GWP100 (kg CO2 eq),robust B
 dairy_manure,QC,own_biogas,0.0,GWP100 (kg CO2 eq),robust B
-dairy_manure,QC,paper1,0.62,GWP100 (kg CO2 eq),uncertain
+dairy_manure,QC,paper1,0.63,GWP100 (kg CO2 eq),uncertain
 dairy_manure,SK,all_ng,0.43,GWP100 (kg CO2 eq),uncertain
 dairy_manure,SK,own_biogas,0.44,GWP100 (kg CO2 eq),uncertain
 dairy_manure,SK,paper1,0.0,GWP100 (kg CO2 eq),robust B
@@ -38,7 +38,7 @@ food_waste,AB,paper1,0.0,GWP100 (kg CO2 eq),robust B
 food_waste,BC,all_ng,0.0,GWP100 (kg CO2 eq),robust B
 food_waste,BC,own_biogas,0.0,GWP100 (kg CO2 eq),robust B
 food_waste,BC,paper1,0.0,GWP100 (kg CO2 eq),robust B
-food_waste,MB,all_ng,0.01,GWP100 (kg CO2 eq),robust B
+food_waste,MB,all_ng,0.03,GWP100 (kg CO2 eq),robust B
 food_waste,MB,own_biogas,0.03,GWP100 (kg CO2 eq),robust B
 food_waste,MB,paper1,0.59,GWP100 (kg CO2 eq),uncertain
 food_waste,NB,all_ng,0.0,GWP100 (kg CO2 eq),robust B
@@ -58,7 +58,7 @@ food_waste,PE,own_biogas,0.0,GWP100 (kg CO2 eq),robust B
 food_waste,PE,paper1,0.0,GWP100 (kg CO2 eq),robust B
 food_waste,QC,all_ng,0.0,GWP100 (kg CO2 eq),robust B
 food_waste,QC,own_biogas,0.0,GWP100 (kg CO2 eq),robust B
-food_waste,QC,paper1,0.52,GWP100 (kg CO2 eq),uncertain
+food_waste,QC,paper1,0.55,GWP100 (kg CO2 eq),uncertain
 food_waste,SK,all_ng,0.4,GWP100 (kg CO2 eq),uncertain
 food_waste,SK,own_biogas,0.4,GWP100 (kg CO2 eq),uncertain
 food_waste,SK,paper1,0.0,GWP100 (kg CO2 eq),robust B
@@ -70,17 +70,17 @@ ofmsw,AB,own_biogas,0.7,GWP100 (kg CO2 eq),uncertain
 ofmsw,AB,paper1,0.0,GWP100 (kg CO2 eq),robust B
 ofmsw,BC,all_ng,0.0,GWP100 (kg CO2 eq),robust B
 ofmsw,BC,own_biogas,0.0,GWP100 (kg CO2 eq),robust B
-ofmsw,BC,paper1,0.03,GWP100 (kg CO2 eq),robust B
+ofmsw,BC,paper1,0.04,GWP100 (kg CO2 eq),robust B
 ofmsw,MB,all_ng,0.27,GWP100 (kg CO2 eq),uncertain
 ofmsw,MB,own_biogas,0.27,GWP100 (kg CO2 eq),uncertain
-ofmsw,MB,paper1,0.9,GWP100 (kg CO2 eq),robust A
-ofmsw,NB,all_ng,0.01,GWP100 (kg CO2 eq),robust B
-ofmsw,NB,own_biogas,0.01,GWP100 (kg CO2 eq),robust B
+ofmsw,MB,paper1,0.89,GWP100 (kg CO2 eq),robust A
+ofmsw,NB,all_ng,0.0,GWP100 (kg CO2 eq),robust B
+ofmsw,NB,own_biogas,0.0,GWP100 (kg CO2 eq),robust B
 ofmsw,NB,paper1,0.0,GWP100 (kg CO2 eq),robust B
 ofmsw,NL,all_ng,0.0,GWP100 (kg CO2 eq),robust B
 ofmsw,NL,own_biogas,0.0,GWP100 (kg CO2 eq),robust B
 ofmsw,NL,paper1,0.13,GWP100 (kg CO2 eq),robust B
-ofmsw,NS,all_ng,0.02,GWP100 (kg CO2 eq),robust B
+ofmsw,NS,all_ng,0.01,GWP100 (kg CO2 eq),robust B
 ofmsw,NS,own_biogas,0.03,GWP100 (kg CO2 eq),robust B
 ofmsw,NS,paper1,0.0,GWP100 (kg CO2 eq),robust B
 ofmsw,ON,all_ng,0.98,GWP100 (kg CO2 eq),robust A
@@ -89,9 +89,9 @@ ofmsw,ON,paper1,1.0,GWP100 (kg CO2 eq),robust A
 ofmsw,PE,all_ng,0.01,GWP100 (kg CO2 eq),robust B
 ofmsw,PE,own_biogas,0.01,GWP100 (kg CO2 eq),robust B
 ofmsw,PE,paper1,0.01,GWP100 (kg CO2 eq),robust B
-ofmsw,QC,all_ng,0.12,GWP100 (kg CO2 eq),robust B
-ofmsw,QC,own_biogas,0.11,GWP100 (kg CO2 eq),robust B
-ofmsw,QC,paper1,0.91,GWP100 (kg CO2 eq),robust A
+ofmsw,QC,all_ng,0.17,GWP100 (kg CO2 eq),robust B
+ofmsw,QC,own_biogas,0.16,GWP100 (kg CO2 eq),robust B
+ofmsw,QC,paper1,0.92,GWP100 (kg CO2 eq),robust A
 ofmsw,SK,all_ng,0.81,GWP100 (kg CO2 eq),robust A
 ofmsw,SK,own_biogas,0.79,GWP100 (kg CO2 eq),uncertain
 ofmsw,SK,paper1,0.0,GWP100 (kg CO2 eq),robust B
@@ -103,7 +103,7 @@ sewage_sludge,AB,own_biogas,0.49,GWP100 (kg CO2 eq),uncertain
 sewage_sludge,AB,paper1,0.0,GWP100 (kg CO2 eq),robust B
 sewage_sludge,BC,all_ng,0.02,GWP100 (kg CO2 eq),robust B
 sewage_sludge,BC,own_biogas,0.02,GWP100 (kg CO2 eq),robust B
-sewage_sludge,BC,paper1,0.05,GWP100 (kg CO2 eq),robust B
+sewage_sludge,BC,paper1,0.08,GWP100 (kg CO2 eq),robust B
 sewage_sludge,MB,all_ng,0.08,GWP100 (kg CO2 eq),robust B
 sewage_sludge,MB,own_biogas,0.2,GWP100 (kg CO2 eq),robust B
 sewage_sludge,MB,paper1,0.59,GWP100 (kg CO2 eq),uncertain
@@ -122,9 +122,9 @@ sewage_sludge,ON,paper1,0.83,GWP100 (kg CO2 eq),robust A
 sewage_sludge,PE,all_ng,0.02,GWP100 (kg CO2 eq),robust B
 sewage_sludge,PE,own_biogas,0.02,GWP100 (kg CO2 eq),robust B
 sewage_sludge,PE,paper1,0.02,GWP100 (kg CO2 eq),robust B
-sewage_sludge,QC,all_ng,0.07,GWP100 (kg CO2 eq),robust B
-sewage_sludge,QC,own_biogas,0.07,GWP100 (kg CO2 eq),robust B
-sewage_sludge,QC,paper1,0.59,GWP100 (kg CO2 eq),uncertain
+sewage_sludge,QC,all_ng,0.1,GWP100 (kg CO2 eq),robust B
+sewage_sludge,QC,own_biogas,0.1,GWP100 (kg CO2 eq),robust B
+sewage_sludge,QC,paper1,0.63,GWP100 (kg CO2 eq),uncertain
 sewage_sludge,SK,all_ng,0.32,GWP100 (kg CO2 eq),uncertain
 sewage_sludge,SK,own_biogas,0.55,GWP100 (kg CO2 eq),uncertain
 sewage_sludge,SK,paper1,0.0,GWP100 (kg CO2 eq),robust B
@@ -132,7 +132,7 @@ sewage_sludge,YT,all_ng,0.02,GWP100 (kg CO2 eq),robust B
 sewage_sludge,YT,own_biogas,0.02,GWP100 (kg CO2 eq),robust B
 sewage_sludge,YT,paper1,0.14,GWP100 (kg CO2 eq),robust B
 dairy_manure,AB,all_ng,0.07,Human health (DALY),robust B
-dairy_manure,AB,own_biogas,0.14,Human health (DALY),robust B
+dairy_manure,AB,own_biogas,0.07,Human health (DALY),robust B
 dairy_manure,AB,paper1,0.0,Human health (DALY),robust B
 dairy_manure,BC,all_ng,0.0,Human health (DALY),robust B
 dairy_manure,BC,own_biogas,0.0,Human health (DALY),robust B
@@ -150,7 +150,7 @@ dairy_manure,NS,all_ng,0.0,Human health (DALY),robust B
 dairy_manure,NS,own_biogas,0.0,Human health (DALY),robust B
 dairy_manure,NS,paper1,0.0,Human health (DALY),robust B
 dairy_manure,ON,all_ng,0.29,Human health (DALY),uncertain
-dairy_manure,ON,own_biogas,0.3,Human health (DALY),uncertain
+dairy_manure,ON,own_biogas,0.36,Human health (DALY),uncertain
 dairy_manure,ON,paper1,0.18,Human health (DALY),robust B
 dairy_manure,PE,all_ng,0.0,Human health (DALY),robust B
 dairy_manure,PE,own_biogas,0.0,Human health (DALY),robust B
@@ -159,7 +159,7 @@ dairy_manure,QC,all_ng,0.0,Human health (DALY),robust B
 dairy_manure,QC,own_biogas,0.0,Human health (DALY),robust B
 dairy_manure,QC,paper1,0.01,Human health (DALY),robust B
 dairy_manure,SK,all_ng,0.16,Human health (DALY),robust B
-dairy_manure,SK,own_biogas,0.22,Human health (DALY),uncertain
+dairy_manure,SK,own_biogas,0.17,Human health (DALY),robust B
 dairy_manure,SK,paper1,0.0,Human health (DALY),robust B
 dairy_manure,YT,all_ng,0.0,Human health (DALY),robust B
 dairy_manure,YT,own_biogas,0.0,Human health (DALY),robust B
@@ -184,7 +184,7 @@ food_waste,NS,own_biogas,0.0,Human health (DALY),robust B
 food_waste,NS,paper1,0.0,Human health (DALY),robust B
 food_waste,ON,all_ng,0.56,Human health (DALY),uncertain
 food_waste,ON,own_biogas,0.57,Human health (DALY),uncertain
-food_waste,ON,paper1,0.35,Human health (DALY),uncertain
+food_waste,ON,paper1,0.41,Human health (DALY),uncertain
 food_waste,PE,all_ng,0.0,Human health (DALY),robust B
 food_waste,PE,own_biogas,0.0,Human health (DALY),robust B
 food_waste,PE,paper1,0.0,Human health (DALY),robust B
@@ -223,7 +223,7 @@ ofmsw,PE,own_biogas,0.0,Human health (DALY),robust B
 ofmsw,PE,paper1,0.0,Human health (DALY),robust B
 ofmsw,QC,all_ng,0.0,Human health (DALY),robust B
 ofmsw,QC,own_biogas,0.0,Human health (DALY),robust B
-ofmsw,QC,paper1,0.01,Human health (DALY),robust B
+ofmsw,QC,paper1,0.04,Human health (DALY),robust B
 ofmsw,SK,all_ng,0.2,Human health (DALY),robust B
 ofmsw,SK,own_biogas,0.2,Human health (DALY),robust B
 ofmsw,SK,paper1,0.0,Human health (DALY),robust B
@@ -233,14 +233,14 @@ ofmsw,YT,paper1,0.0,Human health (DALY),robust B
 sewage_sludge,AB,all_ng,0.06,Human health (DALY),robust B
 sewage_sludge,AB,own_biogas,0.07,Human health (DALY),robust B
 sewage_sludge,AB,paper1,0.0,Human health (DALY),robust B
-sewage_sludge,BC,all_ng,0.0,Human health (DALY),robust B
-sewage_sludge,BC,own_biogas,0.0,Human health (DALY),robust B
+sewage_sludge,BC,all_ng,0.01,Human health (DALY),robust B
+sewage_sludge,BC,own_biogas,0.01,Human health (DALY),robust B
 sewage_sludge,BC,paper1,0.0,Human health (DALY),robust B
 sewage_sludge,MB,all_ng,0.02,Human health (DALY),robust B
 sewage_sludge,MB,own_biogas,0.03,Human health (DALY),robust B
 sewage_sludge,MB,paper1,0.02,Human health (DALY),robust B
-sewage_sludge,NB,all_ng,0.0,Human health (DALY),robust B
-sewage_sludge,NB,own_biogas,0.0,Human health (DALY),robust B
+sewage_sludge,NB,all_ng,0.01,Human health (DALY),robust B
+sewage_sludge,NB,own_biogas,0.01,Human health (DALY),robust B
 sewage_sludge,NB,paper1,0.0,Human health (DALY),robust B
 sewage_sludge,NL,all_ng,0.0,Human health (DALY),robust B
 sewage_sludge,NL,own_biogas,0.0,Human health (DALY),robust B
@@ -254,9 +254,9 @@ sewage_sludge,ON,paper1,0.33,Human health (DALY),uncertain
 sewage_sludge,PE,all_ng,0.0,Human health (DALY),robust B
 sewage_sludge,PE,own_biogas,0.0,Human health (DALY),robust B
 sewage_sludge,PE,paper1,0.0,Human health (DALY),robust B
-sewage_sludge,QC,all_ng,0.02,Human health (DALY),robust B
+sewage_sludge,QC,all_ng,0.01,Human health (DALY),robust B
 sewage_sludge,QC,own_biogas,0.01,Human health (DALY),robust B
-sewage_sludge,QC,paper1,0.03,Human health (DALY),robust B
+sewage_sludge,QC,paper1,0.04,Human health (DALY),robust B
 sewage_sludge,SK,all_ng,0.07,Human health (DALY),robust B
 sewage_sludge,SK,own_biogas,0.17,Human health (DALY),robust B
 sewage_sludge,SK,paper1,0.0,Human health (DALY),robust B
@@ -264,13 +264,13 @@ sewage_sludge,YT,all_ng,0.0,Human health (DALY),robust B
 sewage_sludge,YT,own_biogas,0.0,Human health (DALY),robust B
 sewage_sludge,YT,paper1,0.0,Human health (DALY),robust B
 dairy_manure,AB,all_ng,0.24,Ecosystem quality (PDF.m2.yr),uncertain
-dairy_manure,AB,own_biogas,0.33,Ecosystem quality (PDF.m2.yr),uncertain
+dairy_manure,AB,own_biogas,0.31,Ecosystem quality (PDF.m2.yr),uncertain
 dairy_manure,AB,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
 dairy_manure,BC,all_ng,0.0,Ecosystem quality (PDF.m2.yr),robust B
 dairy_manure,BC,own_biogas,0.0,Ecosystem quality (PDF.m2.yr),robust B
-dairy_manure,BC,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
+dairy_manure,BC,paper1,0.01,Ecosystem quality (PDF.m2.yr),robust B
 dairy_manure,MB,all_ng,0.04,Ecosystem quality (PDF.m2.yr),robust B
-dairy_manure,MB,own_biogas,0.08,Ecosystem quality (PDF.m2.yr),robust B
+dairy_manure,MB,own_biogas,0.06,Ecosystem quality (PDF.m2.yr),robust B
 dairy_manure,MB,paper1,0.52,Ecosystem quality (PDF.m2.yr),uncertain
 dairy_manure,NB,all_ng,0.0,Ecosystem quality (PDF.m2.yr),robust B
 dairy_manure,NB,own_biogas,0.0,Ecosystem quality (PDF.m2.yr),robust B
@@ -282,16 +282,16 @@ dairy_manure,NS,all_ng,0.05,Ecosystem quality (PDF.m2.yr),robust B
 dairy_manure,NS,own_biogas,0.04,Ecosystem quality (PDF.m2.yr),robust B
 dairy_manure,NS,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
 dairy_manure,ON,all_ng,0.32,Ecosystem quality (PDF.m2.yr),uncertain
-dairy_manure,ON,own_biogas,0.34,Ecosystem quality (PDF.m2.yr),uncertain
+dairy_manure,ON,own_biogas,0.42,Ecosystem quality (PDF.m2.yr),uncertain
 dairy_manure,ON,paper1,0.53,Ecosystem quality (PDF.m2.yr),uncertain
 dairy_manure,PE,all_ng,0.0,Ecosystem quality (PDF.m2.yr),robust B
 dairy_manure,PE,own_biogas,0.0,Ecosystem quality (PDF.m2.yr),robust B
 dairy_manure,PE,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
-dairy_manure,QC,all_ng,0.02,Ecosystem quality (PDF.m2.yr),robust B
-dairy_manure,QC,own_biogas,0.03,Ecosystem quality (PDF.m2.yr),robust B
-dairy_manure,QC,paper1,0.54,Ecosystem quality (PDF.m2.yr),uncertain
+dairy_manure,QC,all_ng,0.01,Ecosystem quality (PDF.m2.yr),robust B
+dairy_manure,QC,own_biogas,0.02,Ecosystem quality (PDF.m2.yr),robust B
+dairy_manure,QC,paper1,0.61,Ecosystem quality (PDF.m2.yr),uncertain
 dairy_manure,SK,all_ng,0.38,Ecosystem quality (PDF.m2.yr),uncertain
-dairy_manure,SK,own_biogas,0.38,Ecosystem quality (PDF.m2.yr),uncertain
+dairy_manure,SK,own_biogas,0.4,Ecosystem quality (PDF.m2.yr),uncertain
 dairy_manure,SK,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
 dairy_manure,YT,all_ng,0.0,Ecosystem quality (PDF.m2.yr),robust B
 dairy_manure,YT,own_biogas,0.0,Ecosystem quality (PDF.m2.yr),robust B
@@ -302,7 +302,7 @@ food_waste,AB,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
 food_waste,BC,all_ng,0.0,Ecosystem quality (PDF.m2.yr),robust B
 food_waste,BC,own_biogas,0.0,Ecosystem quality (PDF.m2.yr),robust B
 food_waste,BC,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
-food_waste,MB,all_ng,0.0,Ecosystem quality (PDF.m2.yr),robust B
+food_waste,MB,all_ng,0.01,Ecosystem quality (PDF.m2.yr),robust B
 food_waste,MB,own_biogas,0.01,Ecosystem quality (PDF.m2.yr),robust B
 food_waste,MB,paper1,0.23,Ecosystem quality (PDF.m2.yr),uncertain
 food_waste,NB,all_ng,0.0,Ecosystem quality (PDF.m2.yr),robust B
@@ -316,13 +316,13 @@ food_waste,NS,own_biogas,0.0,Ecosystem quality (PDF.m2.yr),robust B
 food_waste,NS,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
 food_waste,ON,all_ng,0.61,Ecosystem quality (PDF.m2.yr),uncertain
 food_waste,ON,own_biogas,0.61,Ecosystem quality (PDF.m2.yr),uncertain
-food_waste,ON,paper1,0.86,Ecosystem quality (PDF.m2.yr),robust A
+food_waste,ON,paper1,0.88,Ecosystem quality (PDF.m2.yr),robust A
 food_waste,PE,all_ng,0.0,Ecosystem quality (PDF.m2.yr),robust B
 food_waste,PE,own_biogas,0.0,Ecosystem quality (PDF.m2.yr),robust B
 food_waste,PE,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
-food_waste,QC,all_ng,0.0,Ecosystem quality (PDF.m2.yr),robust B
-food_waste,QC,own_biogas,0.0,Ecosystem quality (PDF.m2.yr),robust B
-food_waste,QC,paper1,0.42,Ecosystem quality (PDF.m2.yr),uncertain
+food_waste,QC,all_ng,0.01,Ecosystem quality (PDF.m2.yr),robust B
+food_waste,QC,own_biogas,0.01,Ecosystem quality (PDF.m2.yr),robust B
+food_waste,QC,paper1,0.46,Ecosystem quality (PDF.m2.yr),uncertain
 food_waste,SK,all_ng,0.09,Ecosystem quality (PDF.m2.yr),robust B
 food_waste,SK,own_biogas,0.09,Ecosystem quality (PDF.m2.yr),robust B
 food_waste,SK,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
@@ -334,17 +334,17 @@ ofmsw,AB,own_biogas,0.41,Ecosystem quality (PDF.m2.yr),uncertain
 ofmsw,AB,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
 ofmsw,BC,all_ng,0.0,Ecosystem quality (PDF.m2.yr),robust B
 ofmsw,BC,own_biogas,0.0,Ecosystem quality (PDF.m2.yr),robust B
-ofmsw,BC,paper1,0.01,Ecosystem quality (PDF.m2.yr),robust B
+ofmsw,BC,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
 ofmsw,MB,all_ng,0.18,Ecosystem quality (PDF.m2.yr),robust B
 ofmsw,MB,own_biogas,0.17,Ecosystem quality (PDF.m2.yr),robust B
-ofmsw,MB,paper1,0.66,Ecosystem quality (PDF.m2.yr),uncertain
-ofmsw,NB,all_ng,0.01,Ecosystem quality (PDF.m2.yr),robust B
-ofmsw,NB,own_biogas,0.01,Ecosystem quality (PDF.m2.yr),robust B
+ofmsw,MB,paper1,0.61,Ecosystem quality (PDF.m2.yr),uncertain
+ofmsw,NB,all_ng,0.0,Ecosystem quality (PDF.m2.yr),robust B
+ofmsw,NB,own_biogas,0.0,Ecosystem quality (PDF.m2.yr),robust B
 ofmsw,NB,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
 ofmsw,NL,all_ng,0.0,Ecosystem quality (PDF.m2.yr),robust B
 ofmsw,NL,own_biogas,0.0,Ecosystem quality (PDF.m2.yr),robust B
 ofmsw,NL,paper1,0.09,Ecosystem quality (PDF.m2.yr),robust B
-ofmsw,NS,all_ng,0.01,Ecosystem quality (PDF.m2.yr),robust B
+ofmsw,NS,all_ng,0.0,Ecosystem quality (PDF.m2.yr),robust B
 ofmsw,NS,own_biogas,0.01,Ecosystem quality (PDF.m2.yr),robust B
 ofmsw,NS,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
 ofmsw,ON,all_ng,0.94,Ecosystem quality (PDF.m2.yr),robust A
@@ -353,9 +353,9 @@ ofmsw,ON,paper1,1.0,Ecosystem quality (PDF.m2.yr),robust A
 ofmsw,PE,all_ng,0.0,Ecosystem quality (PDF.m2.yr),robust B
 ofmsw,PE,own_biogas,0.0,Ecosystem quality (PDF.m2.yr),robust B
 ofmsw,PE,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
-ofmsw,QC,all_ng,0.17,Ecosystem quality (PDF.m2.yr),robust B
-ofmsw,QC,own_biogas,0.17,Ecosystem quality (PDF.m2.yr),robust B
-ofmsw,QC,paper1,0.85,Ecosystem quality (PDF.m2.yr),robust A
+ofmsw,QC,all_ng,0.2,Ecosystem quality (PDF.m2.yr),robust B
+ofmsw,QC,own_biogas,0.2,Ecosystem quality (PDF.m2.yr),robust B
+ofmsw,QC,paper1,0.89,Ecosystem quality (PDF.m2.yr),robust A
 ofmsw,SK,all_ng,0.56,Ecosystem quality (PDF.m2.yr),uncertain
 ofmsw,SK,own_biogas,0.56,Ecosystem quality (PDF.m2.yr),uncertain
 ofmsw,SK,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
@@ -367,7 +367,7 @@ sewage_sludge,AB,own_biogas,0.35,Ecosystem quality (PDF.m2.yr),uncertain
 sewage_sludge,AB,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
 sewage_sludge,BC,all_ng,0.02,Ecosystem quality (PDF.m2.yr),robust B
 sewage_sludge,BC,own_biogas,0.02,Ecosystem quality (PDF.m2.yr),robust B
-sewage_sludge,BC,paper1,0.03,Ecosystem quality (PDF.m2.yr),robust B
+sewage_sludge,BC,paper1,0.05,Ecosystem quality (PDF.m2.yr),robust B
 sewage_sludge,MB,all_ng,0.06,Ecosystem quality (PDF.m2.yr),robust B
 sewage_sludge,MB,own_biogas,0.12,Ecosystem quality (PDF.m2.yr),robust B
 sewage_sludge,MB,paper1,0.49,Ecosystem quality (PDF.m2.yr),uncertain
@@ -386,72 +386,108 @@ sewage_sludge,ON,paper1,0.72,Ecosystem quality (PDF.m2.yr),uncertain
 sewage_sludge,PE,all_ng,0.02,Ecosystem quality (PDF.m2.yr),robust B
 sewage_sludge,PE,own_biogas,0.02,Ecosystem quality (PDF.m2.yr),robust B
 sewage_sludge,PE,paper1,0.02,Ecosystem quality (PDF.m2.yr),robust B
-sewage_sludge,QC,all_ng,0.09,Ecosystem quality (PDF.m2.yr),robust B
-sewage_sludge,QC,own_biogas,0.1,Ecosystem quality (PDF.m2.yr),robust B
-sewage_sludge,QC,paper1,0.57,Ecosystem quality (PDF.m2.yr),uncertain
+sewage_sludge,QC,all_ng,0.12,Ecosystem quality (PDF.m2.yr),robust B
+sewage_sludge,QC,own_biogas,0.12,Ecosystem quality (PDF.m2.yr),robust B
+sewage_sludge,QC,paper1,0.61,Ecosystem quality (PDF.m2.yr),uncertain
 sewage_sludge,SK,all_ng,0.23,Ecosystem quality (PDF.m2.yr),uncertain
 sewage_sludge,SK,own_biogas,0.42,Ecosystem quality (PDF.m2.yr),uncertain
 sewage_sludge,SK,paper1,0.0,Ecosystem quality (PDF.m2.yr),robust B
 sewage_sludge,YT,all_ng,0.01,Ecosystem quality (PDF.m2.yr),robust B
 sewage_sludge,YT,own_biogas,0.01,Ecosystem quality (PDF.m2.yr),robust B
 sewage_sludge,YT,paper1,0.1,Ecosystem quality (PDF.m2.yr),robust B
-dairy_manure,AB,all_ng,0.85,Cost (CAD/t DM),robust A
-dairy_manure,AB,own_biogas,0.99,Cost (CAD/t DM),robust A
-dairy_manure,AB,paper1,0.44,Cost (CAD/t DM),uncertain
-dairy_manure,MB,all_ng,0.86,Cost (CAD/t DM),robust A
+dairy_manure,AB,all_ng,0.86,Cost (CAD/t DM),robust A
+dairy_manure,AB,own_biogas,1.0,Cost (CAD/t DM),robust A
+dairy_manure,AB,paper1,0.47,Cost (CAD/t DM),uncertain
+dairy_manure,BC,all_ng,0.85,Cost (CAD/t DM),robust A
+dairy_manure,BC,own_biogas,0.99,Cost (CAD/t DM),robust A
+dairy_manure,BC,paper1,0.43,Cost (CAD/t DM),uncertain
+dairy_manure,MB,all_ng,0.91,Cost (CAD/t DM),robust A
 dairy_manure,MB,own_biogas,1.0,Cost (CAD/t DM),robust A
-dairy_manure,MB,paper1,0.6,Cost (CAD/t DM),uncertain
-dairy_manure,NS,all_ng,0.93,Cost (CAD/t DM),robust A
-dairy_manure,NS,own_biogas,1.0,Cost (CAD/t DM),robust A
-dairy_manure,NS,paper1,0.57,Cost (CAD/t DM),uncertain
-dairy_manure,ON,all_ng,0.91,Cost (CAD/t DM),robust A
+dairy_manure,MB,paper1,0.66,Cost (CAD/t DM),uncertain
+dairy_manure,NB,all_ng,0.83,Cost (CAD/t DM),robust A
+dairy_manure,NB,own_biogas,0.98,Cost (CAD/t DM),robust A
+dairy_manure,NB,paper1,0.44,Cost (CAD/t DM),uncertain
+dairy_manure,NS,all_ng,0.84,Cost (CAD/t DM),robust A
+dairy_manure,NS,own_biogas,0.97,Cost (CAD/t DM),robust A
+dairy_manure,NS,paper1,0.59,Cost (CAD/t DM),uncertain
+dairy_manure,ON,all_ng,0.95,Cost (CAD/t DM),robust A
 dairy_manure,ON,own_biogas,1.0,Cost (CAD/t DM),robust A
-dairy_manure,ON,paper1,0.35,Cost (CAD/t DM),uncertain
+dairy_manure,ON,paper1,0.46,Cost (CAD/t DM),uncertain
+dairy_manure,QC,all_ng,0.87,Cost (CAD/t DM),robust A
+dairy_manure,QC,own_biogas,0.99,Cost (CAD/t DM),robust A
+dairy_manure,QC,paper1,0.7,Cost (CAD/t DM),uncertain
 dairy_manure,SK,all_ng,0.91,Cost (CAD/t DM),robust A
 dairy_manure,SK,own_biogas,1.0,Cost (CAD/t DM),robust A
-dairy_manure,SK,paper1,0.45,Cost (CAD/t DM),uncertain
+dairy_manure,SK,paper1,0.5,Cost (CAD/t DM),uncertain
 food_waste,AB,all_ng,0.0,Cost (CAD/t DM),robust B
 food_waste,AB,own_biogas,0.0,Cost (CAD/t DM),robust B
 food_waste,AB,paper1,0.0,Cost (CAD/t DM),robust B
+food_waste,BC,all_ng,0.0,Cost (CAD/t DM),robust B
+food_waste,BC,own_biogas,0.0,Cost (CAD/t DM),robust B
+food_waste,BC,paper1,0.0,Cost (CAD/t DM),robust B
 food_waste,MB,all_ng,0.0,Cost (CAD/t DM),robust B
 food_waste,MB,own_biogas,0.0,Cost (CAD/t DM),robust B
 food_waste,MB,paper1,0.0,Cost (CAD/t DM),robust B
+food_waste,NB,all_ng,0.0,Cost (CAD/t DM),robust B
+food_waste,NB,own_biogas,0.0,Cost (CAD/t DM),robust B
+food_waste,NB,paper1,0.0,Cost (CAD/t DM),robust B
 food_waste,NS,all_ng,0.0,Cost (CAD/t DM),robust B
 food_waste,NS,own_biogas,0.0,Cost (CAD/t DM),robust B
 food_waste,NS,paper1,0.0,Cost (CAD/t DM),robust B
 food_waste,ON,all_ng,0.0,Cost (CAD/t DM),robust B
 food_waste,ON,own_biogas,0.0,Cost (CAD/t DM),robust B
 food_waste,ON,paper1,0.0,Cost (CAD/t DM),robust B
+food_waste,QC,all_ng,0.0,Cost (CAD/t DM),robust B
+food_waste,QC,own_biogas,0.0,Cost (CAD/t DM),robust B
+food_waste,QC,paper1,0.0,Cost (CAD/t DM),robust B
 food_waste,SK,all_ng,0.0,Cost (CAD/t DM),robust B
 food_waste,SK,own_biogas,0.0,Cost (CAD/t DM),robust B
 food_waste,SK,paper1,0.0,Cost (CAD/t DM),robust B
 ofmsw,AB,all_ng,0.0,Cost (CAD/t DM),robust B
 ofmsw,AB,own_biogas,0.0,Cost (CAD/t DM),robust B
 ofmsw,AB,paper1,0.0,Cost (CAD/t DM),robust B
+ofmsw,BC,all_ng,0.01,Cost (CAD/t DM),robust B
+ofmsw,BC,own_biogas,0.0,Cost (CAD/t DM),robust B
+ofmsw,BC,paper1,0.0,Cost (CAD/t DM),robust B
 ofmsw,MB,all_ng,0.0,Cost (CAD/t DM),robust B
 ofmsw,MB,own_biogas,0.0,Cost (CAD/t DM),robust B
 ofmsw,MB,paper1,0.0,Cost (CAD/t DM),robust B
-ofmsw,NS,all_ng,0.03,Cost (CAD/t DM),robust B
-ofmsw,NS,own_biogas,0.01,Cost (CAD/t DM),robust B
-ofmsw,NS,paper1,0.01,Cost (CAD/t DM),robust B
-ofmsw,ON,all_ng,0.0,Cost (CAD/t DM),robust B
+ofmsw,NB,all_ng,0.02,Cost (CAD/t DM),robust B
+ofmsw,NB,own_biogas,0.0,Cost (CAD/t DM),robust B
+ofmsw,NB,paper1,0.0,Cost (CAD/t DM),robust B
+ofmsw,NS,all_ng,0.02,Cost (CAD/t DM),robust B
+ofmsw,NS,own_biogas,0.0,Cost (CAD/t DM),robust B
+ofmsw,NS,paper1,0.0,Cost (CAD/t DM),robust B
+ofmsw,ON,all_ng,0.02,Cost (CAD/t DM),robust B
 ofmsw,ON,own_biogas,0.0,Cost (CAD/t DM),robust B
 ofmsw,ON,paper1,0.0,Cost (CAD/t DM),robust B
+ofmsw,QC,all_ng,0.0,Cost (CAD/t DM),robust B
+ofmsw,QC,own_biogas,0.0,Cost (CAD/t DM),robust B
+ofmsw,QC,paper1,0.0,Cost (CAD/t DM),robust B
 ofmsw,SK,all_ng,0.0,Cost (CAD/t DM),robust B
 ofmsw,SK,own_biogas,0.0,Cost (CAD/t DM),robust B
 ofmsw,SK,paper1,0.0,Cost (CAD/t DM),robust B
 sewage_sludge,AB,all_ng,0.0,Cost (CAD/t DM),robust B
 sewage_sludge,AB,own_biogas,0.0,Cost (CAD/t DM),robust B
 sewage_sludge,AB,paper1,0.0,Cost (CAD/t DM),robust B
+sewage_sludge,BC,all_ng,0.02,Cost (CAD/t DM),robust B
+sewage_sludge,BC,own_biogas,0.01,Cost (CAD/t DM),robust B
+sewage_sludge,BC,paper1,0.0,Cost (CAD/t DM),robust B
 sewage_sludge,MB,all_ng,0.0,Cost (CAD/t DM),robust B
-sewage_sludge,MB,own_biogas,0.0,Cost (CAD/t DM),robust B
+sewage_sludge,MB,own_biogas,0.01,Cost (CAD/t DM),robust B
 sewage_sludge,MB,paper1,0.0,Cost (CAD/t DM),robust B
-sewage_sludge,NS,all_ng,0.11,Cost (CAD/t DM),robust B
-sewage_sludge,NS,own_biogas,0.09,Cost (CAD/t DM),robust B
-sewage_sludge,NS,paper1,0.03,Cost (CAD/t DM),robust B
-sewage_sludge,ON,all_ng,0.03,Cost (CAD/t DM),robust B
-sewage_sludge,ON,own_biogas,0.0,Cost (CAD/t DM),robust B
+sewage_sludge,NB,all_ng,0.04,Cost (CAD/t DM),robust B
+sewage_sludge,NB,own_biogas,0.02,Cost (CAD/t DM),robust B
+sewage_sludge,NB,paper1,0.0,Cost (CAD/t DM),robust B
+sewage_sludge,NS,all_ng,0.05,Cost (CAD/t DM),robust B
+sewage_sludge,NS,own_biogas,0.02,Cost (CAD/t DM),robust B
+sewage_sludge,NS,paper1,0.0,Cost (CAD/t DM),robust B
+sewage_sludge,ON,all_ng,0.07,Cost (CAD/t DM),robust B
+sewage_sludge,ON,own_biogas,0.03,Cost (CAD/t DM),robust B
 sewage_sludge,ON,paper1,0.0,Cost (CAD/t DM),robust B
+sewage_sludge,QC,all_ng,0.0,Cost (CAD/t DM),robust B
+sewage_sludge,QC,own_biogas,0.01,Cost (CAD/t DM),robust B
+sewage_sludge,QC,paper1,0.0,Cost (CAD/t DM),robust B
 sewage_sludge,SK,all_ng,0.0,Cost (CAD/t DM),robust B
-sewage_sludge,SK,own_biogas,0.0,Cost (CAD/t DM),robust B
+sewage_sludge,SK,own_biogas,0.01,Cost (CAD/t DM),robust B
 sewage_sludge,SK,paper1,0.0,Cost (CAD/t DM),robust B

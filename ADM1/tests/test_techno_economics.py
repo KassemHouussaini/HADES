@@ -160,3 +160,22 @@ def test_htc_slurry_main_v5_rows():
     assert te.htc_slurry_kg_per_FU(a) == pytest.approx(5000 * (0.2 / 0.15))
     b = dict(pathway="B", W="0.85", HC_dry_mass_kg="255.78", Y_char="71.39")
     assert te.htc_slurry_kg_per_FU(b) == pytest.approx(255.78 / 0.7139 / 0.15)
+
+
+# --- Hydrochar heat at the province heat mix (log F52) ------------------------
+def test_heat_mix_fuel_units():
+    # EIA 16.88 USD/MMBtu -> CAD/GJ gross at 1.3978 CAD/USD, 1.055056 GJ/MMBtu.
+    assert te.HEAT_MIX_FUEL_CAD_GJ[te._HFO] == pytest.approx(16.88 * 1.3978 / 1.055056)
+    # The coal furnace of the mix is the hydrochar boiler of the LCA: same gross
+    # fuel per MJ heat, 1 / 0.760.
+    assert te.FUEL_GJ_PER_MJ_HEAT[te._COAL] * 1000 == pytest.approx(1 / te.ETA_HC_BOILER)
+
+
+def test_heat_mix_price_bounds_and_missing_gas():
+    for pr in ("QC", "ON", "AB", "BC", "NS", "NB", "MB", "SK"):
+        g = te.GAS_CAD_GJ[pr]
+        parts = [te.GJ_GAS_PER_MJ_HEAT * g] + [te.FUEL_GJ_PER_MJ_HEAT[k] * v
+                                               for k, v in te.HEAT_MIX_FUEL_CAD_GJ.items()]
+        assert min(parts) <= te.heat_mix_price_cad_per_MJ(pr, g) <= max(parts)
+    for pr in ("PE", "NL", "YT"):
+        assert math.isnan(te.heat_mix_price_cad_per_MJ(pr, None))
