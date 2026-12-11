@@ -58,8 +58,12 @@ CEPCI_KH26 = 799.1          # value used by [KH26, SI eq. S1]; validation only
 # 2022 average is > 797.9 + 18 (free 2023 article), so 810.7 / CEPCI_2022 is
 # within 1 % of 1: assumption, factor 1.0 (design note Sec. 6).
 ESCALATION_BW23 = 1.0
-# CEPCI of Barbera et al. 2019 (2018 prices) not stated in the library: pending.
-CEPCI_BA19 = None
+# Barbera et al. 2019 state no index; their installation costs (from Mezzadri
+# et al., not in the library) are taken as 2018 prices (assumption: paper
+# received April 2018, Italian decree of March 2018). CEPCI 2018 annual average
+# 603.1 (Chemical Engineering, "2018 CEPCI annual average", chemengonline.com;
+# read 2026-12-11).
+CEPCI_BA19 = 603.1
 # Sanscartier 2012: CAD 2009 converted with Canadian price indices by the
 # authors; CEPCI 2009 not in the library: pending (cross-check only).
 
@@ -374,11 +378,13 @@ def sanscartier_plant_cad2009(slurry_m3_per_day):
 
 # Upgrading: PSA installation cost 723,517 EUR at 500 Nm3/h raw biogas, 2018,
 # Italy [BA19, Table 5]; exponent 0.6 generic; treated as ISBL (log F46).
+# [BA19] Sec. 3.1: IC = construction and installation costs; FCI = 2.36 IC /
+# 1.30 = 1.82 IC (Douglas), close to FCI = 1.89 ISBL here, so IC ~ ISBL.
 UP_C0, UP_G0, UP_N = 723517.0, 500.0, 0.6
 
 
 def upgrading_isbl_cad(G_nm3_per_h):
-    """Design note eqs. 29-30. Needs CEPCI 2018 of [BA19] (pending)."""
+    """Design note eqs. 29-30 (2025 CAD, ISBL)."""
     ce = UP_C0 * (G_nm3_per_h / UP_G0) ** UP_N
     return escalate(ce, CEPCI_BA19, "EUR", "Italy")
 
@@ -409,6 +415,16 @@ WAGE_CAD_H = {"CA": 38.25, "NL": 35.71, "PE": 33.16, "NS": 32.23, "NB": 31.55,
 ELEC_CAD_KWH = {"QC": 0.0825, "ON": 0.1620, "AB": 0.0882, "MB": 0.0668,
                 "SK": 0.1110, "BC": 0.0906, "NS": 0.1551, "NB": 0.1539,
                 "PE": 0.1677, "NL": 0.1159, "YT": 0.3094}
+# Natural gas, all-in 2025 price for ~1,000,000 m3/yr, CAD/GJ, computed from
+# each utility's printed rates (tea_cost_data.csv, log F45, F48): ON Enbridge
+# Rate 6; QC Energir D1 incl. cap-and-trade charge; BC FortisBC Rate 3; AB ATCO
+# High Use + default supply price (proxy); SK SaskEnergy Small Industrial; MB
+# Centra High Volume Firm; NB Liberty Contract General Service; NS Eastward
+# General Service without the federal charge (zero from April 2025). Federal
+# fuel charge Jan-Mar 2025 and sales taxes excluded. NL, PE, YT: no gas
+# network (None).
+GAS_CAD_GJ = {"ON": 6.32, "QC": 11.86, "BC": 8.52, "AB": 2.46, "SK": 4.47,
+              "MB": 3.61, "NB": 15.52, "NS": 17.01, "NL": None, "PE": None, "YT": None}
 # Biomethane: LHV 35.8 MJ/Nm3 (system_builder.LHV_biomethane); RNG price
 # 36.34 CAD/GJ = BC regulated maximum FY 2025/26 (upper bound; tea_cost_data).
 LHV_CH4_GJ_PER_M3 = 0.0358

@@ -294,6 +294,9 @@ row(unit="Method", item="Working capital", parameter="share", value="10 % (FCI +
 row(unit="Method", item="Cost index anchors", parameter="CEPCI",
     value="397 (2001) | 478.6 (Jan 2006) | 532.9 (Jan 2010) | 541.7 (2016) | 617.0 (Feb 2019) | 799.1 (2024)",
     source=f"{TUR} | {T08} | {MM20} SM | {SA19} | {MM20} | {KH26} SI", status="library")
+row(unit="Method", item="CEPCI 2018 annual average", parameter="CEPCI", value=603.1, year=2018,
+    source="Chemical Engineering, 2018 CEPCI annual average (chemengonline.com; also in the magazine's annual index table: 2017 567.5, 2018 603.1, 2019 607.5)",
+    status="official", notes="used to escalate Barbera et al. 2019 upgrading costs, taken as 2018 prices (assumption: the paper states no index)")
 row(unit="Method", item="CEPCI 2025 annual average", parameter="CEPCI", value=810.7, range_low=797.9, range_high=810.7, year=2025, source="Chemical Engineering magazine, 2025 annual average (+1.6 % on 2024)",
     location="chemengonline.com, economic indicators", status="assumption",
     notes="index value behind the subscriber archive (article by S. Jenkins, 2026-04-02; teaser gives +1.6 % on 2024 only). Central (assumption proposed 2026-12-10, for Kassem to confirm): 2023 annual average 797.9 (Chemical Engineering, '2023 CEPCI annual average value decreases from previous year', chemengonline.com, free text) x 1.016 = 810.7. The 2024 average is paywalled; it was lower than 2023 (the 2025 article says 2025 reversed two years of decreases), so 810.7 is an upper bound; 2024 monthly values were near 800 (June 2024 prelim. 798.8). Khoury's 799.1 is not the 2024 annual average (it would be an increase over 2023). Checked and rejected 2026-12-10: '780 for 2025' is a fixed assumption in a NYSERDA solicitation, not the index; 'September 2025 final 818.1' not found on any free Chemical Engineering page (the Sept 2025 value was computed with missing BLS data)")
@@ -365,6 +368,82 @@ row(unit="Prices", item="Process water", parameter="price", value="0.49 EUR/t | 
     source=f"{MM20} | {SA19} | {BW23}", status="library", notes="no Canadian value yet")
 row(unit="Prices", item="Wastewater treatment", parameter="price", value="13.7 EUR/t | 0.74 USD/t | 1 EUR/m3 (condensate)",
     source=f"{LF17} | {SA19} | {BW23}", status="library", notes="no Canadian value yet; spread is 20x")
+row(unit="Prices", item="Natural gas, ON (utility rate schedule)", parameter="all-in price, 1,000,000 m3/yr, 2025", value=6.32, uom="CAD/GJ",
+    range_low=5.75, range_high=6.96, year=2025, currency="CAD", source="Enbridge Gas EGD zone, Rate 6 (OEB EB-2025-0244, Exhibit F, Tab 1, Sch. 1, App. A; Oct 2025)", status="official",
+    notes="39.08 MJ/m3; full sales service; 5.75 with Rider C (-2.2248 c/m3), 6.56 with Dawn charge; July 2025 rates 6.71 (6.96 with Dawn); delivery only 1.82-1.95. Computed from the printed rates (arithmetic in log F45, F48), not printed by the utility; federal fuel charge (Jan-Mar 2025) excluded unless stated; taxes and franchise fees excluded")
+row(unit="Prices", item="Natural gas, QC (utility rate schedule)", parameter="all-in price, 1,000,000 m3/yr, 2025", value=11.86, uom="CAD/GJ",
+    range_low=8.97, range_high=12.47, year=2025, currency="CAD", source="Energir, Conditions of Service and Tariff as of 1 Oct 2025, rate D1 (art. 11.1.2.1, 12.1.2.1.1, 13.1.2, 14.2.2, 15.1.2.1)", status="official",
+    notes="37.89 MJ/m3; supply 16.785 + transport 2.311 + load balancing 1.640-6.290 + distribution 13.26 c/m3; central includes the cap-and-trade charge (CTEAS 8.587 c/m3) paid by non-emitter customers; 8.97-10.20 without it. Computed from the printed rates (arithmetic in log F45, F48), not printed by the utility; federal fuel charge (Jan-Mar 2025) excluded unless stated; taxes and franchise fees excluded")
+row(unit="Prices", item="Natural gas, BC (utility rate schedule)", parameter="all-in price, 1,000,000 m3/yr, 2025", value=8.52, uom="CAD/GJ",
+    range_low=8.33, range_high=8.72, year=2025, currency="CAD", source="FortisBC Energy, Rate 3 Large Commercial, business rates page (Wayback copies 2025-06-19 and 2025-11-07)", status="official",
+    notes="basic 4.3526 CAD/day, delivery 4.799, storage and transport 1.257 (Jan) / 1.648 (Jul), cost of gas 2.230 CAD/GJ; Rate 5 (likely class at this size) 2025 not found; BC carbon tax Jan-Mar excluded. Computed from the printed rates (arithmetic in log F45, F48), not printed by the utility; federal fuel charge (Jan-Mar 2025) excluded unless stated; taxes and franchise fees excluded")
+row(unit="Prices", item="Natural gas, AB (utility rate schedule)", parameter="all-in price, 1,000,000 m3/yr, 2025", value=2.46, uom="CAD/GJ",
+    range_low=1.27, range_high=3.94, year=2025, currency="CAD", source="ATCO Gas North, High Use delivery, 2025 interim rate schedules (AUC Decision 29299-D01-2024, App. 3) + AUC historic default supply (DERS) gas rates 2025", status="official",
+    notes="delivery 0.547 CAD/GJ (fixed 7.214/day, demand 0.177 + Rider T 0.283 CAD/GJ/day of billing demand); commodity = DERS monthly average 1.918 CAD/GJ, a proxy (default supply likely closed to this size); range = monthly. Computed from the printed rates (arithmetic in log F45, F48), not printed by the utility; federal fuel charge (Jan-Mar 2025) excluded unless stated; taxes and franchise fees excluded")
+row(unit="Prices", item="Natural gas, SK (utility rate schedule)", parameter="all-in price, 1,000,000 m3/yr, 2025", value=4.47, uom="CAD/GJ",
+    range_low=4.47, range_high=5.21, year=2025, currency="CAD", source="SaskEnergy business rates (effective 1 Oct 2023, unchanged in a June 2025 document), Small Industrial full service", status="official",
+    notes="0.03950 GJ/m3 (stated); basic 226.50/month, delivery 0.0507/0.0446 CAD/m3, commodity 0.1264 CAD/m3; 1e6 m3 is above the class ceiling (970,000 m3) and the class is closed; Large Commercial gives 5.21. Computed from the printed rates (arithmetic in log F45, F48), not printed by the utility; federal fuel charge (Jan-Mar 2025) excluded unless stated; taxes and franchise fees excluded")
+row(unit="Prices", item="Natural gas, MB (utility rate schedule)", parameter="all-in price, 1,000,000 m3/yr, 2025", value=3.61, uom="CAD/GJ",
+    range_low=2.99, range_high=4.1, year=2025, currency="CAD", source="Manitoba Hydro (Centra), Schedule of Sales and Transportation Services and Rates, High Volume Firm sales, App. A base rates plus riders (Board Orders 129/24, 12/25, 55/25, 105/25, 138/25)", status="official",
+    notes="0.038 GJ/m3 assumed (schedule gives none); demand charge at 100 % load factor (lower bound); range = rates of each 2025 period annualised. Computed from the printed rates (arithmetic in log F45, F48), not printed by the utility; federal fuel charge (Jan-Mar 2025) excluded unless stated; taxes and franchise fees excluded")
+row(unit="Prices", item="Natural gas, NB (utility rate schedule)", parameter="all-in price, 1,000,000 m3/yr, 2025", value=15.52, uom="CAD/GJ",
+    range_low=12.93, range_high=16.73, year=2025, currency="CAD", source="Liberty Utilities (Gas New Brunswick), Handbook of Rates, 1 Jan 2025, Contract General Service + Liberty utility gas rate history 2025", status="official",
+    notes="contract demand 19.89 CAD/GJ-month, volume 5.8559 (Sep-Apr) / 1.9625 (May-Aug) CAD/GJ, commodity 2025 average 10.31 CAD/GJ; range = monthly. Computed from the printed rates (arithmetic in log F45, F48), not printed by the utility; federal fuel charge (Jan-Mar 2025) excluded unless stated; taxes and franchise fees excluded")
+row(unit="Prices", item="Natural gas, NS (utility rate schedule)", parameter="all-in price, 1,000,000 m3/yr, 2025", value=17.01, uom="CAD/GJ",
+    range_low=16.69, range_high=18.03, year=2025, currency="CAD", source="Eastward Energy, monthly rate tables 2025 (NSUARB M10960), General Service", status="official",
+    notes="central without the federal carbon charge (4.095 CAD/GJ Jan-Mar, zero from April); 18.03 with it; 16.69 without carbon and municipal tax; July gas cost assumed equal to June and August (image PDF). Computed from the printed rates (arithmetic in log F45, F48), not printed by the utility; federal fuel charge (Jan-Mar 2025) excluded unless stated; taxes and franchise fees excluded")
+row(unit="Prices", item="Water and wastewater, non-residential, Toronto (ON)", parameter="volumetric rate", value=4.6872, uom="CAD/m3", currency="CAD", source="City of Toronto, 2025 water rates (effective 1 Jan 2025)", status="official",
+    notes="combined water and wastewater rate (block 1, <= 5,000 m3; block 2 3.2809 for the Industrial Water Rate Program); surcharges: BOD 0.64, TSS 0.70, TP 2.24, TKN 1.43 CAD/kg (2025 Interim Water and Wastewater Service Fees, App. B)")
+row(unit="Prices", item="Water, non-residential, Calgary (AB)", parameter="volumetric rate", value=1.5173, uom="CAD/m3", currency="CAD", source="City of Calgary, Water rates and billing (business)", status="official",
+    notes="25 mm meter; 1.4453 for 150 mm; plus service charge 30.69 CAD/30 days")
+row(unit="Prices", item="Wastewater, non-residential, Calgary (AB)", parameter="volumetric rate", value=2.4272, uom="CAD/m3", currency="CAD", source="City of Calgary, Water rates and billing (business)", status="official",
+    notes="on 90 % of water use; service 24.54 CAD/30 days; surcharge R = 0.1443 B + 0.1147 S + 0.1947 G (c/m3, mg/L above 300/300/100)")
+row(unit="Prices", item="Water, Winnipeg (MB)", parameter="volumetric rate", value=2.09, uom="CAD/m3", currency="CAD", source="City of Winnipeg, 2025 Fees and Charges Schedule (effective 1 Jan 2025)", status="official",
+    notes="daily basic charge 0.77-14.54 CAD/day by meter size")
+row(unit="Prices", item="Sewer, Winnipeg (MB)", parameter="volumetric rate", value=3.47, uom="CAD/m3", currency="CAD", source="City of Winnipeg, 2025 Fees and Charges Schedule (effective 1 Jan 2025)", status="official",
+    notes="overstrength: TSS 1.60, BOD 1.50, TP 29.00, TN 6.85 CAD/kg; a 4.40 rate from 1 Apr 2025 seen only in a search snippet (unverified)")
+row(unit="Prices", item="Industrial discharge flow charge, Vancouver Sewerage Area, Metro Vancouver (BC)", parameter="volumetric rate", value=0.21, uom="CAD/m3", currency="CAD", source="Metro Vancouver, Waste discharge permit fees, 2025 usage charges", status="official",
+    notes="BOD 0.13, TSS 2.20 CAD/kg; City of Vancouver water and sewer rates not reachable (403)")
+row(unit="Prices", item="Water, non-residential volumetric, Montreal (QC)", parameter="volumetric rate", value=0.105, uom="CAD/m3", currency="CAD", source="Ville de Montreal, Immeubles non residentiels: tarification volumetrique de l'eau (2025 example)", status="official",
+    notes="above a 1,000 m3 non-billable threshold; full 2025 grid and sewer rate not found")
+row(unit="Prices", item="Water, Halifax (NS)", parameter="volumetric rate", value=1.596, uom="CAD/m3", currency="CAD", source="Halifax Water, NSERBT Board Order M12257", status="official",
+    notes="2026 rate (1.722 from 1 Apr 2026); 2025 not found")
+row(unit="Prices", item="Wastewater, Halifax (NS)", parameter="volumetric rate", value=2.425, uom="CAD/m3", currency="CAD", source="Halifax Water, NSERBT Board Order M12257", status="official",
+    notes="2026 rate (2.591 from 1 Apr 2026); 2025 not found")
+row(unit="Prices", item="Water, Regina (SK)", parameter="volumetric rate", value=2.74, uom="CAD/m3", currency="CAD", source="City of Regina, utility rates page", status="official",
+    notes="2026 rate; 2025 not found")
+row(unit="Prices", item="Sewer, Regina (SK)", parameter="volumetric rate", value=2.42, uom="CAD/m3", currency="CAD", source="City of Regina, utility rates page", status="official",
+    notes="2026 rate; 2025 not found")
+row(unit="Ash disposal", item="Landfill tipping fee, Toronto (ON)", parameter="general waste", value=183.0, uom="CAD/t", currency="CAD", source="City of Toronto, 2025 Solid Waste Rates and Fees, drop-off depots, garbage", status="official",
+    notes="per tonne over 100 kg; no ash-specific fee found")
+row(unit="Ash disposal", item="Landfill tipping fee, Winnipeg (MB)", parameter="general waste", value=97.0, uom="CAD/t", currency="CAD", source="City of Winnipeg, 2025 Fees and Charges Schedule, Brady Road", status="official",
+    notes="special waste 201 CAD/t; no ash-specific fee found")
+row(unit="Ash disposal", item="Landfill tipping fee, Metro Vancouver (BC)", parameter="general waste", value=153.0, uom="CAD/t", currency="CAD", source="Metro Vancouver, 2025 Garbage and Recycling Fees", status="official",
+    notes="1-7.99 t loads; 175 below 1 t, 127 from 8 t; special handle waste 295 CAD/t; no ash-specific fee found")
+row(unit="Ash disposal", item="Landfill tipping fee, Calgary (AB)", parameter="general waste", value=113.0, uom="CAD/t", currency="CAD", source="City of Calgary, landfill commercial rates", status="official",
+    notes="2026 rate (2025 not shown); industrial waste 170, asbestos 220 CAD/t; no ash-specific fee found")
+row(unit="Prices", item="Water, sewer, landfill: Moncton, Charlottetown, St. John's, Whitehorse; Montreal sewer; Vancouver city rates", parameter="volumetric rates and tipping fees", status="pending",
+    notes="not found in the 2026-12-11 search")
+row(unit="Flue gas treatment", item="SNCR (urea), industrial boilers", parameter="capital and reagent equations",
+    cost_form="TCI = 1.3 (SNCR + BOP); oil/gas: SNCR = 147,000 [(Q_B/NPHR) HRF]^0.42 ELEVF RF; BOP = 213,000 (Q_B/NPHR)^0.33 (NOx removed lb/h)^0.12 RF (eqs. 1.35-1.37)",
+    year=2016, currency="USD", source="US EPA (2019) Air Pollution Control Cost Manual, 7th ed., Sec. 4 Ch. 1, Selective Noncatalytic Reduction (rev. 2019-04-25)",
+    location="eqs. 1.13-1.21 (NSR, urea use), 1.31-1.37 (capital), 1.38-1.55 (annual); maintenance 1.5 % TCI; urea 50 % 1.66 USD/gal (2016 example)", status="official",
+    notes="valid for industrial boilers >= 250 MMBtu/h (73 MW); HTC boilers are 0.1-10 MW: extrapolation by a factor 7 to 700, EPA notes costs per kW rise sharply below 50 MW. No CEPCI used (2016 USD)")
+row(unit="Flue gas treatment", item="SCR, industrial oil/gas boilers", parameter="capital",
+    cost_form="TCI = 10,530 (1,640/Q_B)^0.35 Q_B ELEVF RF (gas, eq. 2.53); 7,850 (2,200/Q_B)^0.35 Q_B (oil, eq. 2.52)", year=2016, currency="USD",
+    source="US EPA (2019) Air Pollution Control Cost Manual, 7th ed., Sec. 4 Ch. 2, Selective Catalytic Reduction (June 2019)", status="official",
+    notes="valid 205-4,100 MMBtu/h (gas); maintenance 0.5 % TCI; ammonia 29 % 0.293 USD/gal (2016); far outside the HTC boiler range")
+row(unit="Flue gas treatment", item="Acid gas (SO2) control", parameter="capital",
+    source="US EPA (2021) Air Pollution Control Cost Manual, 7th ed., Sec. 5 Ch. 1, Wet and Dry Scrubbers for Acid Gas Control", status="official",
+    notes="spray dryer absorber valid >= 50 MW (about 1,000 USD/kW below), wet FGD >= 100 MW (about 900 USD/kW below), 2016 USD; dry sorbent injection not covered; no small-boiler equation")
+row(unit="Digestate dewatering", item="Decanter centrifuge (continuous scroll solid bowl)", parameter="purchased cost",
+    cost_form="Cp = 68,040 S^0.50 (S = solids, short tons/h; 2 to 40; CE 567)", exponent=0.5,
+    source="Seider W.D. et al. (2017) Product and Process Design Principles, 4th ed., Wiley, Ch. 16 (as quoted in BioSTEAM source code; book not in library)",
+    status="pending", notes="to add the book to confirm table, page and coefficients; HADES digestate solids (0.1-1 t/h) are below the range")
+row(unit="Digestate dewatering", item="Centrifuge, sludge dewatering", parameter="purchased and installed cost", value=215000, uom="USD",
+    size_parameter="dry solids", size_unit="kg/h", ref_size=42.5, currency="USD",
+    source="US EPA (2000) Biosolids Technology Fact Sheet: Centrifuge Thickening and Dewatering, EPA 832-F-00-053", location="Costs section",
+    status="official", notes="750 lb solids/day in an 8 h shift (about 42.5 kg DS/h): about 215,000 USD; installed in an existing building with polymer feed and odour control about 650,000 USD; cost year not stated (about 2000); O&M 65-209 USD/dry ton")
 row(unit="Prices", item="Hydrochar heat", parameter="valuation", value="avoided fuel at the province's heat mix price",
     status="assumption", notes="consistent with the LCA credit (D5, F27); needs fuel prices per province (coal, natural gas, oil, wood)")
 

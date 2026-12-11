@@ -112,9 +112,15 @@ def test_capital_per_FU_falls_with_capacity():
     assert large < small
 
 
-def test_upgrading_needs_index():
+def test_upgrading_reference_point():
+    # 500 Nm3/h -> 723,517 EUR (2018, CEPCI 603.1, Italy) in 2025 CAD.
+    exp = 723517 * 810.7 / 603.1 * 1.5782 * 1.00 / 1.14
+    assert te.upgrading_isbl_cad(500) == pytest.approx(exp)
+
+
+def test_escalate_rejects_missing_index():
     with pytest.raises(ValueError):
-        te.upgrading_isbl_cad(500)
+        te.escalate(1.0, None, "EUR")
 
 
 def test_htc_slurry_main_v5_rows():
