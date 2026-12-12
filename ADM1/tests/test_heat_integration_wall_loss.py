@@ -50,18 +50,18 @@ def test_wall_loss_scaling_with_hrt_and_capacity(sb):
     assert q(30, 63.0) / q(30, 21.9) == pytest.approx((63.0 / 21.9) ** (-1 / 3))
 
 
-def test_u_position_moves_wall_and_cover_only(sb):
+def test_u_values_metcalf_table_13_35(sb):
     hi = sb.hi
     old = hi.U_AD_POS
     try:
         hi.U_AD_POS = 0.0
-        assert hi.digester_U_values() == (0.6, 1.2, 1.7)
+        assert hi.digester_U_values() == pytest.approx((0.6, 1.2, 1.7))      # M&E Table 13-35, low ends
         lo = hi.digester_wall_loss(10.0, 30, dry_FU_kg=1000.0, capacity_t_DM_per_day=21.9)["Q_loss_MJ"]
         hi.U_AD_POS = 1.0
-        assert hi.digester_U_values() == pytest.approx((0.8, 1.6, 1.7))
+        assert hi.digester_U_values() == pytest.approx((0.8, 1.6, 2.85))     # high ends (floor: moist earth)
         up = hi.digester_wall_loss(10.0, 30, dry_FU_kg=1000.0, capacity_t_DM_per_day=21.9)["Q_loss_MJ"]
         hi.U_AD_POS = 0.5
-        assert hi.digester_U_values() == pytest.approx((0.7, 1.4, 1.7))
+        assert hi.digester_U_values() == pytest.approx((0.7, 1.4, 2.275))
         assert lo < up
     finally:
         hi.U_AD_POS = old

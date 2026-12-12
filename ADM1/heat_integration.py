@@ -63,10 +63,9 @@ REFERENCES
     (https://www.aht-cleantec.com/en/produkte/hydrochar-production/):
     hydrochar mechanically dewatered to up to 70 % DM.
 [9] Zhang, Y. (2013). Anaerobic digestion system: energy balance. VALORGAS
-    summer school, lecture 13, University of Southampton. U values (W/m2/C)
-    reproducing the Metcalf & Eddy table: insulated concrete wall 0.6-0.8,
-    concrete floor on dry earth 1.7, fixed concrete cover with 25 mm
-    insulation 1.2-1.6.
+    summer school, lecture 13, University of Southampton. Reproduces the
+    Metcalf & Eddy U table; the values are now cited to [5], Table 13-35,
+    read directly (log F55).
 [10] Tanczuk, M., Kostowski, W. (2021). Technical, energetic and economic
     optimization analysis of selection of heat source for municipal sewage
     sludge dryer. Energies 14, 316. Belt dryer: 1 kWh of heat and 0.085 kWh of
@@ -166,9 +165,10 @@ T_SEP_RANGE_C = (60.0, 80.0)
 # ---- Digester --------------------------------------------------------------
 # Wall, floor and roof losses as a fraction of the sensible heat needed to
 # bring the inflow from T_AMB_C to T_DIG_C. 0.2 is what digester_wall_loss()
-# (Metcalf & Eddy U values [5, 9], insulated tank) gives for a plant treating
-# about 10 t of dry matter per day; the fraction scales with capacity^(-1/3).
-# Model default; range 0.1-0.3.
+# (Metcalf & Eddy U values [5], insulated tank, floor on dry earth) gives for
+# a plant treating about 10 t of dry matter per day; the fraction scales with
+# capacity^(-1/3). Model default (Paper 1, main_v1 to main_v5); range 0.1-0.3.
+# Replaced by the U x A x dT loss itself with ad_loss_method "ua" (log F55).
 F_LOSS_AD = 0.2
 F_LOSS_AD_RANGE = (0.1, 0.3)
 
@@ -180,18 +180,22 @@ PLANT_CAPACITY_T_DM_PER_DAY = 10.0
 # Tank shape: vertical cylinder, height / diameter.
 DIGESTER_H_OVER_D = 1.0
 
-# U values (W/m2/K), middle of the ranges in [9]; insulated wall and cover.
-# TO VERIFY (log F55): [9] reproduces the Metcalf & Eddy table [5]; neither
-# was reopened in the 2026-12-11 check (Southampton server behind a VPN;
-# Metcalf & Eddy 5th ed. has no PDF in the library). A web search extract of
-# [9] shows wall 0.6-0.8 and floor 1.7; the cover range is unconfirmed.
-U_WALL_RANGE_W_M2K = (0.6, 0.8)    # concrete wall 300 mm above ground, INSULATED
-U_ROOF_RANGE_W_M2K = (1.2, 1.6)    # fixed concrete cover 100 mm + 25 mm insulation
-U_FLOOR_W_M2K = 1.7   # concrete floor 300 mm on dry earth (single value)
-# Position (0-1) of the wall and cover U values in their ranges, sampled when
-# the digester loss is computed by U x A x dT (ad_loss_method "ua", log F55):
-# 0 = both at the low end, 1 = both at the high end; 0.5 = mid-range (0.7, 1.4).
-# The floor has a single value in [9] and stays fixed.
+# U values (W/m2/K) from Metcalf & Eddy [5], Table 13-35, p. 1526 ("Typical
+# values for the overall coefficients of heat transfer for computing digester
+# heat losses", adapted in part from U.S. EPA 1979), read 2026-12-11 (log F55):
+#   wall: plain concrete above ground, 300 mm thick with insulation 0.6-0.8
+#   cover: fixed concrete, 100 mm, insulated with 25 mm insulating board 1.2-1.6
+#   floor: plain concrete 300 mm in contact with dry earth 1.7, moist earth 2.85
+# Floor range dry to moist earth: [5], p. 1526, "if the groundwater level is
+# not known, it may be assumed that ... the bottom is saturated earth", so the
+# moist value is the book's default for an unknown site and dry earth the low
+# end. Radiation is included in these coefficients ([5], p. 1527).
+U_WALL_RANGE_W_M2K = (0.6, 0.8)
+U_ROOF_RANGE_W_M2K = (1.2, 1.6)
+U_FLOOR_RANGE_W_M2K = (1.7, 2.85)
+# Position (0-1) of the three U values in their ranges, sampled when the
+# digester loss is computed by U x A x dT (ad_loss_method "ua", log F55):
+# 0 = all at the low end, 1 = all at the high end. Central 0.5 = (0.7, 1.4, 2.275).
 U_AD_POS = 0.5
 U_AD_POS_RANGE = (0.0, 1.0)
 
@@ -199,9 +203,8 @@ U_AD_POS_RANGE = (0.0, 1.0)
 def digester_U_values():
     """(U_wall, U_roof, U_floor) in W/m2/K at the position U_AD_POS."""
     u = float(U_AD_POS)
-    w = U_WALL_RANGE_W_M2K[0] + u * (U_WALL_RANGE_W_M2K[1] - U_WALL_RANGE_W_M2K[0])
-    r = U_ROOF_RANGE_W_M2K[0] + u * (U_ROOF_RANGE_W_M2K[1] - U_ROOF_RANGE_W_M2K[0])
-    return w, r, U_FLOOR_W_M2K
+    return tuple(lo + u * (up - lo) for lo, up in
+                 (U_WALL_RANGE_W_M2K, U_ROOF_RANGE_W_M2K, U_FLOOR_RANGE_W_M2K))
 # Temperature of the Pathway A dilution water. None: tap water at T_AMB_C.
 T_DILUTION_C = None
 
@@ -391,8 +394,10 @@ def digester_wall_loss(V_in_m3_per_FU, HRT_days, dry_FU_kg,
     balance when ad_duty gets `wall` (ad_loss_method "ua", log F55);
     otherwise the check behind the default loss fraction F_LOSS_AD (see
     tests/test_heat_integration_wall_loss.py). Assumptions: all surfaces lose
-    heat to air at T_AMB_C (no ground temperature for the floor), annual mean
-    temperatures, no pipe or gas-space losses, H/D = DIGESTER_H_OVER_D.
+    heat to T_AMB_C (annual mean air temperature, also taken for the earth
+    under the floor; [5] p. 1526 uses separate earth temperatures for design
+    winter conditions), no pipe or gas-space losses, H/D = DIGESTER_H_OVER_D,
+    tank above ground (insulated wall) on earth (floor).
 
     Step by step (all per PLANT, then divided by FU per day):
       n_FU_per_day = capacity (t DM/day) x 1000 / dry_FU_kg
