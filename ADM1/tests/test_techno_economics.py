@@ -179,3 +179,12 @@ def test_heat_mix_price_bounds_and_missing_gas():
         assert min(parts) <= te.heat_mix_price_cad_per_MJ(pr, g) <= max(parts)
     for pr in ("PE", "NL", "YT"):
         assert math.isnan(te.heat_mix_price_cad_per_MJ(pr, None))
+
+
+def test_borrowed_gas_price_no_network():
+    # log F54: NL, PE take the ATL mean (NS, NB), YT takes BC.
+    assert te.GAS_CAD_GJ["PE"] == pytest.approx((17.01 + 15.52) / 2) == te.GAS_CAD_GJ["NL"]
+    assert te.GAS_CAD_GJ["YT"] == te.GAS_CAD_GJ["BC"]
+    assert te.GAS_RANGE["NL"] == (12.93, 18.03)
+    for pr in ("NL", "PE", "YT"):
+        assert te.heat_mix_price_cad_per_MJ(pr, te.GAS_CAD_GJ[pr]) > 0

@@ -570,10 +570,18 @@ ELEC_CAD_KWH = {"QC": 0.0825, "ON": 0.1620, "AB": 0.0882, "MB": 0.0668,
 # High Use + default supply price (proxy); SK SaskEnergy Small Industrial; MB
 # Centra High Volume Firm; NB Liberty Contract General Service; NS Eastward
 # General Service without the federal charge (zero from April 2025). Federal
-# fuel charge Jan-Mar 2025 and sales taxes excluded. NL, PE, YT: no gas
-# network (None).
+# fuel charge Jan-Mar 2025 and sales taxes excluded.
 GAS_CAD_GJ = {"ON": 6.32, "QC": 11.86, "BC": 8.52, "AB": 2.46, "SK": 4.47,
-              "MB": 3.61, "NB": 15.52, "NS": 17.01, "NL": None, "PE": None, "YT": None}
+              "MB": 3.61, "NB": 15.52, "NS": 17.01}
+# NL, PE, YT have no gas network. The LCA still burns natural gas there (NG
+# boiler, and natural gas in the ATL and BC_TER heat mixes), so the cost uses
+# the gas price of the same NRCan region as the heat mix (hydrochar_enduse.
+# PROVINCE_TO_HEAT_MIX_REGION): NL, PE = mean of NS and NB (ATL); YT = BC
+# (BC_TER). Assumption, flagged (log F54): a plant there would burn oil or
+# propane, dearer per GJ (EIA proxies 22.4 and 11.4 CAD/GJ, F52).
+GAS_BORROWED = {"NL": ("NS", "NB"), "PE": ("NS", "NB"), "YT": ("BC",)}
+for _p, _src in GAS_BORROWED.items():
+    GAS_CAD_GJ[_p] = sum(GAS_CAD_GJ[k] for k in _src) / len(_src)
 # Biomethane: LHV 35.8 MJ/Nm3 (system_builder.LHV_biomethane); RNG price
 # 36.34 CAD/GJ = BC regulated maximum FY 2025/26 (upper bound; tea_cost_data).
 LHV_CH4_GJ_PER_M3 = 0.0358
@@ -898,7 +906,8 @@ def energy_and_revenue_per_FU(row, province, heat_config, rng_cad_gj=RNG_CAD_PER
         rev_biomethane=_f(row, "biomethane_m3", 0.0) * LHV_CH4_GJ_PER_M3 * rng_cad_gj,
         rev_hydrochar_heat=float(row["MJ_hydrochar"]) * heat_mix_price_cad_per_MJ(province, g),
         elec_kWh=e_kWh, gas_heat_MJ=gas_MJ, water_m3=w, wastewater_m3=ww,
-        flags=fl1 + fl2 + ("" if g is not None else "no gas price in this province; "))
+        flags=fl1 + fl2 + ("" if g is not None else "no gas price in this province; ")
+        + ("gas price borrowed from the heat-mix region (no network); " if province in GAS_BORROWED else ""))
     return out
 
 
@@ -920,6 +929,9 @@ ELEC_RANGE = {"QC": (0.0583, 0.0971), "ON": (0.1280, 0.1727), "AB": (0.0802, 0.1
               "NL": (0.1115, 0.1214), "YT": (0.2760, 0.3094)}
 GAS_RANGE = {"ON": (5.75, 6.96), "QC": (8.97, 12.47), "BC": (8.33, 8.72), "AB": (1.27, 3.94),
              "SK": (4.47, 5.21), "MB": (2.99, 4.10), "NB": (12.93, 16.73), "NS": (16.69, 18.03)}
+# borrowed prices (log F54): the lowest low and highest high of the source provinces
+for _p, _src in GAS_BORROWED.items():
+    GAS_RANGE[_p] = (min(GAS_RANGE[k][0] for k in _src), max(GAS_RANGE[k][1] for k in _src))
 WAGE_RANGE = {"CA": (26.50, 52.00), "NL": (25.00, 47.00), "PE": (25.32, 48.75), "NS": (23.39, 37.77),
               "NB": (30.29, 35.00), "QC": (24.00, 48.30), "ON": (30.00, 53.00), "MB": (23.61, 44.39),
               "SK": (22.99, 49.72), "AB": (29.00, 52.00), "BC": (28.80, 42.50), "YT": (26.24, 52.44)}

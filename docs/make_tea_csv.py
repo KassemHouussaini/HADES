@@ -495,6 +495,11 @@ row(unit="Prices", item="Heat-mix fuel per MJ heat (ecoinvent 3.12 CA-QC heat da
     source="ecoinvent 3.12 cut-off, exchange amounts x 'heating value, net' (propane: gross 50.38 MJ/kg); wood LHV oven-dry 19.1 MJ/kg from the comment of 'heat production, softwood chips from forest, at furnace 5000kW, state-of-the-art 2014' (CH)",
     status="assumption", notes="net to gross x 1/0.95 (IEA/OECD/Eurostat 2005, used for coal in hydrochar_enduse), extended to oil, coke and wood (assumption); wood priced on the LCA's allocated input")
 
+row(unit="Prices", item="Natural gas where there is no network (NL, PE, YT)", parameter="price borrowed from the heat-mix region",
+    value="NL, PE 16.27 (mean of NS 17.01 and NB 15.52; range 12.93-18.03); YT 8.52 (BC; range 8.33-8.72)", uom="CAD/GJ",
+    currency="CAD", status="assumption",
+    notes="log F54: the LCA burns natural gas there (NG boiler; gas in the ATL and BC_TER heat mixes); a real plant would burn oil or propane")
+
 w = csv.DictWriter(open(sys.argv[1], "w", newline="", encoding="utf-8"), fieldnames=COLS)
 w.writeheader()
 w.writerows(R)

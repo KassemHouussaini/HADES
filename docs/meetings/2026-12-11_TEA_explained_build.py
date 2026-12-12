@@ -205,9 +205,9 @@ tbox(s, 6.8, 4.45, 5.8, 1.2, "Without cost, 50 d always wins. With cost, 30 or 4
 # 3. Phases
 s = content("What was done, phase by phase")
 ph = [("Phase 0", "Literature", "TEA papers in your Zotero (HTC, AD, upgrading), textbooks (Towler, Turton, Seider)", TEAL),
-      ("Phase 1", "Cost data", "Cost table (152 lines, each with source and page), plant sizes, official 2025 prices", GREEN),
+      ("Phase 1", "Cost data", "Cost table (162 lines, each with source and page), plant sizes, official 2025 prices", GREEN),
       ("Phase 2", "Design note", "Every cost equation written out, two pre-checks on main_v5", ORANGE),
-      ("Phase 3", "Code and first results", "Cost module, 28 tests reproducing published numbers, cost in steps 13b, 13, 14", RED)]
+      ("Phase 3", "Code and first results", "Cost module, 38 tests reproducing published numbers, cost in steps 13b, 13, 14", RED)]
 for k, (a, b, c, col) in enumerate(ph):
     x = 0.6 + k * 3.1
     box(s, x, 1.7, 2.8, 0.75, fill=col, text=[[(a, {"bold": True, "size": 14, "color": "FFFFFF"})],
@@ -217,7 +217,7 @@ for k, (a, b, c, col) in enumerate(ph):
     if k < 3:
         arrow(s, x + 2.82, 1.95, 0.26, 0.3)
 tbox(s, 0.6, 5.0, 12.0, 1.0, [
-    "Everything is on GitHub (branch paper2-dev, commits titled [TEA]) and recorded in the decision log, F40 to F50.",
+    "Everything is on GitHub (branch paper2-dev, commits titled [TEA]) and recorded in the decision log, F40 to F54.",
     "Nothing in ADM1, the balances or the LCA was changed: cost is computed after the sweep, from what the rows store."],
     size=14, color=GREY)
 
@@ -267,7 +267,7 @@ s = content("Prices and economic basis (2025 CAD)")
 cards = [("810.7", "CEPCI 2025", "cost index used to bring old prices to 2025", TEAL),
          ("1.40 / 1.58", "CAD per USD / EUR", "Bank of Canada, 2025 averages", TEAL),
          ("6.7 to 31", "c/kWh electricity", "Hydro-Quebec 2025 comparison; Yukon tariff", GREEN),
-         ("1.6 to 17", "CAD/GJ natural gas", "each utility's 2025 rates, plant-sized customer", GREEN),
+         ("2.5 to 17", "CAD/GJ natural gas", "each utility's 2025 rates; NL, PE, YT borrow their region's", GREEN),
          ("36.34", "CAD/GJ biomethane", "BC regulated maximum: an upper bound", ORANGE),
          ("31.6 to 41", "CAD/h operator wage", "Job Bank, by province", ORANGE)]
 for k, (big, lab, sub, col) in enumerate(cards):
@@ -277,6 +277,25 @@ for k, (big, lab, sub, col) in enumerate(cards):
                                               [(sub, {"size": 13, "color": GREY})]], align=PP_ALIGN.CENTER)
 tbox(s, 0.6, 6.4, 12.1, 0.5, "Discount rate 7 %, lifetime 25 years, maintenance 5 %: your central values; the source ranges are sampled (slide 10).",
      size=13, color=GREY)
+
+# 7b. Hydrochar heat
+s = content("Hydrochar heat is sold at the price of the heat it replaces")
+tbox(s, 0.6, 1.6, 5.9, 4.6, [
+    [("Same fuels as the LCA credit", {"bold": True, "color": TEAL, "size": 17})],
+    "Each province's industrial heat mix (NRCan 2023): gas, wood, oil, coal and coke, propane.",
+    "Fuel burned per MJ of heat: the same ecoinvent boilers the LCA uses.",
+    [("Prices", {"bold": True, "color": TEAL, "size": 17})],
+    "Natural gas: each province's utility rate.",
+    "Oil, coal, coke, propane, wood: no official Canadian industrial price, so US EIA industrial prices (2024-2025), flagged as stand-ins.",
+    [("Wood is priced on the fuel the LCA assigns to heat in a wood CHP plant: cheap.", {"color": GREY})]],
+    size=14, space=5)
+rows = [["CAD per GJ of heat", "Heat mix", "Gas only"],
+        ["QC", "11.8", "12.9"], ["ON", "11.8", "6.9"], ["AB", "4.7", "2.7"], ["BC", "10.1", "9.3"],
+        ["NS", "12.8", "18.5"], ["NB", "12.5", "16.9"], ["MB", "7.0", "3.9"], ["SK", "6.8", "4.9"],
+        ["NL, PE", "12.7", "16.3 *"], ["YT", "10.1", "8.5 *"]]
+table(s, 7.0, 1.6, 5.7, 4.3, rows, [2.5, 1.6, 1.6], size=13)
+tbox(s, 7.0, 6.0, 5.7, 0.7, "* no gas network: the region's gas price (NS and NB mean; BC). Oil, coke and propane raise the price in ON, AB, MB, SK; wood lowers it in NS, NB.",
+     size=11, color=GREY)
 
 # 8. Plant size
 s = content("Plant size changes the cost per tonne, not the LCA")
@@ -314,115 +333,102 @@ tbox(s, 0.6, 5.0, 12.1, 1.3, [
 # Section 2
 section(2, "How cost enters the optimisation", "Steps 13b, 13 and 14, with a worked example")
 
-# 11. Step 13b example
-s = content("Step 13b: one design per pathway, now chosen on four scores")
-rows = [["Design", "GWP (kg CO2 eq)", "Human health", "Ecosystem", "Cost (CAD/t DM)"],
-        ["B at 30 d", "-120", "5.00", "2.0", "40"],
-        ["B at 40 d", "-126", "4.90", "2.0", "49"],
-        ["B at 50 d", "-129", "4.85", "2.0", "58"]]
-table(s, 0.6, 1.7, 7.6, 1.9, rows, [1.6, 1.6, 1.5, 1.3, 1.6], size=14)
-tbox(s, 0.6, 3.75, 7.6, 0.5, "Illustrative numbers: averages over the 100 samples for one case.", size=12, color=GREY)
-tbox(s, 8.6, 1.7, 4.1, 4.4, [
-    [("1. Keep the designs that are not beaten on every score", {"bold": True})],
-    "Here all three stay: B50 is greenest, B30 cheapest.",
-    [("2. Score how much worse each design is than the best, per objective", {"bold": True})],
-    "This is the \"regret\" (next slide).",
-    [("3. Keep the design whose worst regret is smallest", {"bold": True})],
-    "Never the best on everything, never far from the best on anything. No weights between cost and environment."],
+# 11. Step 13b, real example
+s = content("Step 13b: one design per pathway, on four scores")
+rows = [["B design (T, HTC min, digester d)", "Cost CAD/t DM", "GWP", "Health", "Ecosyst.", "Cost"],
+        ["180, 60, 50", "352.5", "0.0", "0.0", "0.0", "4.7"],
+        ["180, 60, 40", "338.0", "0.9", "1.1", "0.9", "2.8"],
+        ["180, 60, 30", "325.7", "2.0", "2.4", "2.0", "1.2"],
+        ["200, 60, 30", "322.4", "3.1", "3.1", "3.0", "0.7"],
+        ["220, 60, 30", "316.9", "6.2", "5.6", "6.1", "0.0"]]
+table(s, 0.6, 1.7, 8.0, 2.7, rows, [2.9, 1.3, 0.95, 0.95, 0.95, 0.95], size=13)
+tbox(s, 0.6, 4.45, 8.0, 0.6, "Real main_v5 numbers: food waste, Quebec, all heat from gas, medium plant; 5 of the 18 designs. "
+     "Right four columns: % worse than the best design on that score.", size=12, color=GREY)
+tbox(s, 9.0, 1.7, 3.7, 4.6, [
+    [("1. Score each design", {"bold": True})],
+    "How far from the best, in % (your F35 scale; cost divided by the cost before sales).",
+    [("2. Combine the scores", {"bold": True})],
+    "Weighted sum (next slides).",
+    [("3. Pick the lowest", {"bold": True})],
+    "One design per pathway and cell. Then step 13 compares A and B there, sample by sample."],
     size=14, space=6)
-box(s, 0.6, 4.4, 7.6, 1.6, fill=LIGHT, text=[
-    [("Then step 13 compares A and B at their chosen designs, sample by sample: ", {"size": 15}),
-     ("\"A cheaper in 15 % of samples\" = robust B on cost", {"size": 15, "bold": True, "color": NAVY})],
-    [("Step 14 finds rules for the uncertain cases, e.g. \"B cheaper when the plant is above X t/day\".", {"size": 15})]],
+box(s, 0.6, 5.2, 8.0, 1.1, fill=LIGHT, text=[
+    [("All 18 designs are within 7 % of the best on every score: ", {"size": 15, "bold": True, "color": NAVY}),
+     ("the design choice moves cost by at most 52 CAD/t here; A vs B matters more.", {"size": 15})]],
     anchor=MSO_ANCHOR.MIDDLE)
 
-# 12. Regret
-s = content("The open question: how to measure \"how much worse\"")
-box(s, 0.6, 1.65, 5.9, 0.6, fill=TEAL, text="Relative regret (your F35 choice)", size=17, bold=True, color="FFFFFF")
-tbox(s, 0.6, 2.35, 5.9, 2.1, [
-    "Worse by what share of the best value.",
-    "GWP: B30 is (129 - 120) / 129 = 7 % worse than B50.",
-    "Keeps real sizes: a 4 % spread counts as 4 %, a 30 % spread as 30 %.",
-    [("Breaks for cost near zero: ", {"bold": True, "color": RED}),
-     ("if the best design nets 2 CAD/t, a design at 11 is 450 % worse.", {})]],
+# 12. Regret vs weights
+s = content("Why the weighted sum replaces regret")
+box(s, 0.6, 1.65, 5.9, 0.6, fill=GREY, text="Minimax regret (before)", size=17, bold=True, color="FFFFFF")
+tbox(s, 0.6, 2.35, 5.9, 2.3, [
+    "Keeps the design whose worst score is least bad.",
+    "Built to find the balanced design: it rarely picks an edge when cost and environment disagree.",
+    "In the example: 180, 60, 30 (worst score 2.4 %).",
+    [("For B it picked 40 d in 57 of 96 cells: always the middle.", {"bold": True, "color": RED})]],
     size=14, bullets=True, space=5)
-box(s, 6.8, 1.65, 5.9, 0.6, fill=ORANGE, text="Range regret (option a, accepted in F46)", size=17, bold=True, color="FFFFFF")
-tbox(s, 6.8, 2.35, 5.9, 2.1, [
-    "Best design = 0, worst design = 1, for each objective.",
-    "GWP: B30 = 1, B40 = 0.33, B50 = 0.",
-    "Works with negative costs.",
-    [("Inflates small differences: ", {"bold": True, "color": RED}),
-     ("a 4 % GWP spread weighs as much as a 30 % ecosystem spread. That is why F35 chose relative.", {})]],
+box(s, 6.8, 1.65, 5.9, 0.6, fill=TEAL, text="Weighted sum (now, your choice)", size=17, bold=True, color="FFFFFF")
+tbox(s, 6.8, 2.35, 5.9, 2.3, [
+    "Score = w x cost score + (1 - w) x mean of the three impact scores.",
+    "Run at w = 0.2, 0.5 and 0.8 and reported side by side.",
+    "In the example: w 0.2 picks 50 d (greenest), 0.5 picks 30 d at 180 °C, 0.8 picks 30 d at 200 °C.",
+    [("You see how the choice moves with the value given to cost.", {"bold": True, "color": GREEN})]],
     size=14, bullets=True, space=5)
-box(s, 0.6, 4.75, 12.1, 1.5, fill=LIGHT, line=GREEN, text=[
-    [("Fix for relative regret: ", {"bold": True, "size": 16, "color": GREEN}),
-     ("divide the cost difference by the cost before sales (gross cost), which is always positive.", {"size": 16})],
-    [("Same example: best gross cost 400 CAD/t, design at 9 CAD/t more: 2.3 % worse instead of 450 %.", {"size": 15})]],
-    anchor=MSO_ANCHOR.MIDDLE)
-
-# 13. Recommendation
-s = content("Recommendation: keep relative regret, scale cost by its gross cost")
-recs = [("Consistent with F35", "The three impacts keep the method you chose and justified; only cost gets a safe scale.", TEAL),
-        ("No inflated spreads", "A small difference stays small, for impacts and for cost.", GREEN),
-        ("Works with net revenue", "Gross cost stays positive even when sales exceed costs.", ORANGE)]
-for k, (a, b, col) in enumerate(recs):
-    x = 0.6 + k * 4.1
-    box(s, x, 1.7, 3.8, 0.6, fill=col, text=a, size=16, bold=True, color="FFFFFF", align=PP_ALIGN.CENTER)
-    box(s, x, 2.35, 3.8, 1.3, fill=LIGHT, text=b, size=14, anchor=MSO_ANCHOR.TOP)
-rows = [["Medium plants, main_v5", "Relative + gross scale", "Range"],
-        ["A cells choosing 200 °C (of 132)", "12", "44"],
-        ["B cells choosing 30 d", "23", "48"],
-        ["Impact verdicts (robust A / B / uncertain, GWP)", "10 / 94 / 28", "8 / 95 / 29"]]
-table(s, 0.6, 4.0, 12.1, 1.9, rows, [6.1, 3.0, 3.0], size=14)
-tbox(s, 0.6, 6.1, 12.1, 0.6, "Both are computed; the verdicts barely change, the chosen designs do.", size=14, color=GREY)
+box(s, 0.6, 4.9, 12.1, 1.35, fill=LIGHT, line=TEAL, text=[
+    [("For the paper: ", {"bold": True, "size": 16, "color": TEAL}),
+     ("if A or B wins at all three weights, the verdict does not depend on how much cost matters. "
+      "If it changes, report the weight where it flips.", {"size": 16})],
+    [("Regret stays as a check in the supplementary material. Known limit of the weighted sum: it can skip good middle designs.",
+      {"size": 13, "color": GREY})]], anchor=MSO_ANCHOR.MIDDLE)
 
 # Section 3
 section(3, "First results on main_v5", "Provisional: A's digester and the upgrading unit are not costed yet")
 
 # 15. HRT chart
-s = content("Cost moves B's digester off the 50-day edge")
+s = content("The value given to cost decides B's digester time")
 cd = CategoryChartData()
 cd.categories = ["30 d", "40 d", "50 d"]
-cd.add_series("Without cost", (0, 0, 132))
-cd.add_series("With cost, relative", (23, 29, 80))
-cd.add_series("With cost, range", (48, 12, 72))
-gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.6), Inches(1.6), Inches(7.6), Inches(4.6), cd)
+for name, v in (("Environment only", (0, 0, 96)), ("w 0.2", (5, 1, 90)), ("w 0.5", (51, 15, 30)),
+                ("w 0.8", (88, 2, 6)), ("Regret", (29, 57, 10))):
+    cd.add_series(name, v)
+gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.6), Inches(1.6), Inches(8.0), Inches(4.7), cd)
 ch = gf.chart
-ch.has_title = True; ch.chart_title.text_frame.text = "B cells by chosen retention time (medium plants, 132 cells)"
+ch.has_title = True; ch.chart_title.text_frame.text = "B cells by chosen retention time (medium plants, 96 costed cells)"
 ch.chart_title.text_frame.paragraphs[0].runs[0].font.size = Pt(14)
 ch.has_legend = True; ch.legend.position = XL_LEGEND_POSITION.BOTTOM; ch.legend.include_in_layout = False
 ch.legend.font.size = Pt(12)
-for ser, col in zip(ch.series, (GREY, TEAL, ORANGE)):
+for ser, col in zip(ch.series, (GREEN, TEAL, NAVY, ORANGE, GREY)):
     ser.format.fill.solid(); ser.format.fill.fore_color.rgb = rgb(col)
 pl = ch.plots[0]; pl.has_data_labels = True
-pl.data_labels.font.size = Pt(12); pl.data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
+pl.data_labels.font.size = Pt(11); pl.data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
 ch.value_axis.has_major_gridlines = False; ch.value_axis.tick_labels.font.size = Pt(12)
 ch.category_axis.tick_labels.font.size = Pt(12)
-tbox(s, 8.6, 1.8, 4.1, 4.4, [
+tbox(s, 9.0, 1.8, 3.7, 4.5, [
     [("Without cost, every B cell picks 50 d.", {"bold": True})],
-    "With cost, 40 to 60 of 132 cells pick 30 or 40 d.",
-    "For A, 200 °C goes from 2 cells to 12 (relative) or 44 (range).",
-    [("The best design is leaving the grid edge, so the next run needs 15 to 25 d for B and 120 min for HTC.", {"bold": True, "color": NAVY})]],
-    size=15, bullets=True, space=8)
+    "w 0.2 keeps 50 d; w 0.8 moves to 30 d; w 0.5 splits.",
+    "A: w 0.8 moves A from 180 to 200 °C in 54 of 96 cells.",
+    [("50 d is the environmental optimum and 30 d the cost optimum: the next run keeps both and adds 15 to 25 d.",
+      {"bold": True, "color": NAVY})]],
+    size=14, bullets=True, space=8)
 
 # 16. Verdicts
-s = content("Cost verdicts, medium plants (5 provinces so far)")
+s = content("Cost verdicts, medium plants (8 provinces)")
 rows = [["Waste", "Robust B", "Uncertain", "Robust A", "Why"],
-        ["Food waste", "15", "0", "0", "B sells about 440 CAD/t DM of biomethane"],
-        ["OFMSW", "15", "0", "0", "same reason"],
-        ["Sewage sludge", "4", "11", "0", "less methane, closer race"],
-        ["Dairy manure", "0", "2", "13 *", "* probably an artefact: A's digester is not costed"]]
+        ["Food waste", "24", "0", "0", "B sells about 440 CAD/t DM of biomethane"],
+        ["OFMSW", "24", "0", "0", "same reason"],
+        ["Sewage sludge", "8", "16", "0", "less methane, closer race"],
+        ["Dairy manure", "0", "4", "20 *", "* probably an artefact: A's digester is not costed"]]
 table(s, 0.6, 1.7, 12.1, 2.6, rows, [2.2, 1.3, 1.3, 1.3, 6.0], size=14)
-tbox(s, 0.6, 4.6, 12.1, 1.8, [
-    "Provinces with a cost verdict: AB, MB, NS, ON, SK (60 of 132 cells). Water or sewer rates are still missing for QC, BC, NB, PE, NL, YT.",
+tbox(s, 0.6, 4.6, 12.1, 1.9, [
+    "Designs chosen with regret (run before the switch); the weighted-sum run comes with the next sweep.",
+    "QC, BC, NB added by the water and sewer averages; NL, PE, YT now have a borrowed gas price and enter next run (132 cells).",
     "Robust = A (or B) cheaper in at least 80 % of the 100 samples, as for the impacts.",
     "Adding A's digester can only raise A's cost: food waste and OFMSW will stay robust B."], size=15, bullets=True, space=8)
 
 # 17. Caveats
 s = content("What these first results do not include yet")
-cav = [("Not costed on main_v5", "A's digester and the upgrading unit: main_v5 does not store their size. The next run does.", RED),
+cav = [("Not costed on main_v5", "A's digester and the upgrading unit: main_v5 does not store their size. The next run does (checked).", RED),
        ("Raw impacts", "The impacts are the raw rows, without the corrections of steps 9 to 12.", ORANGE),
-       ("Hydrochar heat price", "Valued at natural gas for now; switching to the LCA's heat mix by province (your decision today).", ORANGE),
+       ("US fuel prices", "Oil, coal, coke, propane and wood priced with US industrial prices, flagged.", ORANGE),
        ("Biomethane price", "BC regulated maximum, an upper bound: B's advantage may be overstated.", TEAL)]
 for k, (a, b, col) in enumerate(cav):
     y = 1.7 + k * 1.15
@@ -433,30 +439,46 @@ for k, (a, b, col) in enumerate(cav):
 section(4, "Decisions and next steps", "What is settled, what I need from you")
 
 # 19. Decisions
-s = content("Your decisions so far, and the one left")
-done = ["Gate fees out; 2025 CAD; biomethane at the RNG offtake price",
-        "Reactor as a stainless pressure vessel (Towler)",
-        "Digester exponent 0.6 (fitted on 16 European plants)",
-        "Discount 7 %, lifetime 25 years, maintenance 5 %",
+s = content("Your decisions so far, and what is left")
+done = ["Gate fees out; 2025 CAD; reactor as a stainless pressure vessel",
+        "Digester exponent 0.6; discount 7 %, 25 years, maintenance 5 %",
         "CEPCI 2025 = 810.7; public official prices may be used",
-        "Flue gas: EPA NOx equations extended down",
-        "Hydrochar heat priced like the LCA's heat mix",
-        "Missing water and sewer rates: quick search, else averages"]
+        "Hydrochar heat at the LCA heat mix, US prices flagged",
+        "Missing water and sewer rates: averages",
+        "NL, PE, YT: the region's gas price",
+        "Design choice: weighted sum, w = 0.2, 0.5, 0.8"]
 box(s, 0.6, 1.6, 6.3, 0.55, fill=GREEN, text="Settled", size=16, bold=True, color="FFFFFF")
 tbox(s, 0.6, 2.25, 6.3, 4.2, done, size=14, bullets=True, space=4)
-box(s, 7.3, 1.6, 5.4, 0.55, fill=ORANGE, text="To decide", size=16, bold=True, color="FFFFFF")
-box(s, 7.3, 2.25, 5.4, 3.0, fill=LIGHT, text=[
-    [("Regret in step 13b", {"bold": True, "size": 17})],
-    [("Recommended: relative regret (F35) for the three impacts, and cost divided by its gross cost.", {"size": 15})],
-    [("Alternative: range regret for all four (inflates small spreads).", {"size": 15, "color": GREY})]],
+box(s, 7.3, 1.6, 5.4, 0.55, fill=ORANGE, text="Left", size=16, bold=True, color="FFFFFF")
+box(s, 7.3, 2.25, 5.4, 3.6, fill=LIGHT, text=[
+    [("Next sweep grid (you)", {"bold": True, "size": 16})],
+    [("Recommended: T 180/200/220, HTC 60/120/240 min, B 15 (if stable) to 50 d.", {"size": 14})],
+    [("Wall losses that grow with retention time (F38)", {"bold": True, "size": 16})],
+    [("Not in the code yet: decide before the run.", {"size": 14})],
+    [("Supervisors", {"bold": True, "size": 16})],
+    [("US fuel prices, wood pricing, borrowed gas, biomethane low end.", {"size": 14})]],
     anchor=MSO_ANCHOR.TOP)
 
-# 20. Next steps
+# 20. Next sweep
+s = content("The next sweep: what changes from main_v5")
+rows = [["", "main_v5", "Next sweep (recommended)"],
+        ["HTC temperature", "180, 200, 220 °C", "same"],
+        ["HTC residence time", "60, 240 min", "60, 120, 240 min"],
+        ["B digester", "30, 40, 50 d", "15 (if ADM1 stable), 20, 25, 30, 40, 50 d"],
+        ["A digester", "30 d", "same"],
+        ["Stored per row", "LCA quantities only", "+ sizes for every unit (digesters, upgrading, centrate, exchangers)"],
+        ["Rows built", "main_v4 rows re-scored (ash, F36)", "fresh build with current code"],
+        ["Points (per sample and waste)", "24", "63 (about 2.6 times the run time)"]]
+table(s, 0.6, 1.6, 12.1, 3.9, rows, [3.2, 3.6, 5.3], size=14)
+tbox(s, 0.6, 5.7, 12.1, 0.9, "Same 100 samples, seed, wastes, provinces and heat configurations: the LCA results at the shared designs should match main_v5.",
+     size=14, color=GREY)
+
+# 21. Next steps
 s = content("Next steps")
-nx = [("1", "Heat-mix fuel prices", "oil, coal, propane, wood by province, to price hydrochar heat like the LCA", TEAL),
-      ("2", "Water and sewer", "missing cities searched; averages where none is found", TEAL),
-      ("3", "Next sweep (you)", "B at 15 to 40 d, HTC at 60, 120, 240 min; stores A's digester and upgrading size", ORANGE),
-      ("4", "Full costing", "both pathways complete, verdicts by province, waste and plant size; decision guide with cost", GREEN)]
+nx = [("1", "Next sweep (you)", "set the grid in main_sweep.ipynb under a new SWEEP_NAME and run", ORANGE),
+      ("2", "Full costing", "A's digester and upgrading included, all 11 provinces, 3 plant sizes", TEAL),
+      ("3", "Verdicts by weight", "steps 13b, 13, 14 at w = 0.2, 0.5, 0.8; regret as a check", GREEN),
+      ("4", "Supervisors", "confirm the flagged prices and assumptions", NAVY)]
 for k, (n, a, b, col) in enumerate(nx):
     x = 0.6 + k * 3.1
     c = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x + 1.0), Inches(1.75), Inches(0.8), Inches(0.8))
