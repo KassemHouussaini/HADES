@@ -71,6 +71,9 @@ hi = _load_by_path("p1_heat_integration", "heat_integration.py")
 hce = _load_by_path("p1_hydrochar_enduse", "hydrochar_enduse.py")
 ac = _load_by_path("p1_ad_characterization", "ad_characterization.py")
 bwl = _load_by_path("p1_bw_lookup", "bw_lookup.py")
+# plant capacities of the techno-economic layer (t DM/day), used to size the
+# digester for its wall loss when ctx.ad_loss_method == "ua" (log F55)
+TEA_CAPACITY = _load_by_path("p1_techno_economics", "techno_economics.py").CAPACITY
 get_flow = bwl.get_flow
 relocate_flow = bwl.relocate_flow
 _template_cats = bwl._template_cats
@@ -276,6 +279,11 @@ class SystemContext:
     # MJ heat delivered per MJ methane burned on site, relative to the natural
     # gas boiler of the credit (see HEAT SUPPLY below); 1.0 = Paper 1 convention
     own_biogas_heat_eff: float = 1.0
+    # Digester wall, roof and floor loss (log F55): None or "fraction" =
+    # F_LOSS_AD x inflow sensible heat (Paper 1); "ua" = U x A x dT of a tank
+    # sized from the point's inflow and HRT, at the feedstock's medium plant
+    # capacity (techno_economics.CAPACITY), heat_integration.digester_wall_loss.
+    ad_loss_method: Optional[str] = None
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -839,7 +847,7 @@ def build_ad_exchanges(ad_process, bios, ei, CH4_mass, NH3_mass, m_AD_in,
                         adm1_mode, PATHWAY, ad_elec, ad_heat,
                         wastewater_treat=None, digestate_mass=None,
                         dilution_water_m3=0.0, tap_water=None,
-                        T_AD_in_C=None, Q_rec_avail_MJ=0.0, heat_supply=None):
+                        T_AD_in_C=None, Q_rec_avail_MJ=0.0, heat_supply=None, ad_wall=None):
     f_fug_CH4 = 0.02          # 2 % of CH4 produced, threshold of Liebetrau et al. (2017)
     f_fug_NH3 = 0.05          # 5 % of gaseous NH3, model default (assumption)
     CH4_fug = CH4_mass * f_fug_CH4
@@ -857,7 +865,7 @@ def build_ad_exchanges(ad_process, bios, ei, CH4_mass, NH3_mass, m_AD_in,
     # AD electricity: 0.006 kWh per kg of digester inflow, derived from
     # Berglund and Boerjesson (2006), Table 5.
     e_elec_AD = 0.006
-    _ad = hi.ad_duty(m_AD_in, T_in_C=T_AD_in_C, Q_rec_avail_MJ=Q_rec_avail_MJ)
+    _ad = hi.ad_duty(m_AD_in, T_in_C=T_AD_in_C, Q_rec_avail_MJ=Q_rec_avail_MJ, wall=ad_wall)
     Q_heat_AD_MJ = _ad["Q_AD_util_MJ"]
     E_elec_AD_kWh = m_AD_in * e_elec_AD
 
@@ -1395,6 +1403,7 @@ SWEEP_HI_PARAMS = {
     "DRYER_SEC_TH_MJ_PER_KG": "DRYER_SEC_TH_RANGE",
     "T_SEP_C": "T_SEP_RANGE_C",
     "F_LOSS_AD": "F_LOSS_AD_RANGE",
+    "U_AD_POS": "U_AD_POS_RANGE",      # only with ad_loss_method "ua" (log F55)
 }
 
 
@@ -1935,6 +1944,24 @@ def _build_system(ctx: SystemContext,
         m_AD_in = m_feedstock_slurry
         digestate_mass = max(0, m_feedstock_slurry - CH4_mass - CO2_mass)
 
+    # Digester loss by U x A x dT (ctx.ad_loss_method "ua", log F55): tank
+    # liquid volume = inflow volume x HRT (CSTR), inflow volume = m_AD_in /
+    # 1000 kg/m3 (assumption: slurry density of water), at the feedstock's
+    # medium plant capacity (techno_economics.CAPACITY, t DM/day, the plant the
+    # cost layer reports as central). Basis: per 1000 kg as received, like
+    # m_AD_in (A: rescaled to 1000 kg by _scale_A; B: m_feedstock as received);
+    # dry mass of that basis = basis x (1 - WC).
+    _ad_wall = None
+    if (ctx.ad_loss_method or "fraction") == "ua":
+        if adm1_mode != "continuous":
+            raise ValueError("ad_loss_method 'ua' needs adm1_mode 'continuous' (HRT sets the tank volume)")
+        _cap = TEA_CAPACITY.get(ctx.feedstock_name, {}).get("medium", hi.PLANT_CAPACITY_T_DM_PER_DAY)
+        _ad_wall = dict(V_in_m3=m_AD_in / 1000.0, HRT_days=float(adm1_HRT_days),
+                        dry_kg=(1000.0 if PATHWAY == "A" else float(m_feedstock)) * (1.0 - _WC_gate),
+                        capacity_t_DM_d=float(_cap))
+    elif ctx.ad_loss_method not in (None, "fraction"):
+        raise ValueError(f"ad_loss_method {ctx.ad_loss_method!r}: use None, 'fraction' or 'ua'")
+
     # =========================================================
     # STEP 6 — BIOGAS UPGRADING (PSA) & BIOMETHANE
     # =========================================================
@@ -1972,7 +1999,7 @@ def _build_system(ctx: SystemContext,
     _heat_dem = {"htc": Q_heat_kWh * 3.6 * hi.ETA_HTC_UTILITY,
                  "dryer": elec_MJ,
                  "ad": hi.ad_duty(m_AD_in, T_in_C=_T_AD_in_C,
-                                  Q_rec_avail_MJ=_Q_rec_AD_MJ)["Q_AD_util_MJ"]}
+                                  Q_rec_avail_MJ=_Q_rec_AD_MJ, wall=_ad_wall)["Q_AD_util_MJ"]}
     if ctx.heat_supply is not None:
         _heat_src = resolve_heat_sources(ctx)
         _heat_plan, _CH4_div_MJ, _heat_short = plan_heat_supply(
@@ -2006,6 +2033,7 @@ def _build_system(ctx: SystemContext,
         tap_water=tap_water,
         T_AD_in_C=_T_AD_in_C, Q_rec_avail_MJ=_Q_rec_AD_MJ,
         heat_supply=_heat_plan["ad"] if _heat_plan else None,
+        ad_wall=_ad_wall,
     )
 
     if PATHWAY == "B":

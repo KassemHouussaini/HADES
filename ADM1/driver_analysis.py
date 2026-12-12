@@ -43,7 +43,7 @@ LABELS = {
     "x_f_sol": "B soluble fraction f_sol", "x_u_fc": "digestate FC position", "x_eps_HR": "heat recovery eps_HR",
     "x_MC_char": "hydrochar moisture", "x_nox_conv": "fuel-N to NOx", "x_s_to_so2": "S to SO2",
     "x_F_LOSS_HTC": "HTC heat loss", "x_DT_DEWATER_LOSS_K": "dewatering T loss", "x_PRESS_KWH_PER_T_DS": "press electricity",
-    "x_DRYER_SEC_TH_MJ_PER_KG": "dryer specific heat", "x_T_SEP_C": "separation T", "x_F_LOSS_AD": "digester heat loss",
+    "x_DRYER_SEC_TH_MJ_PER_KG": "dryer specific heat", "x_T_SEP_C": "separation T", "x_F_LOSS_AD": "digester heat loss", "x_U_AD_POS": "digester U values",
     "x_feed_WC": "feed moisture", "x_comp_C_feed": "feed C", "x_comp_H_feed": "feed H", "x_comp_N_feed": "feed N",
     "x_comp_S_feed": "feed S", "x_comp_O_feed": "feed O", "x_comp_Ash_feed": "feed ash", "x_comp_VM_feed": "feed VM",
     "x_comp_FC_feed": "feed FC", "T": "HTC temperature", "RT": "HTC time", "HRT": "B HRT",

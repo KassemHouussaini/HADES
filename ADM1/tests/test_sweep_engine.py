@@ -51,7 +51,7 @@ def test_map_sample_ranges(se, sb):
     core, hce = sb._adm1_core, sb.hce
     space = se.parameter_space(sb, hce, core)
     names = [s["name"] for s in space]
-    assert set(sb.SWEEP_HI_PARAMS) <= set(names)
+    assert set(sb.SWEEP_HI_PARAMS) - {"U_AD_POS"} <= set(names)   # U_AD_POS only with "ua" (F55)
     for u in (np.zeros(len(space)), np.ones(len(space))):
         prm, x = se.map_sample(u, space, "sewage_sludge", core)
         cls = core.PATHWAY_B_FEED_PARAMS["sewage_sludge"]
@@ -60,6 +60,8 @@ def test_map_sample_ranges(se, sb):
         assert prm["b_feed_overrides"]["f_sol"] == pytest.approx(cls["f_sol_range"][end])
         assert prm["pw_ch4_multiplier"] == pytest.approx(sb.PW_CH4_MULTIPLIER_RANGE[end])
         for k, r in sb.SWEEP_HI_PARAMS.items():
+            if k == "U_AD_POS":                       # sampled only with ad_loss_method "ua" (F55)
+                continue
             assert prm["hi_overrides"][k] == pytest.approx(getattr(sb.hi, r)[end])
     prm, _ = se.map_sample(np.ones(len(space)), space, "dairy_manure", core)
     assert prm["b_feed_overrides"]["f_sol"] == core.PATHWAY_B_FEED_PARAMS["dairy_manure"]["f_sol"]  # no range
@@ -197,3 +199,13 @@ def test_sizing_keys_in_rows_and_fu_scaling(se):
             assert row[k] is None
         else:
             assert row[k] == (2.0 if k in intensive else 10.0), k
+
+
+def test_parameter_space_ad_loss_method(se, sb):
+    # log F55: "ua" samples U_AD_POS instead of F_LOSS_AD; the default is unchanged
+    d = [s["name"] for s in se.parameter_space(sb, sb.hce, sb._adm1_core)]
+    u = [s["name"] for s in se.parameter_space(sb, sb.hce, sb._adm1_core, ad_loss_method="ua")]
+    assert "F_LOSS_AD" in d and "U_AD_POS" not in d
+    assert "U_AD_POS" in u and "F_LOSS_AD" not in u and len(u) == len(d)
+    assert se.MAIN_V6_HRT_LEVELS == {"A": [30], "B": [20, 30, 40, 50]}
+    assert se.MAIN_V6_FIXED_DESIGN["ad_loss_method"] == "ua"

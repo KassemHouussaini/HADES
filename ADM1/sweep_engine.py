@@ -281,6 +281,7 @@ def make_context(sb, ei, bios, rc, point, heat_config, fg):
         heat_supply=hs, heat_backup=backup,
         heat_mix_components_qc=rc["heat_mix"], ng_heat_components=rc["ng_comp"], ash_disposal=rc["ash"],
         hi_overrides=hio or None, u_fc=prm.get("u_fc"),
+        ad_loss_method=point.get("ad_loss_method"),               # F55
         foreground_activities=list(fg.values()),
         **sb_ctx_location(rc),
     )
@@ -862,6 +863,23 @@ MAIN_V4_FIXED_DESIGN = dict(COD_target=25.0,             # kg COD/m3, Pathway A 
                             TS_target=0.10,              # Pathway B digester feed TS (F13)
                             fu_basis="dry")              # functional unit: 1 t dry matter (F32)
 
+# Next main sweep (main_v6; decision log F54, F55). Changes from main_v4/v5:
+#   HTC residence time 60/120/240 min (120 added: the reactor cost rises with
+#     time, F46 pre-check 2);
+#   Pathway B HRT 20/30/40/50 d (Kassem, F55): 50 d is the environmental
+#     optimum in all costed cells and 30 d the cost optimum at cost weight 0.8
+#     (the grid bottom), so 20 d is added below; 15 d only if a probe shows
+#     ADM1 stable for B (A washed out at 15 d, F26);
+#   digester loss by U x A x dT at the feedstock's medium plant
+#     (ad_loss_method "ua"), U_AD_POS sampled instead of F_LOSS_AD: use
+#     parameter_space(..., ad_loss_method="ua");
+#   the sizing keys of the techno-economic layer are stored (F40, checked F54).
+MAIN_V6_T_LEVELS = [180, 200, 220]                       # C
+MAIN_V6_RT_LEVELS = [60, 120, 240]                       # min
+MAIN_V6_W_LEVELS = [0.85]
+MAIN_V6_HRT_LEVELS = {"A": [30], "B": [20, 30, 40, 50]}  # d
+MAIN_V6_FIXED_DESIGN = dict(MAIN_V4_FIXED_DESIGN, ad_loss_method="ua")
+
 # design variables screened with Morris (plant designer's choices; the main
 # sweep puts the ones that matter on a grid). kind "point": sets the point key.
 DESIGN_FACTORS = [
@@ -873,11 +891,16 @@ DESIGN_FACTORS = [
 
 
 def parameter_space(sb, hce, adm1_core, include_design=False, include_feed_moisture=False,
-                    exclude=()):
+                    exclude=(), ad_loss_method="fraction"):
     """Sampled parameters with their range. kind: ctx (SystemContext field),
     hi (heat_integration constant), bfeed (Pathway B degradability, range of
     the feedstock class), u (position 0-1 used as is), point (design variable
-    of the point, only with include_design)."""
+    of the point, only with include_design). ad_loss_method: "fraction"
+    samples F_LOSS_AD (Paper 1, main_v1 to main_v5); "ua" samples U_AD_POS,
+    the position of the digester U values in their ranges, instead (F55)."""
+    if ad_loss_method not in ("fraction", "ua"):
+        raise ValueError(f"ad_loss_method {ad_loss_method!r}: use 'fraction' or 'ua'")
+    skip = {"fraction": "U_AD_POS", "ua": "F_LOSS_AD"}[ad_loss_method]
     hi = sb.hi
     sp = [dict(name="pw_ch4_multiplier", kind="ctx", range=sb.PW_CH4_MULTIPLIER_RANGE,
                scale=getattr(sb, "PW_CH4_MULTIPLIER_SCALE", "linear")),
@@ -888,7 +911,8 @@ def parameter_space(sb, hce, adm1_core, include_design=False, include_feed_moist
           dict(name="nox_conv", kind="ctx", range=hce.NOX_CONV_RANGE),
           dict(name="s_to_so2", kind="ctx", range=hce.S_TO_SO2_RANGE)]      # F22
     for k, r in sb.SWEEP_HI_PARAMS.items():
-        sp.append(dict(name=k, kind="hi", range=getattr(hi, r)))
+        if k != skip:
+            sp.append(dict(name=k, kind="hi", range=getattr(hi, r)))
     if include_design:
         sp += [dict(d) for d in DESIGN_FACTORS]
     if include_feed_moisture:

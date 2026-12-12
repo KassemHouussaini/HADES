@@ -181,9 +181,27 @@ PLANT_CAPACITY_T_DM_PER_DAY = 10.0
 DIGESTER_H_OVER_D = 1.0
 
 # U values (W/m2/K), middle of the ranges in [9]; insulated wall and cover.
-U_WALL_W_M2K = 0.7    # concrete wall 300 mm above ground, INSULATED (0.6-0.8)
-U_ROOF_W_M2K = 1.4    # fixed concrete cover 100 mm + 25 mm insulation (1.2-1.6)
+# TO VERIFY (log F55): [9] reproduces the Metcalf & Eddy table [5]; neither
+# was reopened in the 2026-12-11 check (Southampton server behind a VPN;
+# Metcalf & Eddy 5th ed. has no PDF in the library). A web search extract of
+# [9] shows wall 0.6-0.8 and floor 1.7; the cover range is unconfirmed.
+U_WALL_RANGE_W_M2K = (0.6, 0.8)    # concrete wall 300 mm above ground, INSULATED
+U_ROOF_RANGE_W_M2K = (1.2, 1.6)    # fixed concrete cover 100 mm + 25 mm insulation
 U_FLOOR_W_M2K = 1.7   # concrete floor 300 mm on dry earth (single value)
+# Position (0-1) of the wall and cover U values in their ranges, sampled when
+# the digester loss is computed by U x A x dT (ad_loss_method "ua", log F55):
+# 0 = both at the low end, 1 = both at the high end; 0.5 = mid-range (0.7, 1.4).
+# The floor has a single value in [9] and stays fixed.
+U_AD_POS = 0.5
+U_AD_POS_RANGE = (0.0, 1.0)
+
+
+def digester_U_values():
+    """(U_wall, U_roof, U_floor) in W/m2/K at the position U_AD_POS."""
+    u = float(U_AD_POS)
+    w = U_WALL_RANGE_W_M2K[0] + u * (U_WALL_RANGE_W_M2K[1] - U_WALL_RANGE_W_M2K[0])
+    r = U_ROOF_RANGE_W_M2K[0] + u * (U_ROOF_RANGE_W_M2K[1] - U_ROOF_RANGE_W_M2K[0])
+    return w, r, U_FLOOR_W_M2K
 # Temperature of the Pathway A dilution water. None: tap water at T_AMB_C.
 T_DILUTION_C = None
 
@@ -369,9 +387,12 @@ def digester_wall_loss(V_in_m3_per_FU, HRT_days, dry_FU_kg,
                        capacity_t_DM_per_day=None):
     """
     Digester heat loss through wall, roof and floor, MJ per FU, Metcalf & Eddy
-    method [5]: Q = sum(U_i x A_i) x (T_DIG_C - T_AMB_C). Not used in the
-    heat balance: it is the check behind the default loss fraction F_LOSS_AD
-    (see tests/test_heat_integration_wall_loss.py).
+    method [5]: Q = sum(U_i x A_i) x (T_DIG_C - T_AMB_C). Used in the heat
+    balance when ad_duty gets `wall` (ad_loss_method "ua", log F55);
+    otherwise the check behind the default loss fraction F_LOSS_AD (see
+    tests/test_heat_integration_wall_loss.py). Assumptions: all surfaces lose
+    heat to air at T_AMB_C (no ground temperature for the floor), annual mean
+    temperatures, no pipe or gas-space losses, H/D = DIGESTER_H_OVER_D.
 
     Step by step (all per PLANT, then divided by FU per day):
       n_FU_per_day = capacity (t DM/day) x 1000 / dry_FU_kg
@@ -402,17 +423,21 @@ def digester_wall_loss(V_in_m3_per_FU, HRT_days, dry_FU_kg,
     H = r * D
     A_wall = math.pi * D * H
     A_roof = A_floor = math.pi * D * D / 4.0
-    UA_W_per_K = U_WALL_W_M2K * A_wall + U_ROOF_W_M2K * A_roof + U_FLOOR_W_M2K * A_floor
+    u_wall, u_roof, u_floor = digester_U_values()
+    UA_W_per_K = u_wall * A_wall + u_roof * A_roof + u_floor * A_floor
     Q_plant_MJ_per_day = UA_W_per_K * max(0.0, T_DIG_C - T_AMB_C) * 86400.0 / 1e6
     return dict(Q_loss_MJ=Q_plant_MJ_per_day / n_FU_per_day, V_tank_m3=V_tank,
                 A_m2=A_wall + A_roof + A_floor, capacity_t_DM_d=cap)
 
 
-def ad_duty(m_in_kg, T_in_C=None, Q_rec_avail_MJ=0.0):
+def ad_duty(m_in_kg, T_in_C=None, Q_rec_avail_MJ=0.0, wall=None):
     """
     Digester heat per m_in_kg of inflow (feed + dilution water).
       sensible: m cp (T_DIG - T_in)          (negative if the feed is hot)
-      losses:   F_LOSS_AD x m cp (T_DIG - T_amb)
+      losses:   F_LOSS_AD x m cp (T_DIG - T_amb), or, with `wall`, the
+                U x A x dT loss of digester_wall_loss (log F55): wall =
+                dict(V_in_m3, HRT_days, dry_kg, capacity_t_DM_d), where
+                V_in_m3 and dry_kg are on the same basis as m_in_kg
       utility:  max(0, sensible + losses - recovered)
     A hot inflow (Pathway A process water) first covers the losses; any
     surplus is removed by the trim cooler and rejected without burden.
@@ -422,7 +447,11 @@ def ad_duty(m_in_kg, T_in_C=None, Q_rec_avail_MJ=0.0):
     T_in = T_AMB_C if T_in_C is None else float(T_in_C)
     mcp = _mcp_MJ_per_K(m_in_kg)
     Q_sens = mcp * (T_DIG_C - T_in)
-    Q_loss = F_LOSS_AD * mcp * max(0.0, T_DIG_C - T_AMB_C)
+    if wall is None:
+        Q_loss = F_LOSS_AD * mcp * max(0.0, T_DIG_C - T_AMB_C)
+    else:
+        Q_loss = digester_wall_loss(wall["V_in_m3"], wall["HRT_days"], dry_FU_kg=wall["dry_kg"],
+                                    capacity_t_DM_per_day=wall["capacity_t_DM_d"])["Q_loss_MJ"]
 
     Q_dem = Q_sens + Q_loss
     Q_rec = min(max(Q_dem, 0.0), max(0.0, Q_rec_avail_MJ))
